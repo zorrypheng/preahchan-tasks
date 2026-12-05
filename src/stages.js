@@ -238,8 +238,10 @@ function dEditLog(){
 function tsWeek(){return S.tsWeek||WK0}
 function vTime(){
   const tab=(v,l)=>`<button data-act="ts-tab" data-v="${v}" aria-pressed="${S.tsTab===v}">${t(l)}</button>`;
+  // supervisors only get the work report, limited to their own team
+  if(!isMgr(me()))return `<div class="head"><h1>${t("wrTab")}</h1></div>${vWorkReport()}`;
   return `<div class="head"><h1>${t("tsT")}</h1>${S.tsTab==="sheet"?`<button class="btn" data-act="ts-csv">${t("exportCsv")}</button>`:""}</div>
-   <div class="tabs" role="group">${tab("sheet","tsTab")}${tab("stages","stTab")}</div>${S.tsTab==="stages"?vStageReport():vSheet()}`;
+   <div class="tabs" role="group">${tab("sheet","tsTab")}${tab("work","wrTab")}${tab("stages","stTab")}</div>${S.tsTab==="stages"?vStageReport():S.tsTab==="work"?vWorkReport():vSheet()}`;
 }
 function vSheet(){
   const w0=tsWeek(),days=[0,1,2,3,4,5,6].map(i=>iso(addDays(new Date(w0+"T00:00:00"),i))),ppl=users.filter(u=>u.active&&u.role!=="admin");
