@@ -472,6 +472,8 @@
 .cweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .cwcol{min-height:260px;background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
 .cwcol.today{box-shadow:0 0 0 2px var(--moon)}
+.c2w .cwcol{min-height:170px}
+.cwcol.past{opacity:.7}
 .cagenda,.cselday{display:flex;flex-direction:column;gap:10px}
 .cdaylist{background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
 .cdaylist.today{box-shadow:0 0 0 2px var(--moon)}

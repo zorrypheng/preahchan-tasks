@@ -846,6 +846,8 @@ nav.nav.openmenu.enter{animation:menu .22s var(--ease) both;transform-origin:top
 .cweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .cwcol{min-height:260px;background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
 .cwcol.today{box-shadow:0 0 0 2px var(--moon)}
+.c2w .cwcol{min-height:170px}
+.cwcol.past{opacity:.7}
 .cagenda,.cselday{display:flex;flex-direction:column;gap:10px}
 .cdaylist{background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
 .cdaylist.today{box-shadow:0 0 0 2px var(--moon)}
@@ -3944,9 +3946,9 @@ document.addEventListener("change",e=>{const el=e.target;if(!S.dlg)return;
 },true);
 
 /* ---------- Calendar: due dates, posting dates (content calendar), meetings, milestones, holidays ----------
-   Month, Week and Agenda views. Drag a task to another day to move it (creator, managers, supervisors).
+   2 weeks (default), Month, Week and Agenda views. Drag a task to another day to move it (creator, managers, supervisors).
    Click an empty part of a day to add a task due that day. One client's month of posts exports as a PDF. */
-Object.assign(T.en,{n_calendar:"Calendar",calT:"Calendar",cMonth:"Month",cWeek:"Week",cAgenda:"Agenda",cToday:"Today",cPrev:"Previous",cNext:"Next",
+Object.assign(T.en,{n_calendar:"Calendar",calT:"Calendar",cMonth:"Month",cWeek:"Week",c2week:"2 weeks",cAgenda:"Agenda",cToday:"Today",cPrev:"Previous",cNext:"Next",
   cEveryone:"Everyone",cJustMe:"Just me",cAllClients:"All clients",k_task:"Due dates",k_post:"Posts",k_meet:"Meetings",k_ms:"Milestones",
   cNothing:"Nothing planned for these days.",cMore:"+{a} more",cDragHint:"Drag a task to another day to move it. Click an empty part of a day to add a task.",
   postAt:"Post date and time",platformsT:"Platforms",pf_facebook:"Facebook",pf_instagram:"Instagram",pf_tiktok:"TikTok",pf_telegram:"Telegram",
@@ -3954,7 +3956,7 @@ Object.assign(T.en,{n_calendar:"Calendar",calT:"Calendar",cMonth:"Month",cWeek:"
   planNone:"No posts planned for this client this month.",planCols:"Date|Time|Platforms|Post|Status",holidaysT:"Holidays",holidayAdd:"Add holiday",holidayDate:"Date",
   holidayName:"Name",holidayNameKm:"Name in Khmer",holidaySaved:"Holiday saved",holidayDeleted:"Holiday deleted",holidaysHelp:"Public holidays show on the calendar, and the 08:00 and 17:30 Telegram messages are skipped. Check moving (lunar) dates against the official announcement each year.",
   tPost:"Post today: {b} · {a}"});
-Object.assign(T.km,{n_calendar:"ប្រតិទិន",calT:"ប្រតិទិន",cMonth:"ខែ",cWeek:"សប្តាហ៍",cAgenda:"បញ្ជីថ្ងៃ",cToday:"ថ្ងៃនេះ",cPrev:"មុន",cNext:"បន្ទាប់",
+Object.assign(T.km,{n_calendar:"ប្រតិទិន",calT:"ប្រតិទិន",cMonth:"ខែ",cWeek:"សប្តាហ៍",c2week:"២ សប្តាហ៍",cAgenda:"បញ្ជីថ្ងៃ",cToday:"ថ្ងៃនេះ",cPrev:"មុន",cNext:"បន្ទាប់",
   cEveryone:"គ្រប់គ្នា",cJustMe:"តែខ្ញុំ",cAllClients:"អតិថិជនទាំងអស់",k_task:"ថ្ងៃកំណត់",k_post:"ប៉ុស្តិ៍",k_meet:"ប្រជុំ",k_ms:"ដំណាក់កាលសំខាន់",
   cNothing:"គ្មានអ្វីគ្រោងទុកសម្រាប់ថ្ងៃទាំងនេះ។",cMore:"+{a} ទៀត",cDragHint:"អូសភារកិច្ចទៅថ្ងៃផ្សេងដើម្បីផ្លាស់។ ចុចកន្លែងទំនេរនៃថ្ងៃដើម្បីបន្ថែមភារកិច្ច។",
   postAt:"ថ្ងៃ និងម៉ោងប៉ុស្តិ៍",platformsT:"បណ្តាញ",pf_facebook:"Facebook",pf_instagram:"Instagram",pf_tiktok:"TikTok",pf_telegram:"Telegram",
@@ -3967,7 +3969,7 @@ const holidays=[];const PLATFORMS=["facebook","instagram","tiktok","telegram"],P
 for(const r of ["staff","supervisor","assistant","manager"])NAV[r].splice(NAV[r].indexOf("tasks")+1,0,"calendar");
 NAV.admin.splice(NAV.admin.indexOf("projects")+1,0,"calendar");
 NI.calendar='<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>';
-Object.assign(S,{calView:(typeof innerWidth!=="undefined"&&innerWidth<700)?"agenda":"month",calDate:"",calClient:"",calWho:"",calKinds:{task:1,post:1,meet:1,ms:1},hol:{date:"",name:"",name_km:""}});
+Object.assign(S,{calView:"2week",calDate:"",calClient:"",calWho:"",calKinds:{task:1,post:1,meet:1,ms:1},hol:{date:"",name:"",name_km:""}});
 async function loadCalData(){try{const r=await pb.collection("holidays").getFullList({sort:"date"});holidays.length=0;r.forEach(x=>holidays.push({id:x.id,date:x.date,name:x.name,name_km:x.name_km||""}))}catch(e){}}
 const holOn=d=>holidays.filter(h=>h.date===d);
 const pfBadges=k=>(k.platforms||[]).map(p=>`<span class="pf pf-${p}" title="${t("pf_"+p)}">${PF_SHORT[p]||p}</span>`).join("");
@@ -3998,7 +4000,7 @@ function monthStartOf(d){return d.slice(0,8)+"01"}
 function mondayOf(d){const x=new Date(d+"T00:00:00");return iso(addDays(x,-((x.getDay()+6)%7)))}
 function vCalendar(){
   const A=calAnchor(),view=S.calView,dn=t("days");
-  const seg=`<div class="tabs" role="group">${["month","week","agenda"].map(v=>`<button data-act="cal-view" data-v="${v}" aria-pressed="${view===v}">${t("c"+v[0].toUpperCase()+v.slice(1))}</button>`).join("")}</div>`;
+  const seg=`<div class="tabs" role="group">${["2week","month","week","agenda"].map(v=>`<button data-act="cal-view" data-v="${v}" aria-pressed="${view===v}">${t(v==="2week"?"c2week":"c"+v[0].toUpperCase()+v.slice(1))}</button>`).join("")}</div>`;
   let a,b,title,body;
   if(view==="month"){const ms=monthStartOf(A),first=mondayOf(ms),me0=new Date(ms+"T00:00:00");me0.setMonth(me0.getMonth()+1);me0.setDate(0);const mEnd=iso(me0);
     a=first;b=iso(addDays(new Date(mondayOf(mEnd)+"T00:00:00"),6));
@@ -4010,10 +4012,11 @@ function vCalendar(){
         <div class="cevs">${es.slice(0,4).map(evChip).join("")}${es.length>4?`<span class="cap muted">${fill(t("cMore"),es.length-4)}</span>`:""}</div>
         ${es.length?`<span class="cdots">${es.slice(0,6).map(e=>`<i class="dot ev-${e.cls}"></i>`).join("")}</span>`:""}</div>`}).join("")}</div></div>
       ${S.calSel&&S.calSel>=a&&S.calSel<=b?`<div class="cselday">${dayList(S.calSel,ev)}</div>`:""}`;
-  }else if(view==="week"){a=mondayOf(A);b=iso(addDays(new Date(a+"T00:00:00"),6));
+  }else if(view==="week"||view==="2week"){const n=view==="2week"?14:7;a=mondayOf(A);b=iso(addDays(new Date(a+"T00:00:00"),n-1));
     title=`${fmt(a)} – ${fmt(b)}`;const ev=calEvents(a,b);
-    body=`<div class="cweek">${[0,1,2,3,4,5,6].map(i=>{const d=iso(addDays(new Date(a+"T00:00:00"),i)),hs=holOn(d);
-      return `<div class="cwcol ${d===TODAY?"today":""} ${hs.length?"hol":""}" data-act="cal-day" data-day="${d}"><b class="num">${dn[i]} ${+d.slice(8)}</b>${hs.map(h=>`<span class="holname">${esc(S.lang==="km"&&h.name_km?h.name_km:h.name)}</span>`).join("")}
+    const mon=d=>new Date(d+"T00:00:00").toLocaleDateString(S.lang==="km"?"km-KH":"en-GB",{month:"short"});
+    body=`<div class="cweek ${n===14?"c2w":""}">${Array.from({length:n},(_,i)=>i).map(i=>{const d=iso(addDays(new Date(a+"T00:00:00"),i)),hs=holOn(d);
+      return `<div class="cwcol ${d===TODAY?"today":""} ${hs.length?"hol":""} ${d<TODAY?"past":""}" data-act="cal-day" data-day="${d}"><b class="num">${dn[i%7]} ${+d.slice(8)}${i===0||d.slice(8)==="01"?` <span class="muted">${esc(mon(d))}</span>`:""}</b>${hs.map(h=>`<span class="holname">${esc(S.lang==="km"&&h.name_km?h.name_km:h.name)}</span>`).join("")}
         <div class="cevs">${ev.filter(e=>e.day===d).map(evChip).join("")}</div></div>`}).join("")}</div>`;
   }else{a=A;b=iso(addDays(new Date(A+"T00:00:00"),30));title=`${fmt(a)} – ${fmt(b)}`;const ev=calEvents(a,b);
     const days=[...new Set(ev.map(e=>e.day).concat(holidays.filter(h=>h.date>=a&&h.date<=b).map(h=>h.date)))].sort();
@@ -4076,7 +4079,7 @@ document.addEventListener("click",e=>{
     case "cal-view":S.calView=b.dataset.v;render();return;
     case "cal-today":S.calDate=TODAY;S.calSel="";render();return;
     case "cal-move":{const d=+b.dataset.d,A=calAnchor();let x=new Date(A+"T00:00:00");
-      if(S.calView==="month"){x=new Date(x.getFullYear(),x.getMonth()+d,1)}else if(S.calView==="week")x=addDays(x,7*d);else x=addDays(x,30*d);S.calDate=iso(x);S.calSel="";render();return}
+      if(S.calView==="month"){x=new Date(x.getFullYear(),x.getMonth()+d,1)}else if(S.calView==="week")x=addDays(x,7*d);else if(S.calView==="2week")x=addDays(x,14*d);else x=addDays(x,30*d);S.calDate=iso(x);S.calSel="";render();return}
     case "cal-day":{const d=b.dataset.day;
       if(S.calView==="month"&&innerWidth<700&&S.calSel!==d){S.calSel=d;render();return}
       S.dlg={type:"new",dup:{title:"",client:S.calClient||"",type:"",prio:"",est:"",due:d}};if(S.calClient)S.dlg.pclient=S.calClient;render();return}
