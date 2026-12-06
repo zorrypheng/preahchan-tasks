@@ -32,7 +32,9 @@ const TEXT = {
     badCode: "That code did not work. Open the app and tap Connect Telegram again for a new code.",
     approved: "Approved", notAllowed: "You can't do that.",
     kpi: "This week: {n} of {kpi} stages finished · {h} of {cap} hours logged.",
-    meet: "Meeting with <b>{client}</b> today: {title}", postToday: "📣 Post today: <b>{title}</b> · {time} · {pf}", teamlog: "{by} finished {s} for the team on <b>{title}</b> · you: {h} h. If that's wrong, fix it in the app today.", teamSame: "Everyone on this stage gets the same hours.", projectsH: "Your projects:", lateN: "{n} overdue", finish: "Finish: {s}", turn: "{by} finished {prev}. Your turn: <b>{title}</b> · {s}\nDue {due}",
+    meet: "Meeting with <b>{client}</b> today: {title}", shootWeek: "🎬 <b>Shooting schedule · {a} – {b}</b>", shootNone: "No shoots planned next week.",
+    shootUnsched: "⚠️ <b>Not scheduled yet:</b>", shootAdded: "➕ New shoot: <b>{t}</b> · {w}", shootMoved: "🔄 Shoot changed: <b>{t}</b> → {w}", shootRemoved: "❌ Shoot removed: <b>{t}</b> (was {w})",
+    shootTomorrow: "🎬 Tomorrow {time} shoot: <b>{title}</b>{place}{bring}", shootToday: "🎬 Shoots today:", groupOk: "✅ This group is connected. The shooting schedule will be posted here every Sunday at 18:00.", groupBad: "That code is wrong or has expired. Make a new one in Settings → Telegram group.", postToday: "📣 Post today: <b>{title}</b> · {time} · {pf}", teamlog: "{by} finished {s} for the team on <b>{title}</b> · you: {h} h. If that's wrong, fix it in the app today.", teamSame: "Everyone on this stage gets the same hours.", projectsH: "Your projects:", lateN: "{n} overdue", finish: "Finish: {s}", turn: "{by} finished {prev}. Your turn: <b>{title}</b> · {s}\nDue {due}",
     pickInApp: "Open the app to choose who does the next stage.", finishedStage: "Finished {s} · {h} h logged", finishedRec: "Finished {s}",
     nudge: "Today you logged {h} h across {n} stages.", nudgeNone: "You haven't logged any hours today. Anything missing?", nudgeOk: "Thanks! Anything missing? You can still log it in the app.",
     hoursNeeded: "Enter the hours you spent.", nextNeeded: "Choose who does the next stage.", notYours: "Only the person on this stage, or a manager, can finish it.",
@@ -67,7 +69,9 @@ const TEXT = {
     badCode: "លេខកូដនេះមិនដំណើរការទេ។ សូមបើកកម្មវិធី ហើយចុច ភ្ជាប់ Telegram ម្តងទៀត។",
     approved: "បានអនុម័ត", notAllowed: "អ្នកមិនអាចធ្វើបែបនេះបានទេ។",
     kpi: "សប្តាហ៍នេះ៖ បានបញ្ចប់ {n} នៃ {kpi} ដំណាក់កាល · បានកត់ត្រា {h} នៃ {cap} ម៉ោង។",
-    meet: "ប្រជុំជាមួយ <b>{client}</b> ថ្ងៃនេះ៖ {title}", postToday: "📣 ប៉ុស្តិ៍ថ្ងៃនេះ៖ <b>{title}</b> · {time} · {pf}", teamlog: "{by} បានបញ្ចប់ {s} ជំនួសក្រុមលើ <b>{title}</b> · អ្នក៖ {h} ម៉ោង។ បើខុស សូមកែក្នុងកម្មវិធីថ្ងៃនេះ។", teamSame: "អ្នកទាំងអស់ក្នុងដំណាក់កាលនេះទទួលម៉ោងដូចគ្នា។", projectsH: "គម្រោងរបស់អ្នក៖", lateN: "ហួសកំណត់ {n}", finish: "បញ្ចប់៖ {s}", turn: "{by} បានបញ្ចប់ {prev}។ វេនរបស់អ្នក៖ <b>{title}</b> · {s}\nកំណត់ {due}",
+    meet: "ប្រជុំជាមួយ <b>{client}</b> ថ្ងៃនេះ៖ {title}", shootWeek: "🎬 <b>កាលវិភាគថត · {a} – {b}</b>", shootNone: "គ្មានការថតគ្រោងទុកសប្តាហ៍ក្រោយ។",
+    shootUnsched: "⚠️ <b>មិនទាន់កំណត់ថ្ងៃ៖</b>", shootAdded: "➕ ការថតថ្មី៖ <b>{t}</b> · {w}", shootMoved: "🔄 ផ្លាស់ប្តូរការថត៖ <b>{t}</b> → {w}", shootRemoved: "❌ លុបការថត៖ <b>{t}</b> (ពីមុន {w})",
+    shootTomorrow: "🎬 ថ្ងៃស្អែក {time} ថត៖ <b>{title}</b>{place}{bring}", shootToday: "🎬 ការថតថ្ងៃនេះ៖", groupOk: "✅ ក្រុមនេះបានភ្ជាប់។ កាលវិភាគថតនឹងផ្ញើនៅទីនេះរៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង 18:00។", groupBad: "លេខកូដខុស ឬផុតកំណត់។ បង្កើតថ្មីនៅ ការកំណត់ → ក្រុម Telegram។", postToday: "📣 ប៉ុស្តិ៍ថ្ងៃនេះ៖ <b>{title}</b> · {time} · {pf}", teamlog: "{by} បានបញ្ចប់ {s} ជំនួសក្រុមលើ <b>{title}</b> · អ្នក៖ {h} ម៉ោង។ បើខុស សូមកែក្នុងកម្មវិធីថ្ងៃនេះ។", teamSame: "អ្នកទាំងអស់ក្នុងដំណាក់កាលនេះទទួលម៉ោងដូចគ្នា។", projectsH: "គម្រោងរបស់អ្នក៖", lateN: "ហួសកំណត់ {n}", finish: "បញ្ចប់៖ {s}", turn: "{by} បានបញ្ចប់ {prev}។ វេនរបស់អ្នក៖ <b>{title}</b> · {s}\nកំណត់ {due}",
     pickInApp: "បើកកម្មវិធីដើម្បីជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", finishedStage: "បានបញ្ចប់ {s} · បានកត់ត្រា {h} ម៉ោង", finishedRec: "បានបញ្ចប់ {s}",
     nudge: "ថ្ងៃនេះអ្នកបានកត់ត្រា {h} ម៉ោង ក្នុង {n} ដំណាក់កាល។", nudgeNone: "ថ្ងៃនេះអ្នកមិនទាន់កត់ត្រាម៉ោងទេ។ មានអ្វីខ្វះទេ?", nudgeOk: "អរគុណ! មានអ្វីខ្វះទេ? អ្នកនៅតែអាចកត់ត្រាក្នុងកម្មវិធី។",
     hoursNeeded: "សូមបញ្ចូលម៉ោងដែលអ្នកបានចំណាយ។", nextNeeded: "សូមជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", notYours: "មានតែអ្នកនៅដំណាក់កាលនេះ ឬអ្នកគ្រប់គ្រងទេ ដែលអាចបញ្ចប់វាបាន។",
@@ -342,6 +346,102 @@ module.exports = {
     app.save(log)
   },
 
+  // ---------- Scheduled stages (Shooting) and the Telegram group ----------
+  getSetting(app, key) { try { return jsonOf(app.findFirstRecordByData("app_settings", "key", key), "value") } catch (e) { return null } },
+  setSetting(app, key, value) {
+    let r = null
+    try { r = app.findFirstRecordByData("app_settings", "key", key) } catch (e) {}
+    if (!r) { r = new Record(app.findCollectionByNameOrId("app_settings")); r.set("key", key) }
+    r.set("value", value); app.save(r)
+  },
+  group(app) { const g = this.getSetting(app, "tg_group"); return g && g.chat ? g : null },
+  sendGroup(app, text) {
+    const g = this.group(app); if (!g || !this.token()) return false
+    const r = this.tg("sendMessage", { chat_id: String(g.chat), text: text, parse_mode: "HTML", disable_web_page_preview: true })
+    return !!(r && r.ok)
+  },
+  schedStages(app) { try { return app.findRecordsByFilter("statuses", "scheduled = true", "sort", 50, 0) } catch (e) { return [] } },
+  schedOf(task) { const v = jsonOf(task, "sched"); return v && typeof v === "object" ? v : {} },
+  // a stage that is not finished yet: the current one or a later one in the task's stages
+  stageAhead(app, k, sid) { const f = this.taskFlow(app, k), i = f.findIndex((s) => s.id === sid), c = f.findIndex((s) => s.id === k.getString("stage")); return i >= 0 && (c < 0 || i >= c) },
+  stagePeople(k, sid) { return k.getString("stage") === sid ? this.planPeople([k.getString("assignee")].concat(k.getStringSlice("helpers"))) : this.planPeople(this.planOf(k)[sid]) },
+  openTasks(app) { return app.findRecordsByFilter("tasks", "status != 'done'", "due", 3000, 0) },
+  // shoots between two dates (inclusive): one entry per task and scheduled stage
+  shootsBetween(app, a, b) {
+    const st = this.schedStages(app); if (!st.length) return []
+    const out = []
+    this.openTasks(app).forEach((k) => {
+      const sc = this.schedOf(k)
+      st.forEach((s) => {
+        const x = sc[s.id]; if (!x || !x.at) return
+        const d = String(x.at).slice(0, 10); if (d < a || d > b || !this.stageAhead(app, k, s.id)) return
+        out.push({ task: k, stage: s, at: String(x.at), end: String(x.end || ""), place: String(x.place || ""), bring: String(x.bring || ""), people: this.stagePeople(k, s.id) })
+      })
+    })
+    return out.sort((x, y) => x.at.localeCompare(y.at))
+  },
+  // tasks with a scheduled stage still ahead and no date for it
+  unscheduled(app) {
+    const st = this.schedStages(app), out = []
+    if (!st.length) return out
+    this.openTasks(app).forEach((k) => {
+      const sc = this.schedOf(k)
+      st.forEach((s) => { if (this.stageAhead(app, k, s.id) && !(sc[s.id] && sc[s.id].at)) out.push({ task: k, stage: s, people: this.stagePeople(k, s.id) }) })
+    })
+    return out
+  },
+  names(app, ids) { return ids.map((id) => this.userName(app, id)).filter(Boolean).join(", ") },
+  shootLine(app, s, lang) {
+    const time = s.at.slice(11, 16) + (s.end ? "–" + s.end : "")
+    let client = ""
+    try { if (s.task.getString("client")) client = app.findRecordById("clients", s.task.getString("client")).getString("name") } catch (e) {}
+    return " • " + (time || "—") + " <b>" + esc(s.task.getString("title")) + "</b>" + (client ? " · " + esc(client) : "") + (s.place ? " (" + esc(s.place) + ")" : "") +
+      (s.people.length ? " — " + esc(this.names(app, s.people)) : "") + (s.bring ? "\n   🎒 " + esc(s.bring) : "")
+  },
+  dayLabel(d, lang) {
+    const dt = new Date(d + "T00:00:00Z")
+    const en = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], km = ["អាទិត្យ", "ច័ន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"]
+    return (lang === "km" ? km : en)[dt.getUTCDay()] + " " + this.shortDate(d)
+  },
+  // Sunday 18:00: next Monday to Sunday, posted in the team group
+  shootWeek(app) {
+    const g = this.group(app); if (!g) return false
+    const lang = g.lang === "km" ? "km" : "en", today = this.ict().date
+    const dow = new Date(today + "T00:00:00Z").getUTCDay(), mon = this.addDays(today, dow === 0 ? 1 : 8 - dow), sun = this.addDays(mon, 6)
+    const shoots = this.shootsBetween(app, mon, sun)
+    let text = fill(this.t(lang, "shootWeek"), { a: this.shortDate(mon), b: this.shortDate(sun) })
+    if (!shoots.length) text += "\n" + this.t(lang, "shootNone")
+    let day = ""
+    shoots.forEach((s) => { const d = s.at.slice(0, 10); if (d !== day) { day = d; text += "\n\n<b>" + this.dayLabel(d, lang) + "</b>" } text += "\n" + this.shootLine(app, s, lang) })
+    const un = this.unscheduled(app)
+    if (un.length) text += "\n\n" + this.t(lang, "shootUnsched") + "\n" + un.slice(0, 20).map((u) => " • " + esc(u.task.getString("title")) + (u.people.length ? " (" + esc(this.names(app, u.people)) + ")" : "")).join("\n")
+    return this.sendGroup(app, text)
+  },
+  // 18:00 every day: each person on tomorrow's shoots gets a private reminder
+  shootReminders(app) {
+    const tomorrow = this.addDays(this.ict().date, 1)
+    this.shootsBetween(app, tomorrow, tomorrow).forEach((s) => s.people.forEach((u) => {
+      try { this.notify(app, u, "shoot", { task: s.task.id, stage: s.stage.id, at: s.at, end: s.end, place: s.place, bring: s.bring }) } catch (e) {}
+    }))
+  },
+  // a shoot in the next 7 days was added, moved or removed: tell the group
+  shootChanged(app, task, before) {
+    if (!this.group(app)) return
+    const g = this.group(app), lang = g.lang === "km" ? "km" : "en", today = this.ict().date, until = this.addDays(today, 7)
+    const now = this.schedOf(task), inWeek = (x) => x && x.at && String(x.at).slice(0, 10) >= today && String(x.at).slice(0, 10) <= until
+    this.schedStages(app).forEach((s) => {
+      const a = before[s.id] || null, b = now[s.id] || null
+      if (JSON.stringify(a) === JSON.stringify(b) || !(inWeek(a) || inWeek(b))) return
+      const when = (x) => this.dayLabel(String(x.at).slice(0, 10), lang) + " " + String(x.at).slice(11, 16) + (x.end ? "–" + x.end : "") + (x.place ? " (" + esc(x.place) + ")" : "")
+      const people = this.stagePeople(task, s.id), who = people.length ? " — " + esc(this.names(app, people)) : ""
+      let text
+      if (!a || !a.at) text = fill(this.t(lang, "shootAdded"), { t: esc(task.getString("title")), w: when(b) }) + who
+      else if (!b || !b.at) text = fill(this.t(lang, "shootRemoved"), { t: esc(task.getString("title")), w: when(a) })
+      else text = fill(this.t(lang, "shootMoved"), { t: esc(task.getString("title")), w: when(b) }) + who
+      this.sendGroup(app, text)
+    })
+  },
+
   // ---------- Calendar ----------
   isHoliday(app, day) { try { return app.findRecordsByFilter("holidays", "date = {:d}", "", 1, 0, { d: day }).length > 0 } catch (e) { return false } },
   PLATFORM: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", telegram: "Telegram" },
@@ -454,6 +554,9 @@ module.exports = {
       let client = ""
       try { client = app.findRecordById("clients", data.client).getString("name") } catch (e) {}
       text = fill(this.t(lang, "meet"), { client: esc(client), title: esc(data.title || "") })
+    } else if (kind === "shoot") {
+      const k = task(); if (!k) return
+      text = fill(this.t(lang, "shootTomorrow"), { time: String(data.at || "").slice(11, 16) + (data.end ? "–" + data.end : ""), title: esc(k.getString("title")), place: data.place ? " (" + esc(data.place) + ")" : "", bring: data.bring ? "\n🎒 " + esc(data.bring) : "" })
     } else if (kind === "post") {
       const k = task(); if (!k) return
       const pf = (data.platforms || []).map((p) => this.PLATFORM[p] || p).join(" + ")
@@ -498,6 +601,10 @@ module.exports = {
     const lang = this.lang(user), today = this.ict().date
     const list = app.findRecordsByFilter("tasks", "(assignee = {:u} || helpers.id ?= {:u}) && status != 'done' && due <= {:d}", "due", 30, 0, { u: user.id, d: today })
     let text = fill(this.t(lang, "morning"), { name: esc(user.getString("name") || user.getString("username")) }) + "\n"
+    try {
+      const mine = this.shootsBetween(app, today, today).filter((x) => x.people.indexOf(user.id) >= 0)
+      if (mine.length) text += "\n" + this.t(lang, "shootToday") + "\n" + mine.map((x) => this.shootLine(app, x, lang)).join("\n") + "\n"
+    } catch (e) {}
     if (!list.length) text += this.t(lang, "nothing")
     list.forEach((k) => { text += "\n• " + esc(k.getString("title")) + (k.getString("due") < today ? " " + this.t(lang, "overdueTag") : "") })
     const rows = list.slice(0, 6).map((k) => [{ text: "→ " + k.getString("title").substring(0, 40), callback_data: "n:" + k.id }])
@@ -839,11 +946,25 @@ module.exports = {
     if (u.callback_query) return this.handleCallback(app, u.callback_query)
   },
 
+  // In a group the bot only answers "/group CODE", made in Settings by an admin
+  handleGroup(app, msg) {
+    const m = String(msg.text || "").trim().match(/^\/group(?:@\w+)?\s+([A-Z0-9]{6})$/i)
+    if (!m) return
+    const want = this.getSetting(app, "tg_group_code") || {}, chat = String(msg.chat.id)
+    const ok = want.code && want.code === m[1].toUpperCase() && Date.now() < (want.until || 0)
+    const lang = (this.group(app) || {}).lang || want.lang || "en"
+    if (!ok) { this.tg("sendMessage", { chat_id: chat, text: this.t(lang, "groupBad") }); return }
+    this.setSetting(app, "tg_group", { chat: chat, title: String(msg.chat.title || ""), lang: want.lang || "en", at: this.ict().stamp })
+    this.setSetting(app, "tg_group_code", {})
+    this.tg("sendMessage", { chat_id: chat, text: this.t(lang, "groupOk") })
+  },
+
   userByChat(app, chatId) {
     try { return app.findFirstRecordByData("users", "tg_chat", String(chatId)) } catch (e) { return null }
   },
 
   handleMessage(app, msg) {
+    if (msg.chat.type === "group" || msg.chat.type === "supergroup") return this.handleGroup(app, msg)
     const chat = String(msg.chat.id), text = String(msg.text || "").trim()
     const reply = (s) => this.tg("sendMessage", { chat_id: chat, text: s, parse_mode: "HTML" })
     if (text.indexOf("/start") === 0 || /^[A-Z2-9]{8}$/.test(text)) {

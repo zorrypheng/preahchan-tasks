@@ -75,6 +75,7 @@ onRecordAfterCreateSuccess((e) => {
     const r = e.record, a = r.getString("assignee"), c = r.getString("creator")
     if (a && a !== c) pc.notify(e.app, a, "assigned", { by: c, task: r.id })
     if (r.getString("status") === "done") pc.legacyLog(e.app, r, r.getString("stage"))
+    if (r.getString("sched")) { try { pc.shootChanged(e.app, r, {}) } catch (err) { console.log("shoot notice: " + err) } }
   } catch (err) { console.log("task create hook: " + err) }
 }, "tasks")
 
@@ -83,6 +84,8 @@ onRecordAfterUpdateSuccess((e) => {
   try {
     const pc = require(`${__hooks}/lib/pc.js`)
     const r = e.record, o = r.original()
+    // a shoot in the coming week was added, moved or removed: tell the team group
+    if (r.getString("sched") !== o.getString("sched")) { try { pc.shootChanged(e.app, r, pc.schedOf(o)) } catch (err) { console.log("shoot change notice: " + err) } }
     // an older app or the extension marked the task done with hours but no stage log: keep the hours as one log
     if (r.getString("status") === "done" && o.getString("status") !== "done") {
       try { pc.legacyLog(e.app, r, o.getString("stage")) } catch (err) { console.log("legacy log: " + err) }
@@ -354,6 +357,35 @@ cronAdd("pc_cleanup", "0 * * * *", () => {
   const pc = require(`${__hooks}/lib/pc.js`)
   if (pc.ict().hour === 3) pc.cleanupDone($app)
 })
+
+// 18:00 Cambodia time: shoot reminders for tomorrow every day, and on Sundays the week's schedule in the team group
+cronAdd("pc_shoots", "0 * * * *", () => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const now = pc.ict()
+  if (now.hour !== 18) return
+  try { pc.shootReminders($app) } catch (err) { console.log("shoot reminders: " + err) }
+  if (now.dow === 0) { try { pc.shootWeek($app) } catch (err) { console.log("shoot week: " + err) } }
+})
+
+// Telegram group (admins): make a connect code, see the status, disconnect, change the language, send the schedule now
+routerAdd("POST", "/api/pc/tg/group/{action}", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  if (e.auth.getString("role") !== "admin") throw new ForbiddenError("Only admins can set up the Telegram group.")
+  const action = e.request.pathValue("action"), body = e.requestInfo().body || {}
+  const g = pc.group(e.app)
+  if (action === "status") return e.json(200, { connected: !!g, title: g ? g.title : "", lang: g ? g.lang : "en", telegram: !!pc.token() })
+  if (action === "code") {
+    if (!pc.token()) throw new BadRequestError("The Telegram bot is not set up on the server.")
+    const me = pc.tg("getMe", {}), bot = me && me.result && me.result.username
+    const code = $security.randomStringWithAlphabet(6, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+    pc.setSetting(e.app, "tg_group_code", { code: code, until: Date.now() + 3600000, lang: body.lang === "km" ? "km" : "en" })
+    return e.json(200, { code: code, bot: bot || "" })
+  }
+  if (action === "off") { pc.setSetting(e.app, "tg_group", {}); return e.json(200, { ok: true }) }
+  if (action === "lang") { if (g) { g.lang = body.lang === "km" ? "km" : "en"; pc.setSetting(e.app, "tg_group", g) } return e.json(200, { ok: true }) }
+  if (action === "test") return e.json(200, { sent: pc.shootWeek(e.app) })
+  throw new NotFoundError("Unknown action.")
+}, $apis.requireAuth("users"))
 
 // 17:30 Cambodia time, Monday to Saturday: "how many hours did you log today?"
 cronAdd("pc_nudge", "30 * * * *", () => {

@@ -42,9 +42,10 @@ function calEvents(a,b){
     if(who&&!tasks.some(k=>k.project===p.id&&isOn(k,who))&&p.lead!==who)return;
     (p.milestones||[]).forEach(x=>{if(x.due&&x.due>=a&&x.due<=b)out.push({day:x.due,kind:"ms",cls:"ms",title:"◆ "+x.name,sub:p.name,act:"p-open",id:p.id})});
     if(p.end&&p.end>=a&&p.end<=b)out.push({day:p.end,kind:"ms",cls:"ms",title:"🏁 "+fill(t("projEnds"),p.name),sub:C(p.client)||"",act:"p-open",id:p.id})});
-  const order={meet:0,post:1,ms:2,task:3};return out.sort((x,y)=>x.day.localeCompare(y.day)||order[x.kind]-order[y.kind]);
+  if(typeof shootEvents==="function")out.push(...shootEvents(a,b,cl,who));
+  const order={shoot:0,meet:1,post:2,ms:3,task:4};return out.sort((x,y)=>x.day.localeCompare(y.day)||order[x.kind]-order[y.kind]||(x.time||"").localeCompare(y.time||""));
 }
-const evChip=e=>`<button class="ev ev-${e.cls}" data-act="${e.act}" data-id="${e.id}" ${e.drag?`draggable="true" data-drag="${e.drag}" data-post="${e.post?1:""}"`:""} title="${esc(e.title)}${e.sub?" · "+esc(e.sub):""}">
+const evChip=e=>`<button class="ev ev-${e.cls}" data-act="${e.act}" data-id="${e.id}" ${e.drag?`draggable="true" data-drag="${e.drag}" data-post="${e.post?1:""}" data-sstage="${e.sched||""}"`:""} title="${esc(e.title)}${e.sub?" · "+esc(e.sub):""}">
   <span class="evt">${esc(e.title)}</span>${e.pf&&e.pf.length?`<span class="evpf">${e.pf.map(p=>`<span class="pf pf-${p}">${PF_SHORT[p]}</span>`).join("")}</span>`:""}</button>`;
 
 function calAnchor(){return S.calDate||TODAY}
@@ -79,7 +80,7 @@ function vCalendar(){
    <div class="calbar">${seg}<div class="calnav"><button class="btn small" data-act="cal-move" data-d="-1" aria-label="${t("cPrev")}">‹</button><button class="btn small" data-act="cal-today">${t("cToday")}</button><button class="btn small" data-act="cal-move" data-d="1" aria-label="${t("cNext")}">›</button><b class="caltitle">${esc(title)}</b></div></div>
    <div class="calfil"><select data-cal="calClient" aria-label="${t("client")}"><option value="">${t("cAllClients")}</option>${cls.map(c=>`<option value="${c.id}" ${S.calClient===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
     <select data-cal="calWho" aria-label="${t("colPerson")}"><option value="">${t("cEveryone")}</option><option value="me" ${S.calWho==="me"?"selected":""}>${t("cJustMe")}</option>${users.filter(u=>u.active&&u.role!=="admin"&&u.id!==S.me).map(u=>`<option value="${u.id}" ${S.calWho===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select>
-    <span class="kchips">${["task","post","meet","ms"].map(kind).join("")}</span></div>
+    <span class="kchips">${typeof shootChips==="function"?shootChips():""}${["task","post","meet","ms"].map(kind).join("")}</span></div>
    ${view!=="agenda"?`<p class="note-hint">${t("cDragHint")}</p>`:""}${body}`;
 }
 function dayList(d,ev){const es=ev.filter(e=>e.day===d),hs=holOn(d),dt=new Date(d+"T00:00:00");
@@ -148,10 +149,12 @@ document.addEventListener("change",e=>{const el=e.target;
 document.addEventListener("input",e=>{const el=e.target;if(el.dataset&&el.dataset.hol)S.hol[el.dataset.hol]=el.value});
 /* A: drag a task or post to another day */
 let calDrag=null;
-document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".ev[data-drag]");if(!c)return;calDrag={id:c.dataset.drag,post:!!c.dataset.post};try{e.dataTransfer.setData("text/plain",calDrag.id);e.dataTransfer.effectAllowed="move"}catch(x){}});
+document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".ev[data-drag]");if(!c)return;calDrag={id:c.dataset.drag,post:!!c.dataset.post,sstage:c.dataset.sstage||""};try{e.dataTransfer.setData("text/plain",calDrag.id);e.dataTransfer.effectAllowed="move"}catch(x){}});
 document.addEventListener("dragover",e=>{if(!calDrag)return;const d=e.target.closest&&e.target.closest("[data-day]");if(!d)return;e.preventDefault();document.querySelectorAll(".cdrop").forEach(x=>x!==d&&x.classList.remove("cdrop"));d.classList.add("cdrop")});
 document.addEventListener("dragend",()=>{calDrag=null;document.querySelectorAll(".cdrop").forEach(x=>x.classList.remove("cdrop"))});
 document.addEventListener("drop",e=>{if(!calDrag)return;const d=e.target.closest&&e.target.closest("[data-day]");if(!d)return;e.preventDefault();
-  const k=tasks.find(x=>x.id===calDrag.id),day=d.dataset.day,isPost=calDrag.post;calDrag=null;document.querySelectorAll(".cdrop").forEach(x=>x.classList.remove("cdrop"));
+  const k=tasks.find(x=>x.id===calDrag.id),day=d.dataset.day,isPost=calDrag.post,ss=calDrag.sstage;calDrag=null;
+  if(k&&ss){document.querySelectorAll(".cdrop").forEach(x=>x.classList.remove("cdrop"));const sc=Object.assign({},k.sched||{}),x=Object.assign({},sc[ss]||{});x.at=day+((x.at||"").slice(10)||"T09:00");sc[ss]=x;
+    run(()=>pb.collection("tasks").update(k.id,{sched:sc}),fill(t("moved"),fmt(day)));return}document.querySelectorAll(".cdrop").forEach(x=>x.classList.remove("cdrop"));
   if(!k)return;const data=isPost?{post_at:day+(k.postAt&&k.postAt.length>10?k.postAt.slice(10):"T09:00")}:{due:day};
   run(()=>pb.collection("tasks").update(k.id,data),fill(t("moved"),fmt(day)))});

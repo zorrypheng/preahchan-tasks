@@ -507,3 +507,13 @@
 .wrdetail{padding:0 16px 14px;display:flex;flex-direction:column;gap:8px}
 .ctable td.over{color:var(--prio-high);font-weight:700}
 @media (max-width:760px){.wrsum{grid-template-columns:1fr}.wrhead{grid-template-columns:minmax(0,1fr) 60px}.wrstages{grid-column:1/-1;grid-row:2}}
+
+/* Scheduled stages (shoots) */
+.schedbox{border:2px solid #e0702a;border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,#fbe3d0 45%,transparent)}
+.schedrow{display:grid;grid-template-columns:150px 110px 110px minmax(0,1fr);gap:8px}
+.schedrow .f input,.schedbox .f input{min-height:40px}
+.schedwarn p{margin:0;color:var(--prio-high);font-size:13px;font-weight:600}
+.ev-shoot{background:#e0702a;color:#fff;font-weight:800;box-shadow:0 0 0 1px #b8541a}
+.kchip.ev-shoot{background:#fbe3d0;color:#a33f06;box-shadow:none}
+.dot.ev-shoot{color:#e0702a;width:9px;height:9px}
+@media (max-width:640px){.schedrow{grid-template-columns:1fr 1fr}.schedrow .grow{grid-column:1/-1}}

@@ -881,6 +881,16 @@ nav.nav.openmenu.enter{animation:menu .22s var(--ease) both;transform-origin:top
 .wrdetail{padding:0 16px 14px;display:flex;flex-direction:column;gap:8px}
 .ctable td.over{color:var(--prio-high);font-weight:700}
 @media (max-width:760px){.wrsum{grid-template-columns:1fr}.wrhead{grid-template-columns:minmax(0,1fr) 60px}.wrstages{grid-column:1/-1;grid-row:2}}
+
+/* Scheduled stages (shoots) */
+.schedbox{border:2px solid #e0702a;border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,#fbe3d0 45%,transparent)}
+.schedrow{display:grid;grid-template-columns:150px 110px 110px minmax(0,1fr);gap:8px}
+.schedrow .f input,.schedbox .f input{min-height:40px}
+.schedwarn p{margin:0;color:var(--prio-high);font-size:13px;font-weight:600}
+.ev-shoot{background:#e0702a;color:#fff;font-weight:800;box-shadow:0 0 0 1px #b8541a}
+.kchip.ev-shoot{background:#fbe3d0;color:#a33f06;box-shadow:none}
+.dot.ev-shoot{color:#e0702a;width:9px;height:9px}
+@media (max-width:640px){.schedrow{grid-template-columns:1fr 1fr}.schedrow .grow{grid-column:1/-1}}
 </style>
 
 </head>
@@ -1394,6 +1404,7 @@ function nText(n){
    case "repback":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRback"),by,r?wkLabel(r.wk):"")}
    case "meet":return fill(t("tMeet"),esc(C(p.client)),esc(p.title||""));
    case "teamlog":return fill(t("tTeamlog"),by,tt,esc(nm(ST(p.stage))||"")+" "+fh(p.h||0));
+   case "shoot":return fill(t("tShoot"),esc(String(p.at||"").slice(11,16)),tt);
    case "post":return fill(t("tPost"),esc((p.platforms||[]).map(x=>t("pf_"+x)).join(" + ")),tt);
    case "turn":return fill(t("tTurn"),by,tt,esc(nm(ST(p.prev))||""));
    case "delreq":return fill(t("tDelReq"),by,tt||"<b>"+esc(p.title||"")+"</b>");
@@ -1697,7 +1708,7 @@ async function loadAll(){
     g("documents",{sort:"-created"}),g("notes",{sort:"-updated"}),pb.collection("notifications").getList(1,100,{sort:"-created"}).then(r=>r.items),g("reports",{sort:"created"}),
     g("statuses",{sort:"sort"}).catch(()=>[]),g("task_types",{sort:"name"}).catch(()=>[]),g("positions",{sort:"name"}).catch(()=>[]),
     g("attachments",{sort:"created"}).catch(()=>[]),ensureFileToken(),loadTemplates(),loadCosts(),loadStageData(),loadClientData(),loadCalData()]);
-  statuses.length=0;sts.forEach(r=>statuses.push({id:r.id,name:r.name,name_km:r.name_km||"",color:r.color||"gray",sort:r.sort||0,done:!!r.done,hours:r.hours||"",pos:r.pos||"",workers:r.workers||[],team:!!r.team}));
+  statuses.length=0;sts.forEach(r=>statuses.push({id:r.id,name:r.name,name_km:r.name_km||"",color:r.color||"gray",sort:r.sort||0,done:!!r.done,hours:r.hours||"",pos:r.pos||"",workers:r.workers||[],team:!!r.team,scheduled:!!r.scheduled}));
   ttypes.length=0;tts.forEach(r=>ttypes.push({id:r.id,name:r.name,name_km:r.name_km||"",statuses:r.statuses||[],est:r.est||0}));
   positions.length=0;pos.forEach(r=>positions.push({id:r.id,name:r.name,name_km:r.name_km||"",types:r.types||[],statuses:r.statuses||[]}));
   users.length=0;us.forEach(r=>users.push({id:r.id,name:r.name||r.username,username:r.username,role:r.role||"staff",kpi:r.kpi||0,cap:r.cap||44,active:!!r.active,lang:r.lang||"",tg:!!r.tg_on,positions:r.positions||[],supervisors:r.supervisors||[],photo:r.avatar?pb.files.getURL(r,r.avatar,{thumb:"256x256"}):""}));
@@ -1706,7 +1717,7 @@ async function loadAll(){
   const known=new Set(users.map(u=>u.id));
   tasks.length=0;ts.forEach(r=>{if(!known.has(r.assignee)||!known.has(r.creator))return;
     tasks.push({id:r.id,title:r.title,desc:r.desc||"",to:r.assignee,by:r.creator,client:r.client||"",due:r.due||TODAY,prio:r.priority||"normal",status:r.status||"todo",
-      est:r.est||0,spent:r.status==="done"?(r.spent||0):null,doneAt:r.status==="done"?(r.done_at||TODAY):null,repeat:!!r.repeat,comments:[],type:r.type||"",stage:r.stage||"",body:r.body||"",delBy:r.del_by||"",delReason:r.del_reason||"",delAt:r.del_at||"",plan:r.plan||{},estPlan:r.est_plan||{},timer:r.timer||null,project:r.project||"",milestone:r.milestone||"",repeatRule:r.repeat_rule||"",helpers:r.helpers||[],flow:Array.isArray(r.flow)?r.flow:null,postAt:r.post_at||"",platforms:r.platforms||[]})});
+      est:r.est||0,spent:r.status==="done"?(r.spent||0):null,doneAt:r.status==="done"?(r.done_at||TODAY):null,repeat:!!r.repeat,comments:[],type:r.type||"",stage:r.stage||"",body:r.body||"",delBy:r.del_by||"",delReason:r.del_reason||"",delAt:r.del_at||"",plan:r.plan||{},estPlan:r.est_plan||{},timer:r.timer||null,project:r.project||"",milestone:r.milestone||"",repeatRule:r.repeat_rule||"",helpers:r.helpers||[],flow:Array.isArray(r.flow)?r.flow:null,postAt:r.post_at||"",platforms:r.platforms||[],sched:r.sched&&typeof r.sched==="object"?r.sched:{}})});
   attachments.length=0;att.forEach(r=>attachments.push({id:r.id,task:r.task,owner:r.owner,kind:r.kind,url:r.url||"",name:r.name||r.file||"",size:r.size||0,rec:r}));
   cm.forEach(c=>{const k=tasks.find(x=>x.id===c.task);if(k&&known.has(c.author))k.comments.push({by:c.author,text:c.text,at:locStamp(c.created)})});
   docs.length=0;for(const k in docGroups)delete docGroups[k];
@@ -1927,7 +1938,7 @@ document.addEventListener("submit",async e=>{
       const first=st[0]||null,firstPeople=first?pp(plan[first.id]):[],assignee=firstPeople[0]||S.me,helpers=firstPeople.slice(1);
       const body=cleanHTML(S.dlg.body||""),pend=(S.dlg.pend||[]).slice();
       const created=await pb.collection("tasks").create({title,body,desc:plainText(body).slice(0,2000),assignee,creator:S.me,client:client||"",due:val("nt-due")||off(2),
-        priority:val("nt-prio")||"normal",status:"todo",est,helpers,...readRepeat("nt"),type,stage:first?first.id:"",plan,est_plan:estPlan,project:val("nt-project")||"",milestone:val("nt-ms")||"",flow:custom?st.map(s=>s.id):null,post_at:val("nt-post")||"",platforms:readPlatforms("nt")});
+        priority:val("nt-prio")||"normal",status:"todo",est,helpers,...readRepeat("nt"),type,stage:first?first.id:"",plan,est_plan:estPlan,project:val("nt-project")||"",milestone:val("nt-ms")||"",flow:custom?st.map(s=>s.id):null,post_at:val("nt-post")||"",platforms:readPlatforms("nt"),sched:readSchedNew()});
       if(typeof afterTaskCreated==="function")await afterTaskCreated(created);
       for(const p of pend){try{toast(fill(t("uploadingA"),p.name));await uploadAttachment(created.id,p)}catch(x){fail(x)}}
       S.dlg=null;render();await refresh(true);toast(t("saved"))}
@@ -2089,7 +2100,7 @@ function dTask(){
   const types=ttypes.filter(x=>myTypes().includes(x)||x.id===k.type);
   return `${taskTitle(k,s==="done"?`<span class="chip done">${t("done")}</span>`:stageChip(k))}${delBanner(k)}
    <p class="meta"><span class="${s==="overdue"?"late":""}">${dueText(k)}</span><span>${k.by===k.to?t("own"):t("from")+" "+esc(U(k.by).name)}</span><span>${esc(U(k.to).name)}</span><span class="pr ${k.prio}">${t("prio")}: ${t(k.prio)}</span>${timeMeta(k)}${k.repeat?`<span>🔁 ${esc(repeatLabel(k))}</span>`:""}</p>
-   ${stageBlock(k)}${editStagesBlock(k)}
+   ${stageBlock(k)}${editStagesBlock(k)}${schedBlockTask(k)}
    <div class="two">${canMoveAny(k)?`<label class="f">${t("moveStage")}<select id="tk-stage" data-x="stage">${flow.map(x=>`<option value="${x.id}" ${x.id===k.stage?"selected":""}>${esc(nm(x))}</option>`).join("")}${!ST(k.stage)?`<option value="" selected>${t(stat(k))}</option>`:""}</select></label>`:""}
     <label class="f">${t("type")}<select id="tk-type" data-x="ttype"><option value="">${t("noType")}</option>${types.map(x=>`<option value="${x.id}" ${x.id===k.type?"selected":""}>${esc(nm(x))}</option>`).join("")}</select></label></div>
    ${m.role!=="staff"?`<label class="f">${t("reassign")}<select id="re-to" data-ch="reassign">${(isTaskMgr(m)?people():[m,...teamOf(m.id),U(k.to)].filter((u,i,a)=>u&&a.indexOf(u)===i)).map(u=>`<option value="${u.id}" ${u.id===k.to?"selected":""}>${esc(u.name)}</option>`).join("")}</select></label>`:""}
@@ -2117,7 +2128,7 @@ function dNew(){
    <div class="two"><label class="f">${t("type")}<select id="nt-type" data-x="ntype" required>${ph(dp.type)}${types.map(x=>`<option value="${x.id}" ${dp.type===x.id?"selected":""}>${esc(nm(x))}</option>`).join("")}<option value="__none" ${dp.type==="__none"?"selected":""}>${t("noType")}</option><option value="__custom" ${dp.type==="__custom"?"selected":""}>${t("customType")}</option></select></label>
    <label class="f">${t("client")}<select id="nt-client" data-ch="clientsel" required>${ph(dp.client)}${clientOpts(dp.client&&dp.client!=="__none"?dp.client:"").replace('<option value="">',`<option value="__none" ${dp.client==="__none"?"selected":""}>`)}${isMgr(me())?`<option value="__new">${t("newClient")}</option>`:""}</select></label></div>
    <div class="two">${projectField(S.dlg.pclient!==undefined?S.dlg.pclient:(dp.client||""),S.dlg.dupProject||"","nt-project")}${milestoneField(S.dlg.dupProject||"","","nt-ms")}</div>
-   ${customBlock()}${planBlock()}
+   ${customBlock()}${planBlock()}${schedBlockNew()}
    <label class="f" id="nt-newwrap" hidden>${t("newClientName")}<input type="text" id="nt-newclient" maxlength="60" autocomplete="off"></label>
    <div class="stack" style="gap:6px"><span class="lab">${t("desc")}</span>${rtEditor("nt-body",S.dlg.body||"")}</div>
    ${attBlock(null)}
@@ -2172,7 +2183,7 @@ function vSettings(){
   let body="";
   if(S.setTab==="statuses"){
     const list=sortedSt();
-    body=`<div class="rows">${list.map((s,i)=>`<div class="srow"><span class="kdot sc-${s.color||"gray"}"></span><span class="sname"><b>${esc(s.name)}</b>${s.name_km?` <span class="muted">· ${esc(s.name_km)}</span>`:""}<br><span class="cap muted">${s.done?`<span class="conf">${t("finishedTag")}</span> · `:`${s.team?"👥 "+t("teamStage")+" · ":""}${t("hours_"+hoursMode(s,""))} · ${(s.workers||[]).length?(s.workers||[]).map(PO).filter(Boolean).map(p=>esc(nm(p))).join(", ")+" · ":""}`}${fill(t("usedBy"),count(k=>k.stage===s.id))}</span></span>
+    body=`<div class="rows">${list.map((s,i)=>`<div class="srow"><span class="kdot sc-${s.color||"gray"}"></span><span class="sname"><b>${esc(s.name)}</b>${s.name_km?` <span class="muted">· ${esc(s.name_km)}</span>`:""}<br><span class="cap muted">${s.done?`<span class="conf">${t("finishedTag")}</span> · `:`${s.scheduled?"📅 · ":""}${s.team?"👥 "+t("teamStage")+" · ":""}${t("hours_"+hoursMode(s,""))} · ${(s.workers||[]).length?(s.workers||[]).map(PO).filter(Boolean).map(p=>esc(nm(p))).join(", ")+" · ":""}`}${fill(t("usedBy"),count(k=>k.stage===s.id))}</span></span>
       <span class="sacts"><button class="iconbtn sm" data-act="st-move" data-id="${s.id}" data-d="-1" ${i===0?"disabled":""} aria-label="${t("up")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button><button class="iconbtn sm" data-act="st-move" data-id="${s.id}" data-d="1" ${i===list.length-1?"disabled":""} aria-label="${t("down")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="btn small" data-act="st-edit" data-id="${s.id}">${t("editT")}</button></span></div>`).join("")}</div>
       <button class="btn primary" data-act="st-edit" data-id="" style="align-self:flex-start">${t("addStatus")}</button>`;
   }else if(S.setTab==="types"){
@@ -2188,7 +2199,7 @@ function vSettings(){
       <button class="btn primary" data-act="po-edit" data-id="" style="align-self:flex-start">${t("addPosition")}</button>`;
   }
   return `<div class="head"><h1>${t("settings")}</h1></div><p class="muted">${t("settingsHelp")}</p>
-   <div class="tabs">${tab("statuses","statusesT")}${tab("types","typesT")}${tab("positions","positionsT")}${tab("holidays","holidaysT")}</div>${S.setTab==="holidays"?holidaysTab():body}`;
+   <div class="tabs">${tab("statuses","statusesT")}${tab("types","typesT")}${tab("positions","positionsT")}${tab("holidays","holidaysT")}${tab("tggroup","tgGroupT")}</div>${S.setTab==="holidays"?holidaysTab():S.setTab==="tggroup"?tgGroupTab():body}`;
 }
 function nameFields(d){return `<div class="two"><label class="f">${t("nameEn")}<input type="text" id="sd-name" data-sd="name" value="${esc(d.name)}" maxlength="60" autocomplete="off"></label>
   <label class="f">${t("nameKm")}<input type="text" id="sd-km" data-sd="name_km" value="${esc(d.name_km||"")}" maxlength="80" autocomplete="off"></label></div>`}
@@ -2198,6 +2209,7 @@ function dStEdit(){const d=S.dlg.draft;return `<h2>${d.id?t("editT"):t("addStatu
   <div class="stack" style="gap:8px"><span class="lab">${t("colour")}</span><div class="sw">${STCOLORS.map(c=>`<button type="button" class="sc-${c}" data-act="sd-color" data-c="${c}" aria-pressed="${d.color===c}" aria-label="${c}"></button>`).join("")}</div></div>
   <label class="c"><input type="checkbox" data-sd-b="done" ${d.done?"checked":""}>${t("finished")}</label>
   <label class="c"><input type="checkbox" data-sd-b="team" ${d.team?"checked":""}>👥 ${t("teamStage")}</label>
+  <label class="c"><input type="checkbox" data-sd-b="scheduled" ${d.scheduled?"checked":""}>${t("schedStage")}</label>
   <div class="two"><label class="f">${t("hoursSet")}<select data-sd="hours"><option value="">${t("hoursAuto")}</option>${["required","optional","none"].map(v=>`<option value="${v}" ${d.hours===v?"selected":""}>${t("hours_"+v)}</option>`).join("")}</select></label>
 </div>
   <div class="stack" style="gap:4px"><span class="lab">${t("workersT")}</span><span class="cap muted">${t("workersHelp")}</span>${checks(positions,"workers",d.workers)}</div>${sdActs()}`}
@@ -2220,7 +2232,7 @@ async function moveTo(k,stageId){
     render();toast(fill(t("movedTo"),nm(s)))}catch(e){fail(e);refresh(true)}
 }
 function draftFor(kind,id){
-  if(kind==="stEdit"){const s=ST(id)||{name:"",name_km:"",color:"gray",done:false};return {id:s.id||null,name:s.name,name_km:s.name_km||"",color:s.color||"gray",done:!!s.done,hours:s.hours||"",pos:s.pos||"",team:!!s.team,workers:[...(s.workers||(s.pos?[s.pos]:[]))]}}
+  if(kind==="stEdit"){const s=ST(id)||{name:"",name_km:"",color:"gray",done:false};return {id:s.id||null,name:s.name,name_km:s.name_km||"",color:s.color||"gray",done:!!s.done,hours:s.hours||"",pos:s.pos||"",team:!!s.team,scheduled:!!s.scheduled,workers:[...(s.workers||(s.pos?[s.pos]:[]))]}}
   if(kind==="ttEdit"){const x=TT(id)||{name:"",name_km:"",statuses:[],est:0};return {id:x.id||null,name:x.name,name_km:x.name_km||"",statuses:[...(x.statuses||[])],est:x.est||""}}
   const p=PO(id)||{name:"",name_km:"",types:[],statuses:[]};return {id:p.id||null,name:p.name,name_km:p.name_km||"",types:[...p.types],statuses:[...p.statuses]};
 }
@@ -2229,7 +2241,7 @@ async function saveDraft(){
   if(!d.name.trim()){er.textContent=t("nameReq");er.hidden=false;return}
   const col=kind==="stEdit"?"statuses":kind==="ttEdit"?"task_types":"positions";
   const data={name:d.name.trim(),name_km:(d.name_km||"").trim()};
-  if(kind==="stEdit"){data.color=d.color;data.done=!!d.done;data.hours=d.hours||"";data.team=!!d.team;data.workers=positions.filter(p=>d.workers.includes(p.id)).map(p=>p.id);if(!d.id)data.sort=(sortedSt().slice(-1)[0]?.sort||0)+10}
+  if(kind==="stEdit"){data.color=d.color;data.done=!!d.done;data.hours=d.hours||"";data.team=!!d.team;data.scheduled=!!d.scheduled;data.workers=positions.filter(p=>d.workers.includes(p.id)).map(p=>p.id);if(!d.id)data.sort=(sortedSt().slice(-1)[0]?.sort||0)+10}
   if(kind==="ttEdit"){data.statuses=sortedSt().filter(s=>d.statuses.includes(s.id)).map(s=>s.id);data.est=parseFloat(d.est)||0}
   if(kind==="poEdit"){data.types=d.types;data.statuses=d.statuses}
   try{d.id?await pb.collection(col).update(d.id,data):await pb.collection(col).create(data);S.dlg=null;S.arm=null;await refresh(true);toast(t("savedT"))}
@@ -3975,9 +3987,10 @@ function calEvents(a,b){
     if(who&&!tasks.some(k=>k.project===p.id&&isOn(k,who))&&p.lead!==who)return;
     (p.milestones||[]).forEach(x=>{if(x.due&&x.due>=a&&x.due<=b)out.push({day:x.due,kind:"ms",cls:"ms",title:"◆ "+x.name,sub:p.name,act:"p-open",id:p.id})});
     if(p.end&&p.end>=a&&p.end<=b)out.push({day:p.end,kind:"ms",cls:"ms",title:"🏁 "+fill(t("projEnds"),p.name),sub:C(p.client)||"",act:"p-open",id:p.id})});
-  const order={meet:0,post:1,ms:2,task:3};return out.sort((x,y)=>x.day.localeCompare(y.day)||order[x.kind]-order[y.kind]);
+  if(typeof shootEvents==="function")out.push(...shootEvents(a,b,cl,who));
+  const order={shoot:0,meet:1,post:2,ms:3,task:4};return out.sort((x,y)=>x.day.localeCompare(y.day)||order[x.kind]-order[y.kind]||(x.time||"").localeCompare(y.time||""));
 }
-const evChip=e=>`<button class="ev ev-${e.cls}" data-act="${e.act}" data-id="${e.id}" ${e.drag?`draggable="true" data-drag="${e.drag}" data-post="${e.post?1:""}"`:""} title="${esc(e.title)}${e.sub?" · "+esc(e.sub):""}">
+const evChip=e=>`<button class="ev ev-${e.cls}" data-act="${e.act}" data-id="${e.id}" ${e.drag?`draggable="true" data-drag="${e.drag}" data-post="${e.post?1:""}" data-sstage="${e.sched||""}"`:""} title="${esc(e.title)}${e.sub?" · "+esc(e.sub):""}">
   <span class="evt">${esc(e.title)}</span>${e.pf&&e.pf.length?`<span class="evpf">${e.pf.map(p=>`<span class="pf pf-${p}">${PF_SHORT[p]}</span>`).join("")}</span>`:""}</button>`;
 
 function calAnchor(){return S.calDate||TODAY}
@@ -4012,7 +4025,7 @@ function vCalendar(){
    <div class="calbar">${seg}<div class="calnav"><button class="btn small" data-act="cal-move" data-d="-1" aria-label="${t("cPrev")}">‹</button><button class="btn small" data-act="cal-today">${t("cToday")}</button><button class="btn small" data-act="cal-move" data-d="1" aria-label="${t("cNext")}">›</button><b class="caltitle">${esc(title)}</b></div></div>
    <div class="calfil"><select data-cal="calClient" aria-label="${t("client")}"><option value="">${t("cAllClients")}</option>${cls.map(c=>`<option value="${c.id}" ${S.calClient===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
     <select data-cal="calWho" aria-label="${t("colPerson")}"><option value="">${t("cEveryone")}</option><option value="me" ${S.calWho==="me"?"selected":""}>${t("cJustMe")}</option>${users.filter(u=>u.active&&u.role!=="admin"&&u.id!==S.me).map(u=>`<option value="${u.id}" ${S.calWho===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select>
-    <span class="kchips">${["task","post","meet","ms"].map(kind).join("")}</span></div>
+    <span class="kchips">${typeof shootChips==="function"?shootChips():""}${["task","post","meet","ms"].map(kind).join("")}</span></div>
    ${view!=="agenda"?`<p class="note-hint">${t("cDragHint")}</p>`:""}${body}`;
 }
 function dayList(d,ev){const es=ev.filter(e=>e.day===d),hs=holOn(d),dt=new Date(d+"T00:00:00");
@@ -4081,11 +4094,13 @@ document.addEventListener("change",e=>{const el=e.target;
 document.addEventListener("input",e=>{const el=e.target;if(el.dataset&&el.dataset.hol)S.hol[el.dataset.hol]=el.value});
 /* A: drag a task or post to another day */
 let calDrag=null;
-document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".ev[data-drag]");if(!c)return;calDrag={id:c.dataset.drag,post:!!c.dataset.post};try{e.dataTransfer.setData("text/plain",calDrag.id);e.dataTransfer.effectAllowed="move"}catch(x){}});
+document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".ev[data-drag]");if(!c)return;calDrag={id:c.dataset.drag,post:!!c.dataset.post,sstage:c.dataset.sstage||""};try{e.dataTransfer.setData("text/plain",calDrag.id);e.dataTransfer.effectAllowed="move"}catch(x){}});
 document.addEventListener("dragover",e=>{if(!calDrag)return;const d=e.target.closest&&e.target.closest("[data-day]");if(!d)return;e.preventDefault();document.querySelectorAll(".cdrop").forEach(x=>x!==d&&x.classList.remove("cdrop"));d.classList.add("cdrop")});
 document.addEventListener("dragend",()=>{calDrag=null;document.querySelectorAll(".cdrop").forEach(x=>x.classList.remove("cdrop"))});
 document.addEventListener("drop",e=>{if(!calDrag)return;const d=e.target.closest&&e.target.closest("[data-day]");if(!d)return;e.preventDefault();
-  const k=tasks.find(x=>x.id===calDrag.id),day=d.dataset.day,isPost=calDrag.post;calDrag=null;document.querySelectorAll(".cdrop").forEach(x=>x.classList.remove("cdrop"));
+  const k=tasks.find(x=>x.id===calDrag.id),day=d.dataset.day,isPost=calDrag.post,ss=calDrag.sstage;calDrag=null;
+  if(k&&ss){document.querySelectorAll(".cdrop").forEach(x=>x.classList.remove("cdrop"));const sc=Object.assign({},k.sched||{}),x=Object.assign({},sc[ss]||{});x.at=day+((x.at||"").slice(10)||"T09:00");sc[ss]=x;
+    run(()=>pb.collection("tasks").update(k.id,{sched:sc}),fill(t("moved"),fmt(day)));return}document.querySelectorAll(".cdrop").forEach(x=>x.classList.remove("cdrop"));
   if(!k)return;const data=isPost?{post_at:day+(k.postAt&&k.postAt.length>10?k.postAt.slice(10):"T09:00")}:{due:day};
   run(()=>pb.collection("tasks").update(k.id,data),fill(t("moved"),fmt(day)))});
 
@@ -4207,6 +4222,99 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.wr){e.stopImmediatePropagation();S.wr[el.dataset.wr]=el.value;if(el.dataset.wr==="client")S.wr.project="";render();return}
   if(el.dataset.wrB){e.stopImmediatePropagation();S.wr[el.dataset.wrB]=el.checked;render();return}},true);
 
+/* ---------- Scheduled stages (Shooting): date, time and place per task; calendar; Telegram group ----------
+   A status ticked "Scheduled stage" gets a date, start/end time, place and a "bring" note on each task.
+   Shown on the calendar as important with its own filter; clashes are warned about. Admins connect a
+   Telegram group in Settings: the week's schedule is posted there every Sunday at 18:00. */
+Object.assign(T.en,{schedStage:"📅 Scheduled stage (date and time, shown on the calendar)",schedT:"{a} schedule",schedDate:"Date",schedStart:"Start",schedEnd:"End",schedPlace:"Location",schedBring:"Bring (props, outfits, equipment)",
+  schedSaved:"Schedule saved",schedClash:"⚠️ {a} also has {b} at {c}",schedHoliday:"⚠️ {a} is a public holiday ({b})",schedNoDate:"No date yet",
+  tgGroupT:"Telegram group",tgGroupHelp:"Connect your team's Telegram group: every Sunday at 18:00 the bot posts next week's shooting schedule there, and changes in the coming week.",
+  tgGroupOn:"Connected to {a}",tgGroupOff:"No group connected yet.",tgGroupConnect:"Connect a group",tgGroupSteps:"1. Add the bot @{a} to your group. 2. Send this message in the group within one hour:",
+  tgGroupCheck:"I sent it – check",tgGroupLang:"Language of the group messages",tgGroupTest:"Send next week's schedule now",tgGroupSent:"Sent to the group",tgGroupNotSent:"Could not send. Is the bot still in the group?",
+  tgGroupDisconnect:"Disconnect",tgGroupDisc:"Group disconnected",tgNoBot:"The Telegram bot is not set up on the server.",tShoot:"Tomorrow {a}: {b}"});
+Object.assign(T.km,{schedStage:"📅 ដំណាក់កាលមានកាលវិភាគ (ថ្ងៃ និងម៉ោង បង្ហាញលើប្រតិទិន)",schedT:"កាលវិភាគ {a}",schedDate:"កាលបរិច្ឆេទ",schedStart:"ចាប់ផ្តើម",schedEnd:"បញ្ចប់",schedPlace:"ទីតាំង",schedBring:"យកមក (សម្ភារៈ សម្លៀកបំពាក់ ឧបករណ៍)",
+  schedSaved:"បានរក្សាទុកកាលវិភាគ",schedClash:"⚠️ {a} ក៏មាន {b} នៅ {c}",schedHoliday:"⚠️ {a} ជាថ្ងៃឈប់សម្រាក ({b})",schedNoDate:"មិនទាន់មានថ្ងៃ",
+  tgGroupT:"ក្រុម Telegram",tgGroupHelp:"ភ្ជាប់ក្រុម Telegram របស់ក្រុមការងារ៖ រៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង 18:00 បូតនឹងផ្ញើកាលវិភាគថតសប្តាហ៍ក្រោយ និងការផ្លាស់ប្តូរក្នុងសប្តាហ៍ខាងមុខ។",
+  tgGroupOn:"បានភ្ជាប់ជាមួយ {a}",tgGroupOff:"មិនទាន់ភ្ជាប់ក្រុម។",tgGroupConnect:"ភ្ជាប់ក្រុម",tgGroupSteps:"1. បន្ថែមបូត @{a} ចូលក្រុម។ 2. ផ្ញើសារនេះក្នុងក្រុម ក្នុងរយៈពេលមួយម៉ោង៖",
+  tgGroupCheck:"ខ្ញុំបានផ្ញើហើយ – ពិនិត្យ",tgGroupLang:"ភាសាសារក្នុងក្រុម",tgGroupTest:"ផ្ញើកាលវិភាគសប្តាហ៍ក្រោយឥឡូវ",tgGroupSent:"បានផ្ញើទៅក្រុម",tgGroupNotSent:"ផ្ញើមិនបាន។ តើបូតនៅក្នុងក្រុមទេ?",
+  tgGroupDisconnect:"ផ្តាច់",tgGroupDisc:"បានផ្តាច់ក្រុម",tgNoBot:"បូត Telegram មិនទាន់រៀបចំលើម៉ាស៊ីនមេ។",tShoot:"ស្អែក {a}៖ {b}"});
+
+const schedStagesOf=list=>list.filter(s=>s&&s.scheduled);
+const schedOfTask=k=>k&&k.sched&&typeof k.sched==="object"?k.sched:{};
+/* people on a stage of a task: whoever is on it now, otherwise the plan */
+const stagePeopleOf=(k,sid)=>k.stage===sid?pp([k.to,...(k.helpers||[])]):pp((k.plan||{})[sid]);
+const addMin=(hm,min)=>{const [h,m]=String(hm||"00:00").split(":").map(Number),x=h*60+m+min;return String(Math.floor(x/60)%24).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
+/* clashes: same person on another shoot that overlaps (2 hours when no end time), or a public holiday */
+function schedClashes(taskId,sid,at,end,people){
+  if(!at)return [];const day=at.slice(0,10),s1=at.slice(11,16)||"00:00",e1=end||addMin(s1,120),out=[];
+  holOn(day).forEach(h=>out.push(fill(t("schedHoliday"),fmt(day),S.lang==="km"&&h.name_km?h.name_km:h.name)));
+  tasks.forEach(k=>{if(k.id===taskId||k.status==="done")return;const sc=schedOfTask(k);Object.keys(sc).forEach(s2=>{const x=sc[s2];if(!x||!x.at||x.at.slice(0,10)!==day)return;
+    const s=x.at.slice(11,16)||"00:00",e=x.end||addMin(s,120);if(!(s<e1&&s1<e))return;
+    stagePeopleOf(k,s2).filter(u=>people.includes(u)).forEach(u=>out.push(fill(t("schedClash"),(U(u)||{name:"?"}).name,k.title,s+(x.end?"–"+x.end:""))))})});
+  return [...new Set(out)]}
+/* the fields for one scheduled stage; px "ns" in Add task, "ts" in the task window */
+function schedFields(px,s,x,clashes){x=x||{};
+  return `<div class="schedbox"><span class="lab">🎬 ${fill(t("schedT"),esc(nm(s)))}</span>
+   <div class="schedrow"><label class="f">${t("schedDate")}<input type="date" id="${px}-${s.id}-date" data-sched="${px}" data-sid="${s.id}" value="${esc((x.at||"").slice(0,10))}"></label>
+    <label class="f">${t("schedStart")}<input type="time" id="${px}-${s.id}-start" data-sched="${px}" data-sid="${s.id}" value="${esc((x.at||"").slice(11,16))}"></label>
+    <label class="f">${t("schedEnd")}<input type="time" id="${px}-${s.id}-end" data-sched="${px}" data-sid="${s.id}" value="${esc(x.end||"")}"></label>
+    <label class="f grow">${t("schedPlace")}<input type="text" id="${px}-${s.id}-place" data-sched="${px}" data-sid="${s.id}" maxlength="120" value="${esc(x.place||"")}"></label></div>
+   <label class="f">${t("schedBring")}<input type="text" id="${px}-${s.id}-bring" data-sched="${px}" data-sid="${s.id}" maxlength="300" value="${esc(x.bring||"")}"></label>
+   <div class="schedwarn" id="${px}-${s.id}-warn" role="status">${(clashes||[]).map(c=>`<p>${esc(c)}</p>`).join("")}</div></div>`}
+function readSched(px,sid){const d=val(`${px}-${sid}-date`);if(!d)return null;
+  return {at:d+"T"+(val(`${px}-${sid}-start`)||"09:00"),end:val(`${px}-${sid}-end`)||"",place:val(`${px}-${sid}-place`)||"",bring:val(`${px}-${sid}-bring`)||""}}
+/* Add task: one box per scheduled stage in the plan */
+function schedBlockNew(){const tid=S.dlg.ptype;if(!tid)return "";const st=schedStagesOf(planStages(tid==="__none"?"":tid));if(!st.length)return "";
+  return st.map(s=>{const x=(S.dlg.sched||{})[s.id]||{},people=pp((S.dlg.plan||{})[s.id]);return schedFields("ns",s,x,schedClashes("",s.id,x.at,x.end,people))}).join("")}
+function readSchedNew(){const out={};const tid=S.dlg&&S.dlg.ptype;if(!tid)return out;schedStagesOf(planStages(tid==="__none"?"":tid)).forEach(s=>{const x=readSched("ns",s.id);if(x)out[s.id]=x});return out}
+/* task window: the scheduled stages still ahead */
+function schedBlockTask(k){if(k.status==="done")return "";const f=taskFlowOf(k).filter(s=>!s.done),ci=f.findIndex(s=>s.id===k.stage);
+  const st=schedStagesOf(f.filter((s,i)=>ci<0||i>=ci));if(!st.length)return "";const sc=schedOfTask(k);
+  return st.map(s=>schedFields("ts",s,sc[s.id],schedClashes(k.id,s.id,(sc[s.id]||{}).at,(sc[s.id]||{}).end,stagePeopleOf(k,s.id)))).join("")}
+
+/* calendar: scheduled stages as important events, each with its own filter */
+function shootEvents(a,b,cl,who){const out=[];const st=schedStagesOf(sortedSt());if(!st.length)return out;
+  tasks.forEach(k=>{if(k.status==="done")return;if(cl&&k.client!==cl)return;const sc=schedOfTask(k);
+    st.forEach(s=>{if(S.calKinds["st_"+s.id]===0)return;const x=sc[s.id];if(!x||!x.at)return;const d=x.at.slice(0,10);if(d<a||d>b)return;
+      const ppl=stagePeopleOf(k,s.id);if(who&&!ppl.includes(who))return;
+      out.push({day:d,kind:"shoot",cls:"shoot",title:"🎬 "+(x.at.slice(11,16)||"")+" "+k.title,sub:[nm(s),x.place,ppl.map(id=>(U(id)||{name:"?"}).name).join(", ")].filter(Boolean).join(" · "),act:"open",id:k.id,drag:canPlan(k)?k.id:"",sched:s.id,time:x.at.slice(11,16)})})});
+  return out}
+const shootChips=()=>schedStagesOf(sortedSt()).map(s=>`<label class="kchip ev-shoot"><input type="checkbox" data-ck="st_${s.id}" ${S.calKinds["st_"+s.id]===0?"":"checked"}>🎬 ${esc(nm(s))}</label>`).join("");
+
+/* Settings > Telegram group (admins) */
+let tgGroup=null,tgGroupCode=null;
+async function loadTgGroup(){try{tgGroup=await pb.send("/api/pc/tg/group/status",{method:"POST"})}catch(e){tgGroup={error:(e&&e.message)||t("error")}}if(S.view==="settings"&&S.setTab==="tggroup")render()}
+function tgGroupTab(){if(!tgGroup){loadTgGroup();return `<p class="muted">…</p>`}
+  if(tgGroup.error)return `<p class="err">${esc(tgGroup.error)}</p>`;
+  if(!tgGroup.telegram)return `<p class="muted">${t("tgNoBot")}</p>`;
+  return `<p class="muted">${t("tgGroupHelp")}</p>
+   <section class="card">${tgGroup.connected?`<p class="okline">✅ ${fill(t("tgGroupOn"),esc(tgGroup.title||"Telegram"))}</p>
+     <label class="f" style="max-width:260px">${t("tgGroupLang")}<select data-x="tglang"><option value="en" ${tgGroup.lang!=="km"?"selected":""}>English</option><option value="km" ${tgGroup.lang==="km"?"selected":""}>ភាសាខ្មែរ</option></select></label>
+     <div class="acts" style="justify-content:flex-start"><button class="btn primary" data-act="tgg-test">${t("tgGroupTest")}</button><button class="btn" data-act="tgg-off">${t("tgGroupDisconnect")}</button></div>`
+    :`<p>${t("tgGroupOff")}</p>`}
+    ${tgGroupCode?`<p>${fill(t("tgGroupSteps"),esc(tgGroupCode.bot||"your bot"))}</p><p class="code num">/group ${esc(tgGroupCode.code)}</p><button class="btn" data-act="tgg-check" style="align-self:flex-start">${t("tgGroupCheck")}</button>`
+     :`<button class="btn ${tgGroup.connected?"":"primary"}" data-act="tgg-code" style="align-self:flex-start">${t("tgGroupConnect")}</button>`}</section>`}
+
+let schedTimer=null;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(!["tgg-code","tgg-check","tgg-test","tgg-off"].includes(a))return;e.preventDefault();e.stopImmediatePropagation();
+  try{if(a==="tgg-code"){tgGroupCode=await pb.send("/api/pc/tg/group/code",{method:"POST",body:{lang:S.lang==="km"?"km":"en"}});render();return}
+    if(a==="tgg-check"){tgGroup=null;await loadTgGroup();if(tgGroup&&tgGroup.connected)tgGroupCode=null;render();return}
+    if(a==="tgg-test"){b.disabled=true;const r=await pb.send("/api/pc/tg/group/test",{method:"POST"});toast(r&&r.sent?t("tgGroupSent"):t("tgGroupNotSent"));b.disabled=false;return}
+    if(a==="tgg-off"){await pb.send("/api/pc/tg/group/off",{method:"POST"});tgGroup=null;tgGroupCode=null;await loadTgGroup();toast(t("tgGroupDisc"));return}}catch(x){fail(x);b.disabled=false}
+},true);
+document.addEventListener("change",async e=>{const el=e.target;if(!el.dataset)return;
+  if(el.dataset.x==="tglang"){e.stopImmediatePropagation();try{await pb.send("/api/pc/tg/group/lang",{method:"POST",body:{lang:el.value}});tgGroup.lang=el.value;toast(t("savedT"))}catch(x){fail(x)}return}
+},true);
+/* typing in a schedule box: Add task keeps it in the form; the task window saves it (a short pause after typing) */
+function onSched(e){const el=e.target;if(!el.dataset||!el.dataset.sched||!S.dlg)return;const px=el.dataset.sched,sid=el.dataset.sid;
+  if(px==="ns"){S.dlg.sched=S.dlg.sched||{};S.dlg.sched[sid]=readSched("ns",sid)||{};return}
+  if(px==="ts"&&S.dlg.id){e.stopImmediatePropagation();const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return;clearTimeout(schedTimer);
+    schedTimer=setTimeout(()=>{const sc=Object.assign({},schedOfTask(k)),x=readSched("ts",sid);if(x)sc[sid]=x;else delete sc[sid];
+      const w=document.getElementById(`ts-${sid}-warn`);if(w)w.innerHTML=schedClashes(k.id,sid,x&&x.at,x&&x.end,stagePeopleOf(k,sid)).map(c=>`<p>${esc(c)}</p>`).join("");
+      run(()=>pb.collection("tasks").update(k.id,{sched:sc}),t("schedSaved"))},e.type==="change"?50:900)}}
+document.addEventListener("input",onSched,true);document.addEventListener("change",onSched,true);
+
 /* ---------- Don't lose typing: clicking outside a form or pressing Escape asks first ----------
    A form counts as changed once something is typed or picked in it. Fields that save on their own
    (the selects in the task window) don't count. Cancel and Close still close straight away. */
@@ -4216,7 +4324,7 @@ let dlgKey="",dlgDirty=false;
 const dlgKeyNow=()=>S.dlg?S.dlg.type+":"+(S.dlg.id||""):"";
 function trackDlg(){const k=dlgKeyNow();if(k!==dlgKey){dlgKey=k;dlgDirty=false}}
 /* fields in the task window that save by themselves */
-function autosaves(el){const d=el.dataset||{};return !!(d.ch||d.replan||d.af||d.cf||d.pf||["stage","ttype","setproj","setms","move"].includes(d.x)||/^tk-(stage|type|client|project|ms|rep|repn|repu|post|pf-.+)$/.test(el.id||"")||el.id==="re-to")}
+function autosaves(el){const d=el.dataset||{};return !!(d.ch||d.replan||d.af||d.cf||d.pf||["stage","ttype","setproj","setms","move"].includes(d.x)||(/^tk-(stage|type|client|project|ms|rep|repn|repu|post|pf-.+)$/.test(el.id||"")||/^ts-/.test(el.id||""))||el.id==="re-to")}
 function markDirty(e){const el=e.target;if(!el.closest||!el.closest(".dlg")||el.type==="file"||autosaves(el))return;trackDlg();dlgDirty=true}
 document.addEventListener("input",markDirty,true);
 document.addEventListener("change",markDirty,true);
