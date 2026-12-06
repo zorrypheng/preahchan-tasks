@@ -472,7 +472,8 @@
 .cweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .cwcol{min-height:260px;background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
 .cwcol.today{box-shadow:0 0 0 2px var(--moon)}
-.c2w .cwcol{min-height:170px}
+.c2w .cwcol{min-height:340px}
+.cweek.nosun{grid-template-columns:repeat(6,minmax(0,1fr))}
 .cwcol.past{opacity:.7}
 .cagenda,.cselday{display:flex;flex-direction:column;gap:10px}
 .cdaylist{background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
@@ -486,7 +487,7 @@
 .pfs{display:flex;gap:6px;flex-wrap:wrap}
 .pfc{min-height:36px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:var(--r-full)}
 .holadd{display:grid;grid-template-columns:160px minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
-@media (max-width:900px){.cweek{grid-template-columns:1fr}.cwcol{min-height:0}}
+@media (max-width:900px){.cweek,.cweek.nosun{grid-template-columns:1fr}.c2w .cwcol{min-height:0}.cwcol{min-height:0}}
 @media (max-width:700px){.cday{min-height:52px;padding:4px}.cday .cevs,.cday .holname{display:none}.cdots{display:flex}.holadd{grid-template-columns:1fr}}
 .calfil select{width:auto;flex:0 1 240px}
 

@@ -68,7 +68,9 @@ function vCalendar(){
   }else if(view==="week"||view==="2week"){const n=view==="2week"?14:7;a=mondayOf(A);b=iso(addDays(new Date(a+"T00:00:00"),n-1));
     title=`${fmt(a)} – ${fmt(b)}`;const ev=calEvents(a,b);
     const mon=d=>new Date(d+"T00:00:00").toLocaleDateString(S.lang==="km"?"km-KH":"en-GB",{month:"short"});
-    body=`<div class="cweek ${n===14?"c2w":""}">${Array.from({length:n},(_,i)=>i).map(i=>{const d=iso(addDays(new Date(a+"T00:00:00"),i)),hs=holOn(d);
+    const dOf=i=>iso(addDays(new Date(a+"T00:00:00"),i));
+    const hideSun=n===14&&[6,13].every(i=>!ev.some(e=>e.day===dOf(i))&&!holOn(dOf(i)).length);
+    body=`<div class="cweek ${n===14?"c2w":""} ${hideSun?"nosun":""}">${Array.from({length:n},(_,i)=>i).filter(i=>!(hideSun&&i%7===6)).map(i=>{const d=dOf(i),hs=holOn(d);
       return `<div class="cwcol ${d===TODAY?"today":""} ${hs.length?"hol":""} ${d<TODAY?"past":""}" data-act="cal-day" data-day="${d}"><b class="num">${dn[i%7]} ${+d.slice(8)}${i===0||d.slice(8)==="01"?` <span class="muted">${esc(mon(d))}</span>`:""}</b>${hs.map(h=>`<span class="holname">${esc(S.lang==="km"&&h.name_km?h.name_km:h.name)}</span>`).join("")}
         <div class="cevs">${ev.filter(e=>e.day===d).map(evChip).join("")}</div></div>`}).join("")}</div>`;
   }else{a=A;b=iso(addDays(new Date(A+"T00:00:00"),30));title=`${fmt(a)} – ${fmt(b)}`;const ev=calEvents(a,b);
