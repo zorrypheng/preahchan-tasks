@@ -155,11 +155,17 @@ onRecordAfterDeleteSuccess((e) => {
   try { pc.removeLogCost(e.app, e.record.id) } catch (err) { console.log("log cost delete: " + err) }
   pc.syncTaskSpent(e.app, e.record.getString("task_id"))
 }, "work_logs")
-// Staff can correct their own log on the same day; managers any time
+// Staff can correct their own log on the day they made it; managers any time. The work day can be moved within the allowed range.
 onRecordUpdateRequest((e) => {
   const pc = require(`${__hooks}/lib/pc.js`)
-  const role = e.auth && e.auth.collection().name === "users" ? e.auth.getString("role") : "admin"
-  if (role !== "admin" && role !== "manager" && e.record.original().getString("day") !== pc.ict().date) throw new ForbiddenError("You can only change a log on the day it was made. Ask a manager.")
+  const user = e.auth && e.auth.collection().name === "users" ? e.auth : null
+  const role = user ? user.getString("role") : "admin"
+  const o = e.record.original(), made = String(o.getString("at") || o.getString("day")).slice(0, 10)
+  if (role !== "admin" && role !== "manager" && made !== pc.ict().date) throw new ForbiddenError("You can only change a log on the day it was made. Ask a manager.")
+  if (e.record.getString("day") !== o.getString("day")) {
+    const d = e.record.getString("day"), today = pc.ict().date
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today || d < pc.addDays(today, -pc.backDays(user))) throw new BadRequestError("Pick a day from the last " + pc.backDays(user) + " days, not in the future.")
+  }
   const h = e.record.getFloat("hours")
   if (h < 0 || h > 24) throw new BadRequestError("Hours must be between 0 and 24.")
   e.next()
@@ -173,7 +179,7 @@ routerAdd("POST", "/api/pc/finish", (e) => {
   let task
   try { task = e.app.findRecordById("tasks", String(body.task || "")) } catch (err) { throw new NotFoundError("Task not found.") }
   pc.setActor(actor.id)
-  try { return e.json(200, pc.finishStage(e.app, actor, task, { hours: body.hours, note: body.note, to: body.to, toList: body.toList, people: body.people })) } finally { pc.setActor("") }
+  try { return e.json(200, pc.finishStage(e.app, actor, task, { hours: body.hours, note: body.note, to: body.to, toList: body.toList, people: body.people, day: body.day })) } finally { pc.setActor("") }
 }, $apis.requireAuth("users"))
 
 // Leaderboard and KPI numbers: finished stages and hours per person

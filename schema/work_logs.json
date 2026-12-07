@@ -5,7 +5,7 @@
   "listRule": "user = @request.auth.id || (@request.auth.role = \"admin\" || @request.auth.role = \"manager\" || @request.auth.role = \"assistant\") || (@request.auth.role = \"supervisor\" && user.supervisors.id ?= @request.auth.id) || task.assignee = @request.auth.id || task.creator = @request.auth.id",
   "viewRule": "user = @request.auth.id || (@request.auth.role = \"admin\" || @request.auth.role = \"manager\" || @request.auth.role = \"assistant\") || (@request.auth.role = \"supervisor\" && user.supervisors.id ?= @request.auth.id) || task.assignee = @request.auth.id || task.creator = @request.auth.id",
   "createRule": null,
-  "updateRule": "(user = @request.auth.id || (@request.auth.role = \"admin\" || @request.auth.role = \"manager\")) && @request.body.user:isset = false && @request.body.task:isset = false && @request.body.task_id:isset = false && @request.body.stage:isset = false && @request.body.day:isset = false && @request.body.at:isset = false",
+  "updateRule": "(user = @request.auth.id || (@request.auth.role = \"admin\" || @request.auth.role = \"manager\")) && @request.body.user:isset = false && @request.body.task:isset = false && @request.body.task_id:isset = false && @request.body.stage:isset = false && @request.body.at:isset = false",
   "deleteRule": "(@request.auth.role = \"admin\" || @request.auth.role = \"manager\")",
   "fields": [
     {

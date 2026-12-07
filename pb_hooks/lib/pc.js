@@ -34,7 +34,7 @@ const TEXT = {
     kpi: "This week: {n} of {kpi} stages finished · {h} of {cap} hours logged.",
     meet: "Meeting with <b>{client}</b> today: {title}", shootWeek: "🎬 <b>Shooting schedule · {a} – {b}</b>", shootNone: "No shoots planned next week.",
     shootUnsched: "⚠️ <b>Not scheduled yet:</b>", shootAdded: "➕ New shoot: <b>{t}</b> · {w}", shootMoved: "🔄 Shoot changed: <b>{t}</b> → {w}", shootRemoved: "❌ Shoot removed: <b>{t}</b> (was {w})",
-    shootTomorrow: "🎬 Tomorrow {time} shoot: <b>{title}</b>{place}{bring}", shootToday: "🎬 Shoots today:", groupOk: "✅ This group is connected. The shooting schedule will be posted here every Sunday at 18:00.", groupBad: "That code is wrong or has expired. Make a new one in Settings → Telegram group.", postToday: "📣 Post today: <b>{title}</b> · {time} · {pf}", teamlog: "{by} finished {s} for the team on <b>{title}</b> · you: {h} h. If that's wrong, fix it in the app today.", teamSame: "Everyone on this stage gets the same hours.", projectsH: "Your projects:", lateN: "{n} overdue", finish: "Finish: {s}", turn: "{by} finished {prev}. Your turn: <b>{title}</b> · {s}\nDue {due}",
+    shootTomorrow: "🎬 Tomorrow {time} shoot: <b>{title}</b>{place}{bring}", shootToday: "🎬 Shoots today:", groupOk: "✅ This group is connected. The shooting schedule will be posted here every Sunday at 18:00.", groupBad: "That code is wrong or has expired. Make a new one in Settings → Telegram group.", postToday: "📣 Post today: <b>{title}</b> · {time} · {pf}", teamlog: "{by} finished {s} for the team on <b>{title}</b> · you: {h} h. If that's wrong, fix it in the app today.", teamSame: "Everyone on this stage gets the same hours.", badDay: "Pick a day from the last {n} days, not in the future.", projectsH: "Your projects:", lateN: "{n} overdue", finish: "Finish: {s}", turn: "{by} finished {prev}. Your turn: <b>{title}</b> · {s}\nDue {due}",
     pickInApp: "Open the app to choose who does the next stage.", finishedStage: "Finished {s} · {h} h logged", finishedRec: "Finished {s}",
     nudge: "Today you logged {h} h across {n} stages.", nudgeNone: "You haven't logged any hours today. Anything missing?", nudgeOk: "Thanks! Anything missing? You can still log it in the app.",
     hoursNeeded: "Enter the hours you spent.", nextNeeded: "Choose who does the next stage.", notYours: "Only the person on this stage, or a manager, can finish it.",
@@ -71,7 +71,7 @@ const TEXT = {
     kpi: "សប្តាហ៍នេះ៖ បានបញ្ចប់ {n} នៃ {kpi} ដំណាក់កាល · បានកត់ត្រា {h} នៃ {cap} ម៉ោង។",
     meet: "ប្រជុំជាមួយ <b>{client}</b> ថ្ងៃនេះ៖ {title}", shootWeek: "🎬 <b>កាលវិភាគថត · {a} – {b}</b>", shootNone: "គ្មានការថតគ្រោងទុកសប្តាហ៍ក្រោយ។",
     shootUnsched: "⚠️ <b>មិនទាន់កំណត់ថ្ងៃ៖</b>", shootAdded: "➕ ការថតថ្មី៖ <b>{t}</b> · {w}", shootMoved: "🔄 ផ្លាស់ប្តូរការថត៖ <b>{t}</b> → {w}", shootRemoved: "❌ លុបការថត៖ <b>{t}</b> (ពីមុន {w})",
-    shootTomorrow: "🎬 ថ្ងៃស្អែក {time} ថត៖ <b>{title}</b>{place}{bring}", shootToday: "🎬 ការថតថ្ងៃនេះ៖", groupOk: "✅ ក្រុមនេះបានភ្ជាប់។ កាលវិភាគថតនឹងផ្ញើនៅទីនេះរៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង 18:00។", groupBad: "លេខកូដខុស ឬផុតកំណត់។ បង្កើតថ្មីនៅ ការកំណត់ → ក្រុម Telegram។", postToday: "📣 ប៉ុស្តិ៍ថ្ងៃនេះ៖ <b>{title}</b> · {time} · {pf}", teamlog: "{by} បានបញ្ចប់ {s} ជំនួសក្រុមលើ <b>{title}</b> · អ្នក៖ {h} ម៉ោង។ បើខុស សូមកែក្នុងកម្មវិធីថ្ងៃនេះ។", teamSame: "អ្នកទាំងអស់ក្នុងដំណាក់កាលនេះទទួលម៉ោងដូចគ្នា។", projectsH: "គម្រោងរបស់អ្នក៖", lateN: "ហួសកំណត់ {n}", finish: "បញ្ចប់៖ {s}", turn: "{by} បានបញ្ចប់ {prev}។ វេនរបស់អ្នក៖ <b>{title}</b> · {s}\nកំណត់ {due}",
+    shootTomorrow: "🎬 ថ្ងៃស្អែក {time} ថត៖ <b>{title}</b>{place}{bring}", shootToday: "🎬 ការថតថ្ងៃនេះ៖", groupOk: "✅ ក្រុមនេះបានភ្ជាប់។ កាលវិភាគថតនឹងផ្ញើនៅទីនេះរៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង 18:00។", groupBad: "លេខកូដខុស ឬផុតកំណត់។ បង្កើតថ្មីនៅ ការកំណត់ → ក្រុម Telegram។", postToday: "📣 ប៉ុស្តិ៍ថ្ងៃនេះ៖ <b>{title}</b> · {time} · {pf}", teamlog: "{by} បានបញ្ចប់ {s} ជំនួសក្រុមលើ <b>{title}</b> · អ្នក៖ {h} ម៉ោង។ បើខុស សូមកែក្នុងកម្មវិធីថ្ងៃនេះ។", teamSame: "អ្នកទាំងអស់ក្នុងដំណាក់កាលនេះទទួលម៉ោងដូចគ្នា។", badDay: "សូមជ្រើសថ្ងៃក្នុងរយៈ {n} ថ្ងៃចុងក្រោយ មិនមែនថ្ងៃអនាគតទេ។", projectsH: "គម្រោងរបស់អ្នក៖", lateN: "ហួសកំណត់ {n}", finish: "បញ្ចប់៖ {s}", turn: "{by} បានបញ្ចប់ {prev}។ វេនរបស់អ្នក៖ <b>{title}</b> · {s}\nកំណត់ {due}",
     pickInApp: "បើកកម្មវិធីដើម្បីជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", finishedStage: "បានបញ្ចប់ {s} · បានកត់ត្រា {h} ម៉ោង", finishedRec: "បានបញ្ចប់ {s}",
     nudge: "ថ្ងៃនេះអ្នកបានកត់ត្រា {h} ម៉ោង ក្នុង {n} ដំណាក់កាល។", nudgeNone: "ថ្ងៃនេះអ្នកមិនទាន់កត់ត្រាម៉ោងទេ។ មានអ្វីខ្វះទេ?", nudgeOk: "អរគុណ! មានអ្វីខ្វះទេ? អ្នកនៅតែអាចកត់ត្រាក្នុងកម្មវិធី។",
     hoursNeeded: "សូមបញ្ចូលម៉ោងដែលអ្នកបានចំណាយ។", nextNeeded: "សូមជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", notYours: "មានតែអ្នកនៅដំណាក់កាលនេះ ឬអ្នកគ្រប់គ្រងទេ ដែលអាចបញ្ចប់វាបាន។",
@@ -260,6 +260,18 @@ module.exports = {
     return flow.length && flow[0].id === stage.id ? "none" : "required"
   },
   planOf(task) { return jsonOf(task, "plan") || {} },
+  // How far back a finish or log may be dated: staff 7 days, managers 60
+  backDays(user) { const r = user ? user.getString("role") : "admin"; return (r === "admin" || r === "manager" || r === "assistant") ? 60 : 7 },
+  // The day work is logged on: the day asked for (checked), else the shoot date of a scheduled stage that has passed, else today
+  workDay(app, user, task, stage, asked) {
+    const today = this.ict().date, min = this.addDays(today, -this.backDays(user)), lang = this.lang(user)
+    const ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today && d >= min
+    if (asked) { asked = String(asked); if (!ok(asked)) throw new BadRequestError(fill(this.t(lang, "badDay"), { n: this.backDays(user) })); return asked }
+    try {
+      if (stage && stage.getBool("scheduled")) { const s = this.schedOf(task)[stage.id]; const d = s && String(s.at || "").slice(0, 10); if (d && ok(d)) return d }
+    } catch (e) {}
+    return today
+  },
   // actor: the user clicking Finish. opts: { hours, note, to }
   // The people a plan entry names: a team stage stores a list, a one-person stage one id
   planPeople(v) { return (Array.isArray(v) ? v : (v ? [v] : [])).map(String).filter((x, i, arr) => x && arr.indexOf(x) === i) },
@@ -297,6 +309,7 @@ module.exports = {
       next.forEach((u) => { try { if (!app.findRecordById("users", u).getBool("active")) throw new Error("inactive") } catch (e) { throw new BadRequestError(this.t(lang, "nextNeeded")) } })
     }
     const now = this.ict()
+    const day = this.workDay(app, actor, task, cur, opts.day)
     // time in this stage: since the previous finish on this task, or since the task was created
     let since = String(task.getString("created") || "")
     try {
@@ -310,7 +323,7 @@ module.exports = {
       log.set("task", task.id); log.set("task_id", task.id); log.set("stage", cur.id)
       log.set("user", x.u); log.set("by", actor.id)
       log.set("hours", x.h); log.set("note", String(opts.note || "").substring(0, 300))
-      log.set("day", now.date); log.set("at", now.stamp); log.set("wait_h", waitH)
+      log.set("day", day); log.set("at", now.stamp); log.set("wait_h", waitH)
       log.set("title", task.getString("title").substring(0, 200)); log.set("client", task.getString("client")); log.set("type", task.getString("type"))
       app.save(log)
       return log
@@ -325,7 +338,7 @@ module.exports = {
       let total = 0
       app.findRecordsByFilter("work_logs", "task_id = {:t}", "", 500, 0, { t: task.id }).forEach((l) => { total += l.getFloat("hours") })
       task.set("spent", Math.round(total * 100) / 100)
-      task.set("done_at", now.date)
+      task.set("done_at", day)
     }
     app.save(task)
     // the rest of the next team hears it is their turn (the first person is told by the assignee hook)

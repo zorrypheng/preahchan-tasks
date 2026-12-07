@@ -8,7 +8,7 @@ Object.assign(T.en,{pickTeam:"Choose people…",teamFinishHelp:"Finish for every
   pickLater:"— choose at hand-off —",suggested:"Suggested",everyone:"Everyone",estH:"Est h",recordOnly:"Record only",hoursOpt:"hours optional",
   crew:"Crew",useCrew:"Use a saved crew…",saveCrew:"Save as crew",crewName:"Name for this crew (for example: Client A crew)",crewSaved:"Crew saved",crewDel:"Delete crew",crewDelAsk:"Delete the crew “{a}”?",crewDeleted:"Crew deleted",
   fromClient:"Filled in from the last task for this client.",
-  finishBtn:"Finish: {a}",finishT:"Finish: {a}",hoursQ2:"Hours spent on this stage",hoursOptQ:"Hours spent (optional)",noteQ:"Note (optional)",
+  finishBtn:"Finish: {a}",finishT:"Finish: {a}",hoursQ2:"Hours spent on this stage",finDay:"Day the work was done",finDayH:"Counts on this day for hours, KPI and the weekly report (up to {a} days back).",finDayBad:"Pick a day from the last {a} days, not in the future.",hoursOptQ:"Hours spent (optional)",noteQ:"Note (optional)",
   nextIs:"Next: {a}",whoNext:"Who does {a}?",finishesTask:"This finishes the task.",finishGo:"Finish",finishedT:"Finished {a} · {b} logged",finishedR:"Finished {a}",
   hoursNeed:"Enter the hours you spent.",nextNeed:"Choose who does the next stage.",
   stages:"Stages",nowAt:"now",total:"Total",editLog:"Edit",logEditT:"Edit log",logSaved:"Log saved",logDel:"Delete log",logDelAsk:"Delete this log?",logDeleted:"Log deleted",
@@ -27,7 +27,7 @@ Object.assign(T.km,{pickTeam:"ជ្រើសមនុស្ស…",teamFinishHe
   pickLater:"— ជ្រើសពេលប្រគល់ —",suggested:"ណែនាំ",everyone:"ទាំងអស់គ្នា",estH:"ម៉ោងប៉ាន់",recordOnly:"កត់ត្រាតែប៉ុណ្ណោះ",hoursOpt:"ម៉ោងស្រេចចិត្ត",
   crew:"ក្រុមការងារ",useCrew:"ប្រើក្រុមដែលបានរក្សាទុក…",saveCrew:"រក្សាទុកជាក្រុម",crewName:"ឈ្មោះក្រុមនេះ (ឧ. ក្រុមអតិថិជន A)",crewSaved:"បានរក្សាទុកក្រុម",crewDel:"លុបក្រុម",crewDelAsk:"លុបក្រុម “{a}”?",crewDeleted:"បានលុបក្រុម",
   fromClient:"បំពេញពីភារកិច្ចចុងក្រោយសម្រាប់អតិថិជននេះ។",
-  finishBtn:"បញ្ចប់៖ {a}",finishT:"បញ្ចប់៖ {a}",hoursQ2:"ម៉ោងចំណាយលើដំណាក់កាលនេះ",hoursOptQ:"ម៉ោងចំណាយ (ស្រេចចិត្ត)",noteQ:"កំណត់ចំណាំ (ស្រេចចិត្ត)",
+  finishBtn:"បញ្ចប់៖ {a}",finishT:"បញ្ចប់៖ {a}",hoursQ2:"ម៉ោងចំណាយលើដំណាក់កាលនេះ",finDay:"ថ្ងៃដែលបានធ្វើការងារ",finDayH:"រាប់នៅថ្ងៃនេះសម្រាប់ម៉ោង KPI និងរបាយការណ៍ប្រចាំសប្តាហ៍ (ថយក្រោយបាន {a} ថ្ងៃ)។",finDayBad:"សូមជ្រើសថ្ងៃក្នុងរយៈ {a} ថ្ងៃចុងក្រោយ មិនមែនថ្ងៃអនាគតទេ។",hoursOptQ:"ម៉ោងចំណាយ (ស្រេចចិត្ត)",noteQ:"កំណត់ចំណាំ (ស្រេចចិត្ត)",
   nextIs:"បន្ទាប់៖ {a}",whoNext:"អ្នកណាធ្វើ {a}?",finishesTask:"នេះបញ្ចប់ភារកិច្ច។",finishGo:"បញ្ចប់",finishedT:"បានបញ្ចប់ {a} · កត់ត្រា {b}",finishedR:"បានបញ្ចប់ {a}",
   hoursNeed:"សូមបញ្ចូលម៉ោងដែលអ្នកបានចំណាយ។",nextNeed:"សូមជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។",
   stages:"ដំណាក់កាល",nowAt:"ឥឡូវ",total:"សរុប",editLog:"កែ",logEditT:"កែកំណត់ត្រា",logSaved:"បានរក្សាទុក",logDel:"លុបកំណត់ត្រា",logDelAsk:"លុបកំណត់ត្រានេះ?",logDeleted:"បានលុបកំណត់ត្រា",
@@ -147,7 +147,7 @@ setInterval(()=>document.querySelectorAll("[data-since]").forEach(el=>{el.textCo
 function stageBlock(k){
   const f=taskFlowOf(k).filter(s=>!s.done),ci=f.findIndex(s=>s.id===k.stage),done=k.status==="done",plan=k.plan||{},est=k.estPlan||{};
   const logs=wlogs.filter(l=>l.task===k.id),total=logs.reduce((a,l)=>a+l.hours,0),edit=canPlan(k)&&!done;
-  const canEditLog=l=>isMgr(me())||(l.user===S.me&&l.day===TODAY);
+  const canEditLog=l=>isMgr(me())||(l.user===S.me&&String(l.at||l.day).slice(0,10)===TODAY);
   const rows=f.map((s,i)=>{
     const mine=logs.filter(l=>l.stage===s.id),cur=!done&&s.id===k.stage,past=done||(ci>=0&&i<ci);
     const mode=hoursMode(s,k.type);
@@ -181,11 +181,16 @@ function dFinishTeam(k,s,mode,nx,plan){
    <div class="fprows">${ids.map(id=>{const u=U(id)||{name:"?",id};return `<div class="fprow"><label class="c"><input type="checkbox" id="fp-${id}" data-fp="${id}" checked><span class="av">${avIn(u)}</span>${esc(u.name)}</label>
      ${mode==="none"?`<span class="cap muted">${t("recordOnly")}</span>`:`<input type="number" id="fph-${id}" data-fph="${id}" min="0" max="24" step="0.25" inputmode="decimal" value="${def}" aria-label="${t("colHours")}: ${esc(u.name)}">`}</div>`}).join("")}</div>
    ${others.length?`<label class="f">${t("addPerson")}<select data-x="finadd"><option value="">${t("pickOne")}</option>${others.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join("")}</select></label>`:""}
+   ${finDayField(k)}
    <label class="f">${t("noteQ")}<input type="text" id="fin-note" maxlength="300" autocomplete="off"></label>
    ${nextPicker(nx,plan)}
    <p class="err" id="fin-err" role="alert" hidden></p>
    <div class="acts"><button type="button" class="btn" data-act="fin-cancel">${t("cancel")}</button><button class="btn primary">${t("finishGo")}</button></div></form>`;
 }
+/* the day the work was done: today by default, or the shoot date of a scheduled stage that has passed */
+const minWorkDay=()=>iso(addDays(new Date(TODAY+"T00:00:00"),-(isTaskMgr(me())?60:7)));
+function finDayDef(k){const s=ST(k.stage);if(s&&s.scheduled&&typeof schedOfTask==="function"){const d=String((schedOfTask(k)[s.id]||{}).at||"").slice(0,10);if(d&&d<=TODAY&&d>=minWorkDay())return d}return TODAY}
+function finDayField(k){return `<label class="f">${t("finDay")}<input type="date" id="fin-day" min="${minWorkDay()}" max="${TODAY}" value="${finDayDef(k)}"><span class="note-hint">${fill(t("finDayH"),isTaskMgr(me())?60:7)}</span></label>`}
 function nextPicker(nx,plan){if(!nx||nx.done)return `<p class="okline">${t("finishesTask")}</p>`;
   if(isTeam(nx))return `<div class="f"><span class="lab">${fill(t("whoNext"),esc(nm(nx)))}</span>${teamPicker(nx,pp(plan[nx.id]).length?plan[nx.id]:[suggestFor(nx)],"data-fto")}</div>`;
   return `<label class="f">${fill(t("whoNext"),esc(nm(nx)))}<select id="fin-to">${personOpts(nx,pp(plan[nx.id])[0]||suggestFor(nx),true)}</select></label>`}
@@ -200,6 +205,7 @@ function dFinish(){
    <form data-form="finish" class="stack" novalidate>
    ${mode==="none"?"":`<label class="f">${t(mode==="optional"?"hoursOptQ":"hoursQ2")}<input type="number" id="fin-h" min="0" max="24" step="0.25" inputmode="decimal" value="${def}"></label>
      <div class="tabs">${[0.5,1,2,3,4].map(h=>`<button type="button" data-act="fin-h" data-h="${h}">${fh(h)}</button>`).join("")}</div>`}
+   ${finDayField(k)}
    <label class="f">${t("noteQ")}<input type="text" id="fin-note" maxlength="300" autocomplete="off"></label>
    ${nextPicker(nx,plan)}
    <p class="err" id="fin-err" role="alert" hidden></p>
@@ -215,10 +221,11 @@ async function doFinish(){
     if(people.some(x=>x.h<0||x.h>24||(mode==="required"&&!(x.h>0)))){er(t("hoursEach"));return}}
   else{if(mode==="required"&&!(h>0)){er(t("hoursNeed"));hEl&&hEl.focus();return}
     if(h<0||h>24){er(t("hoursNeed"));return}}
+  const day=val("fin-day")||TODAY;if(day>TODAY||day<minWorkDay()){er(fill(t("finDayBad"),isTaskMgr(me())?60:7));return}
   if(nx&&!nx.done&&!(isTeam(nx)?toList.length:to)){er(t("nextNeed"));return}
   const btn=document.querySelector('[data-form="finish"] .primary');if(btn)btn.disabled=true;
   const u=me(),before=weekItems(S.me).length,back=S.dlg.back;
-  try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList},people?{people}:{})});
+  try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},people?{people}:{})});
     S.dlg=back&&!r.done&&r.to===S.me?{type:"task",id:k.id}:null;await loadAll();
     const after=weekItems(S.me).length,hit=k.to===S.me&&r.hours>0&&before<u.kpi&&after>=u.kpi;
     S.bump=k.to===S.me&&r.hours>0;S.celebrate=hit;render();
@@ -230,6 +237,7 @@ function dEditLog(){
   const l=wlogs.find(x=>x.id===S.dlg.id);if(!l)return `<button class="btn" data-act="close">${t("close")}</button>`;
   return `<h2>${t("logEditT")}</h2><p><b>${esc(l.title)}</b><br><span class="cap muted">${esc(nm(ST(l.stage))||"")} · ${esc((U(l.user)||{name:""}).name)} · ${esc(fmtAt(l.at||l.day+"T00:00"))}</span></p>
    <form data-form="editlog" class="stack" novalidate><label class="f">${t("colHours")}<input type="number" id="el-h" min="0" max="24" step="0.25" value="${l.hours}"></label>
+   <label class="f">${t("finDay")}<input type="date" id="el-day" min="${minWorkDay()}" max="${TODAY}" value="${l.day}"></label>
    <label class="f">${t("noteQ")}<input type="text" id="el-note" maxlength="300" value="${esc(l.note)}"></label><p class="err" id="el-err" role="alert" hidden></p>
    <div class="acts">${isMgr(me())?`<button type="button" class="btn ${S.arm==="logdel"?"danger":""}" data-act="log-del">${S.arm==="logdel"?t("delConfirm"):t("logDel")}</button><span class="spacer"></span>`:""}<button type="button" class="btn" data-act="log-back">${t("cancel")}</button><button class="btn primary">${t("saveT")}</button></div></form>`;
 }
@@ -335,5 +343,6 @@ document.addEventListener("submit",e=>{const f=e.target.dataset&&e.target.datase
   if(f==="finish"){doFinish();return}
   const l=wlogs.find(x=>x.id===S.dlg.id),h=parseFloat(val("el-h")),er=document.getElementById("el-err");
   if(!(h>=0&&h<=24)){er.textContent=t("hoursNeed");er.hidden=false;return}
-  const back=S.dlg.back;S.dlg=back||null;run(()=>pb.collection("work_logs").update(l.id,{hours:h,note:val("el-note")}),t("logSaved"));
+  const day=val("el-day")||l.day;if(day!==l.day&&(day>TODAY||day<minWorkDay())){er.textContent=fill(t("finDayBad"),isTaskMgr(me())?60:7);er.hidden=false;return}
+  const back=S.dlg.back;S.dlg=back||null;run(()=>pb.collection("work_logs").update(l.id,Object.assign({hours:h,note:val("el-note")},day!==l.day?{day}:{})),t("logSaved"));
 },true);
