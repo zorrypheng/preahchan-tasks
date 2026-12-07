@@ -915,6 +915,15 @@ nav.nav.openmenu.enter{animation:menu .22s var(--ease) both;transform-origin:top
 .dvhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .dvbody{background:var(--surface);border-radius:var(--r-md);padding:10px 12px}
 .dvsnip{margin:0}
+.docatts{display:flex;flex-direction:column;gap:10px}
+.docimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.docimgs img{width:100%;height:160px;object-fit:cover;border-radius:var(--r-md);border:1px solid var(--line);display:block}
+.docatts video{width:100%;max-height:420px;border-radius:var(--r-md);background:#000}
+.docfile{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
+.doclink{display:flex;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:var(--r-md);text-decoration:none;color:inherit}
+.doclink img{width:96px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+.docdl{justify-content:flex-start;align-items:center;flex-wrap:wrap}.docdl .spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 </style>
 
 </head>
@@ -1745,7 +1754,7 @@ async function loadAll(){
   const known=new Set(users.map(u=>u.id));
   tasks.length=0;ts.forEach(r=>{if(!known.has(r.assignee)||!known.has(r.creator))return;
     tasks.push({id:r.id,title:r.title,desc:r.desc||"",to:r.assignee,by:r.creator,client:r.client||"",due:r.due||TODAY,prio:r.priority||"normal",status:r.status||"todo",
-      est:r.est||0,spent:r.status==="done"?(r.spent||0):null,doneAt:r.status==="done"?(r.done_at||TODAY):null,repeat:!!r.repeat,comments:[],type:r.type||"",stage:r.stage||"",body:r.body||"",delBy:r.del_by||"",delReason:r.del_reason||"",shareToken:r.share_token||"",shareTeam:r.share_team||"",sharePublic:r.share_public||"",shareExp:r.share_exp||"",delAt:r.del_at||"",plan:r.plan||{},estPlan:r.est_plan||{},timer:r.timer||null,project:r.project||"",milestone:r.milestone||"",repeatRule:r.repeat_rule||"",helpers:r.helpers||[],flow:Array.isArray(r.flow)?r.flow:null,postAt:r.post_at||"",platforms:r.platforms||[],sched:r.sched&&typeof r.sched==="object"?r.sched:{}})});
+      est:r.est||0,spent:r.status==="done"?(r.spent||0):null,doneAt:r.status==="done"?(r.done_at||TODAY):null,repeat:!!r.repeat,comments:[],type:r.type||"",stage:r.stage||"",body:r.body||"",delBy:r.del_by||"",delReason:r.del_reason||"",shareToken:r.share_token||"",shareTeam:r.share_team||"",sharePublic:r.share_public||"",shareExp:r.share_exp||"",shareNoFiles:!!r.share_nofiles,shareNoLinks:!!r.share_nolinks,delAt:r.del_at||"",plan:r.plan||{},estPlan:r.est_plan||{},timer:r.timer||null,project:r.project||"",milestone:r.milestone||"",repeatRule:r.repeat_rule||"",helpers:r.helpers||[],flow:Array.isArray(r.flow)?r.flow:null,postAt:r.post_at||"",platforms:r.platforms||[],sched:r.sched&&typeof r.sched==="object"?r.sched:{}})});
   attachments.length=0;att.forEach(r=>attachments.push({id:r.id,task:r.task,owner:r.owner,kind:r.kind,url:r.url||"",name:r.name||r.file||"",size:r.size||0,rec:r}));
   cm.forEach(c=>{const k=tasks.find(x=>x.id===c.task);if(k&&known.has(c.author))k.comments.push({by:c.author,text:c.text,at:locStamp(c.created)})});
   docs.length=0;for(const k in docGroups)delete docGroups[k];
@@ -4485,17 +4494,17 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-act="nav"]
 Object.assign(T.en,{shareB:"Share",sharedB:"Shared",shareT:"Share description",teamAcc:"Team access (people logged in to the app)",tOnly:"Only people on this task",tView:"Whole team can view",tEdit:"Whole team can edit",
   pubAcc:"Public link (no login needed)",pOff:"Off",pView:"Anyone with the link can view",pEdit:"Anyone with the link can edit",expT:"Link works until",expNever:"No end date",exp7:"7 days from today",exp30:"30 days from today",expKeep:"Until {a}",
   linkT:"Link",copyLink:"Copy link",copied:"Link copied",newLink:"Make a new link",newLinkH:"The old link stops working.",shareSaved:"Sharing saved",shareOff:"Sharing is off. Only people on this task can open the description.",
-  shareNoRight:"Only the task's creator or a manager can change sharing.",shareOnlyDesc:"Only the title and description are shared. Files, hours and comments stay private.",histB:"History",histT:"Description history",
+  shareNoRight:"Only the task's creator or a manager can change sharing.",shareOnlyDesc:"Only the title and description are shared. Files, hours and comments stay private.",shareOnlyDesc2:"The title and description are shared, and the attachments and links you tick below. Hours and comments stay private.",histB:"History",histT:"Description history",
   vEarlier:"Before history started",vRestore:"Restore",vRestored:"Version restored",vNone:"No saved versions yet. A version is kept each time the description is saved.",vVia_link:"public link",vVia_team:"team link",vCur:"Current",vShow:"Show",vHide:"Hide",
   docGone:"This link isn't shared, or it has expired.",docName:"Your name",docNameH:"So the team knows who made the change.",docNameReq:"Please type your name.",docSave:"Save",docSaved:"Saved",docOpenApp:"Open in the app",
-  docLogin:"Log in",docViewOnly:"View only",docCanEdit:"You can edit this",docLoading:"Loading…",docUnsaved:"You have changes that aren't saved.",tDocEdit:"{a} edited the description of {b} through the shared link.",backTask:"Back to the task"});
+  docLogin:"Log in",docViewOnly:"View only",docCanEdit:"You can edit this",docLoading:"Loading…",docUnsaved:"You have changes that aren't saved.",tDocEdit:"{a} edited the description of {b} through the shared link.",backTask:"Back to the task",shFiles:"Share attachments (photos, videos, files)",shLinks:"Share links",attsT:"Attachments",linksT:"Links",dlPhoto:"Download photo",dlPdfD:"Download PDF",dlMaking:"Making the file…",dlFail:"Couldn't make the file. Check your internet connection and try again.",openFile:"Open",dlFile:"Download"});
 Object.assign(T.km,{shareB:"ចែករំលែក",sharedB:"បានចែករំលែក",shareT:"ចែករំលែកការពិពណ៌នា",teamAcc:"សិទ្ធិក្រុម (អ្នកដែលបានចូលកម្មវិធី)",tOnly:"តែអ្នកក្នុងភារកិច្ចនេះ",tView:"ក្រុមទាំងមូលអាចមើល",tEdit:"ក្រុមទាំងមូលអាចកែ",
   pubAcc:"តំណសាធារណៈ (មិនចាំបាច់ចូល)",pOff:"បិទ",pView:"អ្នកមានតំណអាចមើល",pEdit:"អ្នកមានតំណអាចកែ",expT:"តំណប្រើបានរហូតដល់",expNever:"គ្មានថ្ងៃផុតកំណត់",exp7:"7 ថ្ងៃពីថ្ងៃនេះ",exp30:"30 ថ្ងៃពីថ្ងៃនេះ",expKeep:"រហូតដល់ {a}",
   linkT:"តំណ",copyLink:"ចម្លងតំណ",copied:"បានចម្លងតំណ",newLink:"បង្កើតតំណថ្មី",newLinkH:"តំណចាស់នឹងលែងប្រើបាន។",shareSaved:"បានរក្សាទុកការចែករំលែក",shareOff:"ការចែករំលែកបានបិទ។ មានតែអ្នកក្នុងភារកិច្ចនេះទេដែលអាចបើកការពិពណ៌នា។",
-  shareNoRight:"មានតែអ្នកបង្កើតភារកិច្ច ឬអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលអាចប្តូរការចែករំលែក។",shareOnlyDesc:"ចែករំលែកតែចំណងជើង និងការពិពណ៌នាប៉ុណ្ណោះ។ ឯកសារ ម៉ោង និងមតិយោបល់ នៅតែឯកជន។",histB:"ប្រវត្តិ",histT:"ប្រវត្តិការពិពណ៌នា",
+  shareNoRight:"មានតែអ្នកបង្កើតភារកិច្ច ឬអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលអាចប្តូរការចែករំលែក។",shareOnlyDesc:"ចែករំលែកតែចំណងជើង និងការពិពណ៌នាប៉ុណ្ណោះ។ ឯកសារ ម៉ោង និងមតិយោបល់ នៅតែឯកជន។",shareOnlyDesc2:"ចែករំលែកចំណងជើង ការពិពណ៌នា និងឯកសារភ្ជាប់ និងតំណដែលអ្នកធីកខាងក្រោម។ ម៉ោង និងមតិយោបល់ នៅតែឯកជន។",histB:"ប្រវត្តិ",histT:"ប្រវត្តិការពិពណ៌នា",
   vEarlier:"មុនពេលចាប់ផ្តើមប្រវត្តិ",vRestore:"ស្តារ",vRestored:"បានស្តារកំណែ",vNone:"មិនទាន់មានកំណែនៅឡើយ។ កំណែនីមួយៗត្រូវបានរក្សាទុករាល់ពេលរក្សាទុកការពិពណ៌នា។",vVia_link:"តំណសាធារណៈ",vVia_team:"តំណក្រុម",vCur:"បច្ចុប្បន្ន",vShow:"បង្ហាញ",vHide:"លាក់",
   docGone:"តំណនេះមិនត្រូវបានចែករំលែក ឬផុតកំណត់ហើយ។",docName:"ឈ្មោះរបស់អ្នក",docNameH:"ដើម្បីឱ្យក្រុមដឹងថាអ្នកណាបានកែ។",docNameReq:"សូមវាយឈ្មោះរបស់អ្នក។",docSave:"រក្សាទុក",docSaved:"បានរក្សាទុក",docOpenApp:"បើកក្នុងកម្មវិធី",
-  docLogin:"ចូល",docViewOnly:"មើលប៉ុណ្ណោះ",docCanEdit:"អ្នកអាចកែបាន",docLoading:"កំពុងផ្ទុក…",docUnsaved:"អ្នកមានការផ្លាស់ប្តូរដែលមិនទាន់រក្សាទុក។",tDocEdit:"{a} បានកែការពិពណ៌នានៃ {b} តាមតំណដែលបានចែករំលែក។",backTask:"ត្រឡប់ទៅភារកិច្ច"});
+  docLogin:"ចូល",docViewOnly:"មើលប៉ុណ្ណោះ",docCanEdit:"អ្នកអាចកែបាន",docLoading:"កំពុងផ្ទុក…",docUnsaved:"អ្នកមានការផ្លាស់ប្តូរដែលមិនទាន់រក្សាទុក។",tDocEdit:"{a} បានកែការពិពណ៌នានៃ {b} តាមតំណដែលបានចែករំលែក។",backTask:"ត្រឡប់ទៅភារកិច្ច",shFiles:"ចែករំលែកឯកសារភ្ជាប់ (រូបភាព វីដេអូ ឯកសារ)",shLinks:"ចែករំលែកតំណ",attsT:"ឯកសារភ្ជាប់",linksT:"តំណ",dlPhoto:"ទាញយកជារូបភាព",dlPdfD:"ទាញយកជា PDF",dlMaking:"កំពុងបង្កើតឯកសារ…",dlFail:"មិនអាចបង្កើតឯកសារបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយសាកម្តងទៀត។",openFile:"បើក",dlFile:"ទាញយក"});
 
 const canShareK=k=>!!k&&(isTaskMgr(me())||k.by===S.me);
 const shareOn=k=>!!k&&!!k.shareToken&&!!(k.shareTeam||k.sharePublic)&&!(k.shareExp&&k.shareExp<TODAY);
@@ -4512,14 +4521,16 @@ function copyText(s){const done=()=>toast(t("copied"));
 /* ---------- Share dialog ---------- */
 function dDocShare(){
   const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button class="btn" data-act="close">${t("close")}</button>`;
-  const can=canShareK(k),d=S.dlg.draft||(S.dlg.draft={team:k.shareTeam||"",pub:k.sharePublic||"",exp:k.shareExp?"keep":""});
+  const can=canShareK(k),d=S.dlg.draft||(S.dlg.draft={team:k.shareTeam||"",pub:k.sharePublic||"",exp:k.shareExp?"keep":"",files:!k.shareNoFiles,links:!k.shareNoLinks});
   const opt=(v,cur,l)=>`<option value="${v}" ${v===cur?"selected":""}>${l}</option>`;
   const on=shareOn(k);
-  return `<h2>${t("shareT")}</h2><p><b>${esc(k.title)}</b><br><span class="cap muted">${t("shareOnlyDesc")}</span></p>
+  return `<h2>${t("shareT")}</h2><p><b>${esc(k.title)}</b><br><span class="cap muted">${t("shareOnlyDesc2")}</span></p>
    <div class="stack">
     <label class="f">${t("teamAcc")}<select id="ds-team" data-ds="team" ${can?"":"disabled"}>${opt("",d.team,t("tOnly"))}${opt("view",d.team,t("tView"))}${opt("edit",d.team,t("tEdit"))}</select></label>
     <label class="f">${t("pubAcc")}<select id="ds-pub" data-ds="pub" ${can?"":"disabled"}>${opt("",d.pub,t("pOff"))}${opt("view",d.pub,t("pView"))}${opt("edit",d.pub,t("pEdit"))}</select></label>
     <label class="f">${t("expT")}<select id="ds-exp" data-ds="exp" ${can?"":"disabled"}>${opt("",d.exp,t("expNever"))}${k.shareExp?opt("keep",d.exp,fill(t("expKeep"),fmt(k.shareExp))):""}${opt("7",d.exp,t("exp7"))}${opt("30",d.exp,t("exp30"))}</select></label>
+    <label class="c"><input type="checkbox" id="ds-files" data-dsb="files" ${d.files?"checked":""} ${can?"":"disabled"}>${t("shFiles")}</label>
+    <label class="c"><input type="checkbox" id="ds-links" data-dsb="links" ${d.links?"checked":""} ${can?"":"disabled"}>${t("shLinks")}</label>
     ${can?"":`<p class="note-hint">${t("shareNoRight")}</p>`}
     ${on?`<label class="f">${t("linkT")}<input type="text" id="ds-url" readonly value="${esc(docUrl(k.shareToken))}"></label>
       <div class="row-acts"><button type="button" class="btn small primary" data-act="ds-copy">${t("copyLink")}</button>${can?`<button type="button" class="btn small" data-act="ds-new" title="${t("newLinkH")}">${t("newLink")}</button>`:""}</div>
@@ -4531,8 +4542,8 @@ function dDocShare(){
 async function docShareSave(newLink){
   const k=tasks.find(x=>x.id===S.dlg.id),d=S.dlg.draft||{};
   const exp=d.exp==="keep"?k.shareExp:d.exp?iso(addDays(new Date(TODAY+"T00:00:00"),+d.exp)):"";
-  try{const r=await pb.send("/api/pc/doc-share",{method:"POST",body:{task:k.id,team:d.team,public:d.pub,exp,newLink:!!newLink}});
-    k.shareToken=r.token;k.shareTeam=r.team;k.sharePublic=r.public;k.shareExp=r.exp;S.dlg.draft=null;render();toast(t("shareSaved"))}
+  try{const r=await pb.send("/api/pc/doc-share",{method:"POST",body:{task:k.id,team:d.team,public:d.pub,exp,newLink:!!newLink,files:d.files!==false,links:d.links!==false}});
+    k.shareToken=r.token;k.shareTeam=r.team;k.sharePublic=r.public;k.shareExp=r.exp;k.shareNoFiles=!r.files;k.shareNoLinks=!r.links;S.dlg.draft=null;render();toast(t("shareSaved"))}
   catch(e){const er=document.getElementById("ds-err");if(er){er.textContent=(e&&e.response&&e.response.message)||t("error");er.hidden=false}}
 }
 
@@ -4553,7 +4564,7 @@ async function docLoadVers(){const id=S.dlg&&S.dlg.id;
   catch(e){if(S.dlg&&S.dlg.type==="dochist"){S.dlg.vers=[];render()}}}
 
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
-  if(!["ds-open","dh-open","ds-back","ds-save","ds-new","ds-copy","dv-show","dv-restore","doc-save","doc-app","doc-login"].includes(a))return;e.preventDefault();e.stopImmediatePropagation();
+  if(!["ds-open","dh-open","ds-back","ds-save","ds-new","ds-copy","dv-show","dv-restore","doc-save","doc-app","doc-login","doc-dl"].includes(a))return;e.preventDefault();e.stopImmediatePropagation();
   if(a==="ds-open"){S.dlg={type:"docshare",id:S.dlg.id};render();return}
   if(a==="dh-open"){S.dlg={type:"dochist",id:S.dlg.id};render();return}
   if(a==="ds-back"){S.dlg={type:"task",id:S.dlg.id};render();return}
@@ -4565,10 +4576,12 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     try{const html=cleanHTML(v.body);await pb.collection("tasks").update(id,{body:html,desc:plainText(html).slice(0,2000)});const k=tasks.find(x=>x.id===id);if(k)k.body=html;
       S.dlg={type:"dochist",id};render();toast(t("vRestored"))}catch(err){b.disabled=false;fail(err)}return}
   if(a==="doc-save"){docSave(b);return}
+  if(a==="doc-dl"){docDownload(b.dataset.f,b);return}
   if(a==="doc-app"){const id=S.docData&&S.docData.id;docLeave();if(S.me&&id){S.dlg={type:"task",id}}render();return}
   if(a==="doc-login"){docLeave();render();return}
 },true);
-document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.ds||!S.dlg||S.dlg.type!=="docshare")return;e.stopImmediatePropagation();S.dlg.draft=S.dlg.draft||{};S.dlg.draft[el.dataset.ds]=el.value},true);
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!(el.dataset.ds||el.dataset.dsb)||!S.dlg||S.dlg.type!=="docshare")return;e.stopImmediatePropagation();S.dlg.draft=S.dlg.draft||{};
+  if(el.dataset.dsb)S.dlg.draft[el.dataset.dsb]=el.checked;else S.dlg.draft[el.dataset.ds]=el.value},true);
 
 /* ---------- The shared page (#doc=TOKEN), with or without login ---------- */
 Object.assign(S,{doc:"",docData:null,docErr:"",docDirty:false});
@@ -4587,12 +4600,13 @@ function vDocPage(){
   const edit=d.mode==="edit";
   return `<div class="docpage">${head}<main class="docmain">
    ${d.client?`<p class="eyebrow">${esc(d.client)}</p>`:""}<h1>${esc(d.title)}</h1>
-   <p><span class="chip ${edit?"doing":""}">${edit?t("docCanEdit"):t("docViewOnly")}</span></p>
+   <div class="row-acts docdl"><span class="chip ${edit?"doing":""}">${edit?t("docCanEdit"):t("docViewOnly")}</span><span class="spacer"></span><button class="btn small" data-act="doc-dl" data-f="png">⬇ ${t("dlPhoto")}</button><button class="btn small" data-act="doc-dl" data-f="pdf">⬇ ${t("dlPdfD")}</button></div>
    ${edit?`${rtEditor("doc-body",d.body)}
      ${!logged?`<label class="f">${t("docName")}<input type="text" id="doc-name" maxlength="60" autocomplete="name" value="${esc(name)}"><span class="note-hint">${t("docNameH")}</span></label>`:""}
      <p class="err" id="doc-err" role="alert" hidden></p>
      <div class="row-acts"><button class="btn primary" data-act="doc-save">${t("docSave")}</button><span class="cap muted" id="doc-state"></span></div>`
    :`<div class="docbody rtview">${cleanHTML(d.body)||`<p class="muted">${t("noDesc")}</p>`}</div>`}
+   ${docAttsHTML(d)}
   </main></div>`;
 }
 async function docSave(btn){
@@ -4609,6 +4623,55 @@ document.addEventListener("input",e=>{if(S.doc&&e.target.closest&&e.target.close
 addEventListener("beforeunload",e=>{if(S.doc&&S.docDirty){e.preventDefault();e.returnValue=t("docUnsaved")}});
 addEventListener("hashchange",()=>{const tok=docTokenFromHash();if(tok&&tok!==S.doc){S.doc=tok;S.docData=null;render();docLoad()}});
 {const tok=docTokenFromHash();if(tok){S.doc=tok;setTimeout(docLoad,0)}}
+
+/* ---------- shared attachments and links on the shared page ---------- */
+const docAttUrl=(a,dl)=>`${pb.baseURL||location.origin}/api/pc/doc/${S.doc}/att/${a.id}${dl?"?dl=1":""}`;
+const kb=n=>n>=1048576?(Math.round(n/104857.6)/10)+" MB":n>=1024?Math.round(n/1024)+" KB":(n||0)+" B";
+function docAttsHTML(d){
+  const at=d.atts||[],media=at.filter(a=>a.kind!=="link"),links=at.filter(a=>a.kind==="link");
+  const imgs=media.filter(a=>a.kind==="image"),vids=media.filter(a=>a.kind==="video"),files=media.filter(a=>a.kind==="file");
+  const linkImg=a=>a.img==="stored"?docAttUrl(a):a.img;
+  return `${media.length?`<section class="card docatts"><h2>${t("attsT")}</h2>
+     ${imgs.length?`<div class="docimgs">${imgs.map(a=>`<a href="${esc(docAttUrl(a))}" target="_blank" rel="noopener"><img src="${esc(docAttUrl(a))}" alt="${esc(a.name)}" loading="lazy" crossorigin="anonymous"></a>`).join("")}</div>`:""}
+     ${vids.map(a=>`<video src="${esc(docAttUrl(a))}" controls preload="metadata" playsinline></video>`).join("")}
+     ${[...imgs,...vids,...files].map(a=>`<div class="docfile"><span>${a.kind==="image"?"🖼️":a.kind==="video"?"🎬":"📄"} ${esc(a.name)} <span class="cap muted">${a.size?kb(a.size):""}</span></span><span class="row-acts"><a class="btn small" href="${esc(docAttUrl(a))}" target="_blank" rel="noopener">${t("openFile")}</a><a class="btn small" href="${esc(docAttUrl(a,true))}">${t("dlFile")}</a></span></div>`).join("")}
+   </section>`:""}
+   ${links.length?`<section class="card docatts"><h2>${t("linksT")}</h2>${links.map(a=>`<a class="doclink" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${linkImg(a)?`<img src="${esc(linkImg(a))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}<span><b>${esc(a.name)}</b><br><span class="cap muted">${esc(a.site||(()=>{try{return new URL(a.url).hostname}catch(e){return ""}})())}</span></span></a>`).join("")}</section>`:""}`;
+}
+
+/* ---------- download the description as a photo (PNG) or PDF ---------- */
+let docDlBusy=false;
+async function docDownload(fmtKind,btn){
+  if(docDlBusy||!S.docData)return;docDlBusy=true;btn.disabled=true;toast(t("dlMaking"));
+  const d=S.docData,area=document.getElementById("doc-body"),body=cleanHTML(area?area.innerHTML:d.body);
+  const at=d.atts||[],imgs=at.filter(a=>a.kind==="image").slice(0,8),links=at.filter(a=>a.kind==="link"),files=at.filter(a=>a.kind!=="link"&&a.kind!=="image");
+  const holder=document.createElement("div");holder.style.cssText="position:fixed;left:-10000px;top:0;z-index:-1";
+  holder.innerHTML=`<div class="docprint" style="width:794px;padding:48px;box-sizing:border-box;background:#fff;color:#14213d;font-family:'Kantumruy Pro','Noto Sans Khmer',sans-serif;font-size:15px;line-height:24px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #14213d;padding-bottom:14px"><img src="${LOGO}" style="height:32px;width:auto"><span style="font-size:12px;color:#55607a">${esc(fmt(TODAY))}</span></div>
+    ${d.client?`<div style="margin-top:18px;font-size:12px;font-weight:600;color:#55607a;text-transform:uppercase;letter-spacing:.04em">${esc(d.client)}</div>`:""}
+    <div style="font-size:26px;line-height:36px;font-weight:700;margin-top:${d.client?4:18}px">${esc(d.title)}</div>
+    <div class="rtview" style="margin-top:14px">${body||"–"}</div>
+    ${imgs.length?`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px">${imgs.map(a=>`<img src="${esc(docAttUrl(a))}" crossorigin="anonymous" style="width:100%;border-radius:8px;border:1px solid #cfc8b8">`).join("")}</div>`:""}
+    ${files.length?`<div style="margin-top:18px;font-weight:600">${t("attsT")}</div>${files.map(a=>`<div>• ${esc(a.name)}</div>`).join("")}`:""}
+    ${links.length?`<div style="margin-top:18px;font-weight:600">${t("linksT")}</div>${links.map(a=>`<div>• ${esc(a.name)}<br><span style="font-size:12px;color:#0b5f7a;word-break:break-all">${esc(a.url)}</span></div>`).join("")}`:""}
+  </div>`;
+  document.body.appendChild(holder);
+  try{
+    await Promise.all([loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),fmtKind==="pdf"?loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"):null]);
+    try{await document.fonts.ready}catch(e){}
+    await Promise.all([...holder.querySelectorAll("img")].map(im=>im.complete?null:new Promise(r=>{im.onload=im.onerror=r})));
+    const canvas=await window.html2canvas(holder.firstElementChild,{scale:2,backgroundColor:"#ffffff",logging:false,useCORS:true});
+    const name=(d.title||"description").replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,80)||"description";
+    let blob;
+    if(fmtKind==="png")blob=await new Promise(r=>canvas.toBlob(r,"image/png"));
+    else{const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4"}),pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),pxPerPt=canvas.width/pw,pageH=Math.floor(ph*pxPerPt);
+      for(let y=0,i=0;y<canvas.height;y+=pageH,i++){const sh=Math.min(pageH,canvas.height-y),c=document.createElement("canvas");c.width=canvas.width;c.height=sh;
+        const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,sh);ctx.drawImage(canvas,0,y,canvas.width,sh,0,0,canvas.width,sh);if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,pw,sh/pxPerPt)}
+      blob=pdf.output("blob")}
+    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name+(fmtKind==="png"?".png":".pdf");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }catch(e){console.error(e);toast(t("dlFail"))}
+  finally{holder.remove();docDlBusy=false;btn.disabled=false}
+}
 
 /* ---------- Don't lose typing: clicking outside a form or pressing Escape asks first ----------
    A form counts as changed once something is typed or picked in it. Fields that save on their own

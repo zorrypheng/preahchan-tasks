@@ -297,6 +297,22 @@ module.exports = {
     if (user.getString("role") === "supervisor") { try { return app.findRecordById("users", task.getString("assignee")).getStringSlice("supervisors").indexOf(id) >= 0 } catch (e) {} }
     return false
   },
+  // Attachments a shared description shows (photos, videos, files and links, as the task allows)
+  docAtts(app, task) {
+    const out = []
+    app.findRecordsByFilter("attachments", "task = {:t}", "created", 200, 0, { t: task.id }).forEach((a) => {
+      const kind = a.getString("kind")
+      if (kind === "link") {
+        if (task.getBool("share_nolinks")) return
+        const u = a.getString("url"); if (!/^https?:\/\//i.test(u)) return
+        out.push({ id: a.id, kind: kind, url: u, name: a.getString("preview_title") || a.getString("name") || u, site: a.getString("preview_site"), img: a.getString("preview_image") ? "stored" : (/^https:\/\//i.test(a.getString("preview_url")) ? a.getString("preview_url") : "") })
+      } else {
+        if (task.getBool("share_nofiles") || !a.getString("file")) return
+        out.push({ id: a.id, kind: kind, name: a.getString("name") || a.getString("file"), size: a.getFloat("size") })
+      }
+    })
+    return out
+  },
   canShareDoc(user, task) { return !!user && (this.isMgrRole(user) || task.getString("creator") === user.id) },
   shareExpired(task) { const d = task.getString("share_exp"); return !!d && d < this.ict().date },
   // What this visitor may do with a shared description: "edit", "view" or "" (nothing)

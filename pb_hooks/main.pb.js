@@ -54,7 +54,7 @@ onRecordUpdateRequest((e) => {
   const pc = require(`${__hooks}/lib/pc.js`)
   pc.checkMove(e.app, e.record, e.auth)
   const o0 = e.record.original()
-  if (["share_token", "share_team", "share_public", "share_exp"].some((f) => String(e.record.get(f)) !== String(o0.get(f)))) {
+  if (["share_token", "share_team", "share_public", "share_exp", "share_nofiles", "share_nolinks"].some((f) => String(e.record.get(f)) !== String(o0.get(f)))) {
     if (e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Use the Share button to change sharing.")
   }
   // asking to delete a task, or answering such a request
@@ -430,7 +430,34 @@ routerAdd("GET", "/api/pc/doc/{token}", (e) => {
   if (!task || !mode) return e.json(404, { message: "This link isn't shared." })
   let client = ""
   try { if (task.getString("client")) client = e.app.findRecordById("clients", task.getString("client")).getString("name") } catch (err) {}
-  return e.json(200, { title: task.getString("title"), client: client, body: pc.cleanHTML(task.getString("body")), mode: mode, full: pc.taskFull(e.app, user, task), id: pc.taskFull(e.app, user, task) ? task.id : "", updated: String(task.getString("updated")) })
+  return e.json(200, { title: task.getString("title"), client: client, body: pc.cleanHTML(task.getString("body")), mode: mode, full: pc.taskFull(e.app, user, task), id: pc.taskFull(e.app, user, task) ? task.id : "", updated: String(task.getString("updated")), atts: pc.docAtts(e.app, task) })
+})
+
+// A shared attachment's file (or a link's stored preview image), streamed only when the link and the task allow it
+routerAdd("GET", "/api/pc/doc/{token}/att/{id}", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const task = pc.docTask(e.app, e.request.pathValue("token"))
+  const user = e.auth && e.auth.collection().name === "users" ? e.auth : null
+  if (!task || !pc.docMode(e.app, user, task)) throw new NotFoundError("This link isn't shared.")
+  let a
+  try { a = e.app.findRecordById("attachments", e.request.pathValue("id")) } catch (err) { throw new NotFoundError("Not found.") }
+  if (a.getString("task") !== task.id) throw new NotFoundError("Not found.")
+  const kind = a.getString("kind"), q = e.request.url.query()
+  if (kind === "link" ? task.getBool("share_nolinks") : task.getBool("share_nofiles")) throw new NotFoundError("Not found.")
+  const field = kind === "link" ? "preview_image" : "file", fname = a.getString(field)
+  if (!fname) throw new NotFoundError("Not found.")
+  const fsys = e.app.newFilesystem()
+  let rd = null
+  try {
+    rd = fsys.getFile(a.baseFilesPath() + "/" + fname)
+    const nice = String(a.getString("name") || fname).replace(/["\r\n\\]/g, "").substring(0, 150)
+    e.response.header().set("Content-Disposition", (q.get("dl") ? "attachment" : "inline") + "; filename=\"" + nice.replace(/[^\x20-\x7e]/g, "_") + "\"; filename*=UTF-8''" + encodeURIComponent(nice))
+    e.response.header().set("Cache-Control", "private, max-age=3600")
+    e.response.header().set("X-Content-Type-Options", "nosniff")
+    let ct = rd.contentType() || "application/octet-stream"
+    if (!/^(image\/(png|jpe?g|webp|gif|avif)|video\/)/i.test(ct)) { ct = "application/octet-stream"; e.response.header().set("Content-Disposition", "attachment; filename=\"" + nice.replace(/[^\x20-\x7e]/g, "_") + "\"") }
+    return e.stream(200, ct, rd)
+  } finally { try { if (rd) rd.close() } catch (err) {} try { fsys.close() } catch (err) {} }
 })
 
 // Save a shared description (edit links). Guests give a name.
@@ -482,8 +509,10 @@ routerAdd("POST", "/api/pc/doc-share", (e) => {
   let exp = String(b.exp || "")
   if (exp && !/^\d{4}-\d{2}-\d{2}$/.test(exp)) exp = ""
   task.set("share_team", team); task.set("share_public", pub); task.set("share_exp", exp)
+  if (b.files != null) task.set("share_nofiles", !b.files)
+  if (b.links != null) task.set("share_nolinks", !b.links)
   if (!task.getString("share_token") || b.newLink) task.set("share_token", pc.newToken())
   pc.setActor(user.id)
   try { e.app.save(task) } finally { pc.setActor("") }
-  return e.json(200, { token: task.getString("share_token"), team: team, public: pub, exp: exp })
+  return e.json(200, { token: task.getString("share_token"), team: team, public: pub, exp: exp, files: !task.getBool("share_nofiles"), links: !task.getBool("share_nolinks") })
 }, $apis.requireAuth("users"))
