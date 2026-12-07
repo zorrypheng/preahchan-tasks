@@ -527,3 +527,17 @@
 .rpbar i{display:block;width:100%;background:var(--done);border-radius:8px 8px 0 0}
 .rpday.zero b{color:var(--prio-high)}
 .rrow .chip+.chip{margin-left:4px}
+/* shared description page and dialogs */
+.docpage{min-height:100vh;background:var(--bg)}
+.dochead{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:860px;margin:0 auto;padding:20px 16px}
+.doclogo{height:30px;width:auto}
+.docmain{max-width:860px;margin:0 auto;padding:8px 16px 48px;display:flex;flex-direction:column;gap:14px}
+.docmain h1{margin:0}
+.docpage [data-tplopen],.docpage .rt-tpl{display:none}
+.docbody{background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px}
+.rtview table{border-collapse:collapse}.rtview td,.rtview th{border:1px solid var(--line);padding:4px 8px}
+.btn.shared{border-color:var(--done);color:var(--done)}
+.dvrow{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.dvhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dvbody{background:var(--surface);border-radius:var(--r-md);padding:10px 12px}
+.dvsnip{margin:0}

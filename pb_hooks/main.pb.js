@@ -53,6 +53,10 @@ onBootstrap((e) => {
 onRecordUpdateRequest((e) => {
   const pc = require(`${__hooks}/lib/pc.js`)
   pc.checkMove(e.app, e.record, e.auth)
+  const o0 = e.record.original()
+  if (["share_token", "share_team", "share_public", "share_exp"].some((f) => String(e.record.get(f)) !== String(o0.get(f)))) {
+    if (e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Use the Share button to change sharing.")
+  }
   // asking to delete a task, or answering such a request
   const after = pc.delRequestCheck(e.app, e.record, e.auth)
   e.next()
@@ -84,6 +88,10 @@ onRecordAfterUpdateSuccess((e) => {
   try {
     const pc = require(`${__hooks}/lib/pc.js`)
     const r = e.record, o = r.original()
+    // the description changed: keep a version (a save through a shared link records its own version)
+    if (r.getString("body") !== o.getString("body") && !$app.store().get("docsave:" + r.id)) {
+      try { pc.addVersion(e.app, r, o.getString("body"), { user: pc.actor(), via: "app" }) } catch (err) { console.log("doc version: " + err) }
+    }
     // a shoot in the coming week was added, moved or removed: tell the team group
     if (r.getString("sched") !== o.getString("sched")) { try { pc.shootChanged(e.app, r, pc.schedOf(o)) } catch (err) { console.log("shoot change notice: " + err) } }
     // an older app or the extension marked the task done with hours but no stage log: keep the hours as one log
@@ -411,3 +419,71 @@ cronAdd("pc_nudge", "30 * * * *", () => {
 cronAdd("pc_note_reminders", "* * * * *", () => {
   require(`${__hooks}/lib/pc.js`).noteReminders($app)
 })
+
+// ---------- Shared descriptions ----------
+// Open a shared description. Works with or without login.
+routerAdd("GET", "/api/pc/doc/{token}", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const task = pc.docTask(e.app, e.request.pathValue("token"))
+  const user = e.auth && e.auth.collection().name === "users" ? e.auth : null
+  const mode = task ? pc.docMode(e.app, user, task) : ""
+  if (!task || !mode) return e.json(404, { message: "This link isn't shared." })
+  let client = ""
+  try { if (task.getString("client")) client = e.app.findRecordById("clients", task.getString("client")).getString("name") } catch (err) {}
+  return e.json(200, { title: task.getString("title"), client: client, body: pc.cleanHTML(task.getString("body")), mode: mode, full: pc.taskFull(e.app, user, task), id: pc.taskFull(e.app, user, task) ? task.id : "", updated: String(task.getString("updated")) })
+})
+
+// Save a shared description (edit links). Guests give a name.
+routerAdd("POST", "/api/pc/doc/{token}", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const token = e.request.pathValue("token"), task = pc.docTask(e.app, token)
+  const user = e.auth && e.auth.collection().name === "users" ? e.auth : null
+  if (!task || pc.docMode(e.app, user, task) !== "edit") throw new ForbiddenError("This link can't be edited.")
+  const body = e.requestInfo().body || {}
+  const name = user ? user.getString("name") || user.getString("username") : String(body.name || "").trim().substring(0, 60)
+  if (!name) throw new BadRequestError("Please type your name.")
+  const html = pc.cleanHTML(body.body)
+  if (html.length > 100000) throw new BadRequestError("The description is too long.")
+  const st = $app.store(), key = "docrate:" + token, now = Date.now()
+  if (now - (st.get(key) || 0) < 2000) throw new BadRequestError("Saving too fast. Wait a moment and try again.")
+  st.set(key, now)
+  const before = task.getString("body")
+  if (html === pc.cleanHTML(before)) return e.json(200, { ok: true, same: true })
+  task.set("body", html)
+  task.set("desc", html.replace(/<(br|\/p|\/div|\/li|\/h3|\/h4|\/tr)>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\n{3,}/g, "\n\n").trim().substring(0, 2000))
+  st.set("docsave:" + task.id, 1)
+  pc.setActor(user ? user.id : "")
+  try { e.app.save(task) } finally { st.remove("docsave:" + task.id); pc.setActor("") }
+  try { pc.addVersion(e.app, task, before, { user: user ? user.id : "", name: name, via: user ? "team" : "link" }) } catch (err) { console.log("doc version: " + err) }
+  // tell the task's people (not the editor), at most once per 30 minutes per editor
+  try {
+    if (!pc.taskFull(e.app, user, task)) {
+      const nk = "docnote:" + task.id + ":" + name.toLowerCase()
+      if (now - (st.get(nk) || 0) > 30 * 60000) {
+        st.set(nk, now)
+        const ids = [task.getString("assignee"), task.getString("creator")].concat(task.getStringSlice("helpers")).filter((x, i, a) => x && a.indexOf(x) === i && (!user || x !== user.id))
+        ids.forEach((id) => { try { pc.notify(e.app, id, "docedit", { task: task.id, name: name }) } catch (err) {} })
+      }
+    }
+  } catch (err) { console.log("doc edit notice: " + err) }
+  return e.json(200, { ok: true })
+})
+
+// Change sharing (creator, managers, assistant managers, admin)
+routerAdd("POST", "/api/pc/doc-share", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const b = e.requestInfo().body || {}
+  let task
+  try { task = e.app.findRecordById("tasks", String(b.task || "")) } catch (err) { throw new NotFoundError("Task not found.") }
+  const user = e.app.findRecordById("users", e.auth.id)
+  if (!pc.canShareDoc(user, task)) throw new ForbiddenError("Only the task's creator or a manager can change sharing.")
+  const okMode = (v) => (v === "view" || v === "edit") ? v : ""
+  const team = okMode(b.team), pub = okMode(b.public)
+  let exp = String(b.exp || "")
+  if (exp && !/^\d{4}-\d{2}-\d{2}$/.test(exp)) exp = ""
+  task.set("share_team", team); task.set("share_public", pub); task.set("share_exp", exp)
+  if (!task.getString("share_token") || b.newLink) task.set("share_token", pc.newToken())
+  pc.setActor(user.id)
+  try { e.app.save(task) } finally { pc.setActor("") }
+  return e.json(200, { token: task.getString("share_token"), team: team, public: pub, exp: exp })
+}, $apis.requireAuth("users"))

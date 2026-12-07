@@ -901,6 +901,20 @@ nav.nav.openmenu.enter{animation:menu .22s var(--ease) both;transform-origin:top
 .rpbar i{display:block;width:100%;background:var(--done);border-radius:8px 8px 0 0}
 .rpday.zero b{color:var(--prio-high)}
 .rrow .chip+.chip{margin-left:4px}
+/* shared description page and dialogs */
+.docpage{min-height:100vh;background:var(--bg)}
+.dochead{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:860px;margin:0 auto;padding:20px 16px}
+.doclogo{height:30px;width:auto}
+.docmain{max-width:860px;margin:0 auto;padding:8px 16px 48px;display:flex;flex-direction:column;gap:14px}
+.docmain h1{margin:0}
+.docpage [data-tplopen],.docpage .rt-tpl{display:none}
+.docbody{background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px}
+.rtview table{border-collapse:collapse}.rtview td,.rtview th{border:1px solid var(--line);padding:4px 8px}
+.btn.shared{border-color:var(--done);color:var(--done)}
+.dvrow{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.dvhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dvbody{background:var(--surface);border-radius:var(--r-md);padding:10px 12px}
+.dvsnip{margin:0}
 </style>
 
 </head>
@@ -1139,13 +1153,14 @@ const NI={tasks:'<path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2
 function render(){
   document.documentElement.lang=S.lang;
   const app=document.getElementById("app");
+  if(S.doc&&typeof vDocPage==="function"){R.v="doc";R.d="";app.innerHTML=vDocPage();return}
   if(!S.me){R.le=R.v!=="login";R.v="login";R.d="";app.innerHTML=vLogin();return}
   const vk=S.me+"|"+S.view+"|"+(S.repId||""),enter=vk!==R.v;R.v=vk;
   const dk=S.dlg?S.dlg.type+":"+(S.dlg.id||""):"",denter=!!dk&&dk!==R.d;R.d=dk;
   const menter=!!S.menu&&!R.m;R.m=!!S.menu;R.fe=!!S.fn&&!R.f;R.f=!!S.fn;
   const m=me();if(!NAV[m.role].includes(S.view)&&S.view!=="account"&&S.view!=="report"&&S.view!=="client"&&S.view!=="project")S.view=NAV[m.role][0];
   const V={tasks:vTasks,team:vTeam,board:vBoard,dash:vDash,users:vUsers,clients:vClients,notes:vNotes,docs:vDocs,account:vAccount,report:vReport,reports:vReports,settings:vSettings,costs:vCosts,time:vTime,client:vClient,audit:vAudit,projects:vProjects,project:vProject,calendar:vCalendar}[S.view]();
-  const D=S.dlg?`<div class="scrim ${denter?"enter":""}" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true">${{new:dNew,task:dTask,user:dUser,note:dNote,notifs:dNotifs,log:dLog,handoff:dHandoff,stEdit:dStEdit,ttEdit:dTtEdit,poEdit:dPoEdit,upos:dUpos,uedit:dUedit,uteam:dUteam,salary:dSalary,install:dInstall,finish:dFinish,editlog:dEditLog,logday:dLogDay,client:dClient,project:dProject,meeting:dMeeting,wikipage:dWikiPage,guide:dGuide,movein:dMoveIn}[S.dlg.type]()}</div></div>`:"";
+  const D=S.dlg?`<div class="scrim ${denter?"enter":""}" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true">${{new:dNew,task:dTask,user:dUser,note:dNote,notifs:dNotifs,log:dLog,handoff:dHandoff,stEdit:dStEdit,ttEdit:dTtEdit,poEdit:dPoEdit,upos:dUpos,uedit:dUedit,uteam:dUteam,salary:dSalary,install:dInstall,finish:dFinish,editlog:dEditLog,logday:dLogDay,client:dClient,project:dProject,meeting:dMeeting,wikipage:dWikiPage,guide:dGuide,movein:dMoveIn,docshare:dDocShare,dochist:dDocHist}[S.dlg.type]()}</div></div>`:"";
   app.innerHTML=`<div class="shell ${S.view==="tasks"?"hasfab":""} ${S.view==="tasks"&&S.fn?"fnopen":""}"><header class="top"><button class="iconbtn menubtn" data-act="menu" aria-expanded="${!!S.menu}" aria-controls="mainnav" aria-label="${t("menu")}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.menu?'<path d="M6 6l12 12M18 6L6 18"/>':'<path d="M4 7h16M4 12h16M4 17h16"/>'}</svg></button><img src="${LOGO}" alt="Preahchan Digital"><span class="sp"></span>
     ${(c=>`${installBtn()}<button class="iconbtn" data-act="bell" aria-label="${t("notifs")}${c?`, ${c} ${t("unread")}`:""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${c?`<span class="count num">${c}</span>`:""}</button>`)(unreadCount())}
     <button class="avbtn" data-act="account" aria-label="${t("account")}: ${esc(m.name)}" ${S.view==="account"?'aria-current="page"':""}><span class="av">${avIn(m)}</span></button></header>
@@ -1411,6 +1426,7 @@ function nText(n){
    case "noteRemind":{const nt=notes.find(x=>x.id===p.note);return fill(t("noteRemindN"),"","<b>"+esc(nt?(nt.title||t("notes")):(p.title||t("notes")))+"</b>")}
    case "rep":return fill(t("nR"),"<b>"+by+"</b>");
    case "repdue":return fill(t("nRdue"),p.week?wkLabel(p.week):"");
+   case "docedit":return fill(t("tDocEdit"),"<b>"+esc(p.name||"")+"</b>",tt);
    case "repok":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRok"),by,r?wkLabel(r.wk):"")}
    case "repback":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRback"),by,r?wkLabel(r.wk):"")}
    case "meet":return fill(t("tMeet"),esc(C(p.client)),esc(p.title||""));
@@ -1729,7 +1745,7 @@ async function loadAll(){
   const known=new Set(users.map(u=>u.id));
   tasks.length=0;ts.forEach(r=>{if(!known.has(r.assignee)||!known.has(r.creator))return;
     tasks.push({id:r.id,title:r.title,desc:r.desc||"",to:r.assignee,by:r.creator,client:r.client||"",due:r.due||TODAY,prio:r.priority||"normal",status:r.status||"todo",
-      est:r.est||0,spent:r.status==="done"?(r.spent||0):null,doneAt:r.status==="done"?(r.done_at||TODAY):null,repeat:!!r.repeat,comments:[],type:r.type||"",stage:r.stage||"",body:r.body||"",delBy:r.del_by||"",delReason:r.del_reason||"",delAt:r.del_at||"",plan:r.plan||{},estPlan:r.est_plan||{},timer:r.timer||null,project:r.project||"",milestone:r.milestone||"",repeatRule:r.repeat_rule||"",helpers:r.helpers||[],flow:Array.isArray(r.flow)?r.flow:null,postAt:r.post_at||"",platforms:r.platforms||[],sched:r.sched&&typeof r.sched==="object"?r.sched:{}})});
+      est:r.est||0,spent:r.status==="done"?(r.spent||0):null,doneAt:r.status==="done"?(r.done_at||TODAY):null,repeat:!!r.repeat,comments:[],type:r.type||"",stage:r.stage||"",body:r.body||"",delBy:r.del_by||"",delReason:r.del_reason||"",shareToken:r.share_token||"",shareTeam:r.share_team||"",sharePublic:r.share_public||"",shareExp:r.share_exp||"",delAt:r.del_at||"",plan:r.plan||{},estPlan:r.est_plan||{},timer:r.timer||null,project:r.project||"",milestone:r.milestone||"",repeatRule:r.repeat_rule||"",helpers:r.helpers||[],flow:Array.isArray(r.flow)?r.flow:null,postAt:r.post_at||"",platforms:r.platforms||[],sched:r.sched&&typeof r.sched==="object"?r.sched:{}})});
   attachments.length=0;att.forEach(r=>attachments.push({id:r.id,task:r.task,owner:r.owner,kind:r.kind,url:r.url||"",name:r.name||r.file||"",size:r.size||0,rec:r}));
   cm.forEach(c=>{const k=tasks.find(x=>x.id===c.task);if(k&&known.has(c.author))k.comments.push({by:c.author,text:c.text,at:locStamp(c.created)})});
   docs.length=0;for(const k in docGroups)delete docGroups[k];
@@ -2543,7 +2559,7 @@ function descBlock(k){
   if(S.dlg&&S.dlg.editing)return `<div class="stack" style="gap:8px"><span class="lab">${t("desc")}</span>${rtEditor("td-body",S.dlg.body||"")}
     <div class="row-acts"><button class="btn small" data-act="desc-cancel">${t("cancel")}</button><button class="btn small primary" data-act="desc-save">${t("saveDesc")}</button></div></div>`;
   const html=k.body?cleanHTML(k.body):(k.desc?esc(k.desc).replace(/\n/g,"<br>"):"");
-  return `<div class="stack" style="gap:6px"><div class="row-acts" style="justify-content:space-between"><span class="lab">${t("desc")}</span><button class="btn small" data-act="desc-edit">${t("editDesc")}</button></div>
+  return `<div class="stack" style="gap:6px"><div class="row-acts" style="justify-content:space-between"><span class="lab">${t("desc")}</span><span class="row-acts">${typeof docShareBtns==="function"?docShareBtns(k):""}<button class="btn small" data-act="desc-edit">${t("editDesc")}</button></span></div>
     ${html?`<div class="rt-view">${html}</div>`:`<p class="muted cap">${t("noDesc")}</p>`}</div>`;
 }
 function dUedit(){const u=U(S.dlg.id);return `<h2>${t("editUser")}</h2><p class="err" id="ue-err" role="alert" hidden></p>
@@ -4464,6 +4480,135 @@ Object.assign(T.en,{n_report:"My report"});Object.assign(T.km,{n_report:"រប�
 NI.report='<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/>';
 for(const r of ["staff","supervisor","assistant","manager"]){const n=NAV[r];if(!n||n.includes("report"))continue;const i=n.indexOf("calendar");n.splice(i>=0?i+1:1,0,"report")}
 document.addEventListener("click",e=>{const b=e.target.closest('[data-act="nav"][data-v="report"]');if(!b)return;S.repId=null;S.repTab="week";S.repWk=defaultRepWk();S.repNote=""},true);
+
+/* ---------- Sharing a task's description: team / public links, expiry, version history, the shared page ---------- */
+Object.assign(T.en,{shareB:"Share",sharedB:"Shared",shareT:"Share description",teamAcc:"Team access (people logged in to the app)",tOnly:"Only people on this task",tView:"Whole team can view",tEdit:"Whole team can edit",
+  pubAcc:"Public link (no login needed)",pOff:"Off",pView:"Anyone with the link can view",pEdit:"Anyone with the link can edit",expT:"Link works until",expNever:"No end date",exp7:"7 days from today",exp30:"30 days from today",expKeep:"Until {a}",
+  linkT:"Link",copyLink:"Copy link",copied:"Link copied",newLink:"Make a new link",newLinkH:"The old link stops working.",shareSaved:"Sharing saved",shareOff:"Sharing is off. Only people on this task can open the description.",
+  shareNoRight:"Only the task's creator or a manager can change sharing.",shareOnlyDesc:"Only the title and description are shared. Files, hours and comments stay private.",histB:"History",histT:"Description history",
+  vEarlier:"Before history started",vRestore:"Restore",vRestored:"Version restored",vNone:"No saved versions yet. A version is kept each time the description is saved.",vVia_link:"public link",vVia_team:"team link",vCur:"Current",vShow:"Show",vHide:"Hide",
+  docGone:"This link isn't shared, or it has expired.",docName:"Your name",docNameH:"So the team knows who made the change.",docNameReq:"Please type your name.",docSave:"Save",docSaved:"Saved",docOpenApp:"Open in the app",
+  docLogin:"Log in",docViewOnly:"View only",docCanEdit:"You can edit this",docLoading:"Loading…",docUnsaved:"You have changes that aren't saved.",tDocEdit:"{a} edited the description of {b} through the shared link.",backTask:"Back to the task"});
+Object.assign(T.km,{shareB:"ចែករំលែក",sharedB:"បានចែករំលែក",shareT:"ចែករំលែកការពិពណ៌នា",teamAcc:"សិទ្ធិក្រុម (អ្នកដែលបានចូលកម្មវិធី)",tOnly:"តែអ្នកក្នុងភារកិច្ចនេះ",tView:"ក្រុមទាំងមូលអាចមើល",tEdit:"ក្រុមទាំងមូលអាចកែ",
+  pubAcc:"តំណសាធារណៈ (មិនចាំបាច់ចូល)",pOff:"បិទ",pView:"អ្នកមានតំណអាចមើល",pEdit:"អ្នកមានតំណអាចកែ",expT:"តំណប្រើបានរហូតដល់",expNever:"គ្មានថ្ងៃផុតកំណត់",exp7:"7 ថ្ងៃពីថ្ងៃនេះ",exp30:"30 ថ្ងៃពីថ្ងៃនេះ",expKeep:"រហូតដល់ {a}",
+  linkT:"តំណ",copyLink:"ចម្លងតំណ",copied:"បានចម្លងតំណ",newLink:"បង្កើតតំណថ្មី",newLinkH:"តំណចាស់នឹងលែងប្រើបាន។",shareSaved:"បានរក្សាទុកការចែករំលែក",shareOff:"ការចែករំលែកបានបិទ។ មានតែអ្នកក្នុងភារកិច្ចនេះទេដែលអាចបើកការពិពណ៌នា។",
+  shareNoRight:"មានតែអ្នកបង្កើតភារកិច្ច ឬអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលអាចប្តូរការចែករំលែក។",shareOnlyDesc:"ចែករំលែកតែចំណងជើង និងការពិពណ៌នាប៉ុណ្ណោះ។ ឯកសារ ម៉ោង និងមតិយោបល់ នៅតែឯកជន។",histB:"ប្រវត្តិ",histT:"ប្រវត្តិការពិពណ៌នា",
+  vEarlier:"មុនពេលចាប់ផ្តើមប្រវត្តិ",vRestore:"ស្តារ",vRestored:"បានស្តារកំណែ",vNone:"មិនទាន់មានកំណែនៅឡើយ។ កំណែនីមួយៗត្រូវបានរក្សាទុករាល់ពេលរក្សាទុកការពិពណ៌នា។",vVia_link:"តំណសាធារណៈ",vVia_team:"តំណក្រុម",vCur:"បច្ចុប្បន្ន",vShow:"បង្ហាញ",vHide:"លាក់",
+  docGone:"តំណនេះមិនត្រូវបានចែករំលែក ឬផុតកំណត់ហើយ។",docName:"ឈ្មោះរបស់អ្នក",docNameH:"ដើម្បីឱ្យក្រុមដឹងថាអ្នកណាបានកែ។",docNameReq:"សូមវាយឈ្មោះរបស់អ្នក។",docSave:"រក្សាទុក",docSaved:"បានរក្សាទុក",docOpenApp:"បើកក្នុងកម្មវិធី",
+  docLogin:"ចូល",docViewOnly:"មើលប៉ុណ្ណោះ",docCanEdit:"អ្នកអាចកែបាន",docLoading:"កំពុងផ្ទុក…",docUnsaved:"អ្នកមានការផ្លាស់ប្តូរដែលមិនទាន់រក្សាទុក។",tDocEdit:"{a} បានកែការពិពណ៌នានៃ {b} តាមតំណដែលបានចែករំលែក។",backTask:"ត្រឡប់ទៅភារកិច្ច"});
+
+const canShareK=k=>!!k&&(isTaskMgr(me())||k.by===S.me);
+const shareOn=k=>!!k&&!!k.shareToken&&!!(k.shareTeam||k.sharePublic)&&!(k.shareExp&&k.shareExp<TODAY);
+const docUrl=tok=>location.origin+location.pathname+"#doc="+tok;
+function docShareBtns(k){
+  if(!k)return "";
+  const on=shareOn(k),share=canShareK(k)||on?`<button class="btn small ${on?"shared":""}" data-act="ds-open">${on?"🔗 "+t("sharedB"):t("shareB")}</button>`:"";
+  return `${share}<button class="btn small" data-act="dh-open">${t("histB")}</button>`;
+}
+function copyText(s){const done=()=>toast(t("copied"));
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(done,()=>fallback());}else fallback();
+  function fallback(){const el=document.getElementById("ds-url");if(el){el.select();try{document.execCommand("copy");done()}catch(e){}}}}
+
+/* ---------- Share dialog ---------- */
+function dDocShare(){
+  const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button class="btn" data-act="close">${t("close")}</button>`;
+  const can=canShareK(k),d=S.dlg.draft||(S.dlg.draft={team:k.shareTeam||"",pub:k.sharePublic||"",exp:k.shareExp?"keep":""});
+  const opt=(v,cur,l)=>`<option value="${v}" ${v===cur?"selected":""}>${l}</option>`;
+  const on=shareOn(k);
+  return `<h2>${t("shareT")}</h2><p><b>${esc(k.title)}</b><br><span class="cap muted">${t("shareOnlyDesc")}</span></p>
+   <div class="stack">
+    <label class="f">${t("teamAcc")}<select id="ds-team" data-ds="team" ${can?"":"disabled"}>${opt("",d.team,t("tOnly"))}${opt("view",d.team,t("tView"))}${opt("edit",d.team,t("tEdit"))}</select></label>
+    <label class="f">${t("pubAcc")}<select id="ds-pub" data-ds="pub" ${can?"":"disabled"}>${opt("",d.pub,t("pOff"))}${opt("view",d.pub,t("pView"))}${opt("edit",d.pub,t("pEdit"))}</select></label>
+    <label class="f">${t("expT")}<select id="ds-exp" data-ds="exp" ${can?"":"disabled"}>${opt("",d.exp,t("expNever"))}${k.shareExp?opt("keep",d.exp,fill(t("expKeep"),fmt(k.shareExp))):""}${opt("7",d.exp,t("exp7"))}${opt("30",d.exp,t("exp30"))}</select></label>
+    ${can?"":`<p class="note-hint">${t("shareNoRight")}</p>`}
+    ${on?`<label class="f">${t("linkT")}<input type="text" id="ds-url" readonly value="${esc(docUrl(k.shareToken))}"></label>
+      <div class="row-acts"><button type="button" class="btn small primary" data-act="ds-copy">${t("copyLink")}</button>${can?`<button type="button" class="btn small" data-act="ds-new" title="${t("newLinkH")}">${t("newLink")}</button>`:""}</div>
+      ${can?`<p class="note-hint">${t("newLinkH")}</p>`:""}`:`<p class="muted">${t("shareOff")}</p>`}
+    <p class="err" id="ds-err" role="alert" hidden></p>
+    <div class="acts"><button type="button" class="btn" data-act="ds-back">${t("backTask")}</button>${can?`<button type="button" class="btn primary" data-act="ds-save">${t("saveT")}</button>`:""}</div>
+   </div>`;
+}
+async function docShareSave(newLink){
+  const k=tasks.find(x=>x.id===S.dlg.id),d=S.dlg.draft||{};
+  const exp=d.exp==="keep"?k.shareExp:d.exp?iso(addDays(new Date(TODAY+"T00:00:00"),+d.exp)):"";
+  try{const r=await pb.send("/api/pc/doc-share",{method:"POST",body:{task:k.id,team:d.team,public:d.pub,exp,newLink:!!newLink}});
+    k.shareToken=r.token;k.shareTeam=r.team;k.sharePublic=r.public;k.shareExp=r.exp;S.dlg.draft=null;render();toast(t("shareSaved"))}
+  catch(e){const er=document.getElementById("ds-err");if(er){er.textContent=(e&&e.response&&e.response.message)||t("error");er.hidden=false}}
+}
+
+/* ---------- History dialog ---------- */
+function dDocHist(){
+  const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button class="btn" data-act="close">${t("close")}</button>`;
+  if(!S.dlg.vers){docLoadVers();return `<h2>${t("histT")}</h2><p class="muted">${t("docLoading")}</p>`}
+  const vs=S.dlg.vers;
+  const who=v=>v.via==="earlier"?t("vEarlier"):`${esc(v.by_name||((U(v.by_user)||{}).name)||"?")}${v.via==="link"||v.via==="team"?` · <span class="cap">${t("vVia_"+v.via)}</span>`:""}`;
+  return `<h2>${t("histT")}</h2><p><b>${esc(k.title)}</b></p>
+   <div class="rows">${vs.length?vs.map((v,i)=>`<div class="dvrow"><div class="dvhead"><span><b>${who(v)}</b><br><span class="cap muted num">${v.at?esc(fmtAt(v.at)):""}</span></span>
+      <span class="row-acts">${i===0?`<span class="chip done">${t("vCur")}</span>`:`<button class="btn small" data-act="dv-restore" data-i="${i}">${t("vRestore")}</button>`}<button class="btn small" data-act="dv-show" data-i="${i}">${S.dlg.open===i?t("vHide"):t("vShow")}</button></span></div>
+      ${S.dlg.open===i?`<div class="dvbody rtview">${cleanHTML(v.body)||`<p class="muted">–</p>`}</div>`:`<p class="cap muted dvsnip">${esc(plainText(v.body).slice(0,140))}</p>`}</div>`).join(""):`<p class="empty" style="border:0">${t("vNone")}</p>`}</div>
+   <div class="acts"><button type="button" class="btn" data-act="ds-back">${t("backTask")}</button></div>`;
+}
+async function docLoadVers(){const id=S.dlg&&S.dlg.id;
+  try{const r=await pb.collection("doc_versions").getFullList({filter:`task="${id}"`,sort:"-created"});if(S.dlg&&S.dlg.id===id&&S.dlg.type==="dochist"){S.dlg.vers=r.map(x=>({id:x.id,body:x.body||"",by_user:x.by_user||"",by_name:x.by_name||"",via:x.via||"app",at:x.via==="earlier"?"":(x.at||locStamp(x.created)),c:x.created||""})).sort((a,b)=>(a.via==="earlier")-(b.via==="earlier")||b.c.localeCompare(a.c)||b.at.localeCompare(a.at));render()}}
+  catch(e){if(S.dlg&&S.dlg.type==="dochist"){S.dlg.vers=[];render()}}}
+
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(!["ds-open","dh-open","ds-back","ds-save","ds-new","ds-copy","dv-show","dv-restore","doc-save","doc-app","doc-login"].includes(a))return;e.preventDefault();e.stopImmediatePropagation();
+  if(a==="ds-open"){S.dlg={type:"docshare",id:S.dlg.id};render();return}
+  if(a==="dh-open"){S.dlg={type:"dochist",id:S.dlg.id};render();return}
+  if(a==="ds-back"){S.dlg={type:"task",id:S.dlg.id};render();return}
+  if(a==="ds-save"){docShareSave(false);return}
+  if(a==="ds-new"){if(!confirm(t("newLinkH")))return;docShareSave(true);return}
+  if(a==="ds-copy"){const k=tasks.find(x=>x.id===S.dlg.id);if(k)copyText(docUrl(k.shareToken));return}
+  if(a==="dv-show"){const i=+b.dataset.i;S.dlg.open=S.dlg.open===i?null:i;render();return}
+  if(a==="dv-restore"){const v=S.dlg.vers[+b.dataset.i],id=S.dlg.id;b.disabled=true;
+    try{const html=cleanHTML(v.body);await pb.collection("tasks").update(id,{body:html,desc:plainText(html).slice(0,2000)});const k=tasks.find(x=>x.id===id);if(k)k.body=html;
+      S.dlg={type:"dochist",id};render();toast(t("vRestored"))}catch(err){b.disabled=false;fail(err)}return}
+  if(a==="doc-save"){docSave(b);return}
+  if(a==="doc-app"){const id=S.docData&&S.docData.id;docLeave();if(S.me&&id){S.dlg={type:"task",id}}render();return}
+  if(a==="doc-login"){docLeave();render();return}
+},true);
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.ds||!S.dlg||S.dlg.type!=="docshare")return;e.stopImmediatePropagation();S.dlg.draft=S.dlg.draft||{};S.dlg.draft[el.dataset.ds]=el.value},true);
+
+/* ---------- The shared page (#doc=TOKEN), with or without login ---------- */
+Object.assign(S,{doc:"",docData:null,docErr:"",docDirty:false});
+function docTokenFromHash(){const m=/^#doc=([A-Za-z0-9]{20,64})$/.exec(location.hash||"");return m?m[1]:""}
+function docLeave(){S.doc="";S.docData=null;S.docErr="";S.docDirty=false;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}}
+async function docLoad(){const tok=S.doc;if(!tok)return;
+  try{const r=await pb.send("/api/pc/doc/"+tok,{method:"GET"});if(S.doc!==tok)return;S.docData=r;S.docErr="";S.docDirty=false}
+  catch(e){if(S.doc!==tok)return;S.docData=null;S.docErr=t("docGone")}
+  render();
+}
+function vDocPage(){
+  const d=S.docData,logged=!!(pb.authStore.isValid&&pb.authStore.record&&pb.authStore.record.collectionName==="users");
+  let name="";try{name=localStorage.getItem("pc_doc_name")||""}catch(e){}
+  const head=`<header class="dochead"><img src="${LOGO}" alt="Preahchan" class="doclogo"><span class="row-acts">${S.me&&d&&d.full?`<button class="btn small" data-act="doc-app">${t("docOpenApp")}</button>`:""}${!logged?`<button class="btn small" data-act="doc-login">${t("docLogin")}</button>`:""}</span></header>`;
+  if(!d)return `<div class="docpage">${head}<main class="docmain"><p class="${S.docErr?"empty":"muted"}">${S.docErr||t("docLoading")}</p></main></div>`;
+  const edit=d.mode==="edit";
+  return `<div class="docpage">${head}<main class="docmain">
+   ${d.client?`<p class="eyebrow">${esc(d.client)}</p>`:""}<h1>${esc(d.title)}</h1>
+   <p><span class="chip ${edit?"doing":""}">${edit?t("docCanEdit"):t("docViewOnly")}</span></p>
+   ${edit?`${rtEditor("doc-body",d.body)}
+     ${!logged?`<label class="f">${t("docName")}<input type="text" id="doc-name" maxlength="60" autocomplete="name" value="${esc(name)}"><span class="note-hint">${t("docNameH")}</span></label>`:""}
+     <p class="err" id="doc-err" role="alert" hidden></p>
+     <div class="row-acts"><button class="btn primary" data-act="doc-save">${t("docSave")}</button><span class="cap muted" id="doc-state"></span></div>`
+   :`<div class="docbody rtview">${cleanHTML(d.body)||`<p class="muted">${t("noDesc")}</p>`}</div>`}
+  </main></div>`;
+}
+async function docSave(btn){
+  const area=document.getElementById("doc-body"),er=document.getElementById("doc-err"),nm=document.getElementById("doc-name");
+  const show=m=>{er.textContent=m;er.hidden=!m};show("");
+  const name=nm?nm.value.trim():"";if(nm&&!name){show(t("docNameReq"));nm.focus();return}
+  if(nm)try{localStorage.setItem("pc_doc_name",name)}catch(e){}
+  const html=cleanHTML(area.innerHTML);btn.disabled=true;
+  try{await pb.send("/api/pc/doc/"+S.doc,{method:"POST",body:{body:html,name}});S.docData.body=html;S.docDirty=false;
+    const st=document.getElementById("doc-state");if(st)st.textContent=t("docSaved")+" · "+new Date().toLocaleTimeString(S.lang==="km"?"km-KH":"en-GB",{hour:"2-digit",minute:"2-digit"})}
+  catch(e){show((e&&e.response&&e.response.message)||t("error"))}finally{btn.disabled=false}
+}
+document.addEventListener("input",e=>{if(S.doc&&e.target.closest&&e.target.closest("#doc-body"))S.docDirty=true},true);
+addEventListener("beforeunload",e=>{if(S.doc&&S.docDirty){e.preventDefault();e.returnValue=t("docUnsaved")}});
+addEventListener("hashchange",()=>{const tok=docTokenFromHash();if(tok&&tok!==S.doc){S.doc=tok;S.docData=null;render();docLoad()}});
+{const tok=docTokenFromHash();if(tok){S.doc=tok;setTimeout(docLoad,0)}}
 
 /* ---------- Don't lose typing: clicking outside a form or pressing Escape asks first ----------
    A form counts as changed once something is typed or picked in it. Fields that save on their own

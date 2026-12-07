@@ -1,0 +1,8 @@
+{
+  "name": "doc_versions",
+  "note": "Last 20 versions of each task description. Written only by the server (pb_hooks). See pb_migrations/1766300000_doc_share.js.",
+  "fields": ["task (relation tasks, cascade)", "body (text)", "by_user (relation users)", "by_name (text)", "via (app | team | link | earlier)", "at (Cambodia time stamp)", "created"],
+  "listRule": "people who can open the task",
+  "createRule": null, "updateRule": null, "deleteRule": null,
+  "tasks fields added": ["share_token", "share_team (view|edit)", "share_public (view|edit)", "share_exp (YYYY-MM-DD)"]
+}

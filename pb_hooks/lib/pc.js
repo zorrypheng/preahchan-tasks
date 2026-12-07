@@ -34,7 +34,7 @@ const TEXT = {
     kpi: "This week: {n} of {kpi} stages finished · {h} of {cap} hours logged.",
     meet: "Meeting with <b>{client}</b> today: {title}", shootWeek: "🎬 <b>Shooting schedule · {a} – {b}</b>", shootNone: "No shoots planned next week.",
     shootUnsched: "⚠️ <b>Not scheduled yet:</b>", shootAdded: "➕ New shoot: <b>{t}</b> · {w}", shootMoved: "🔄 Shoot changed: <b>{t}</b> → {w}", shootRemoved: "❌ Shoot removed: <b>{t}</b> (was {w})",
-    shootTomorrow: "🎬 Tomorrow {time} shoot: <b>{title}</b>{place}{bring}", shootToday: "🎬 Shoots today:", groupOk: "✅ This group is connected. The shooting schedule will be posted here every Sunday at 18:00.", groupBad: "That code is wrong or has expired. Make a new one in Settings → Telegram group.", postToday: "📣 Post today: <b>{title}</b> · {time} · {pf}", teamlog: "{by} finished {s} for the team on <b>{title}</b> · you: {h} h. If that's wrong, fix it in the app today.", teamSame: "Everyone on this stage gets the same hours.", badDay: "Pick a day from the last {n} days, not in the future.", projectsH: "Your projects:", lateN: "{n} overdue", finish: "Finish: {s}", turn: "{by} finished {prev}. Your turn: <b>{title}</b> · {s}\nDue {due}",
+    shootTomorrow: "🎬 Tomorrow {time} shoot: <b>{title}</b>{place}{bring}", shootToday: "🎬 Shoots today:", groupOk: "✅ This group is connected. The shooting schedule will be posted here every Sunday at 18:00.", groupBad: "That code is wrong or has expired. Make a new one in Settings → Telegram group.", postToday: "📣 Post today: <b>{title}</b> · {time} · {pf}", teamlog: "{by} finished {s} for the team on <b>{title}</b> · you: {h} h. If that's wrong, fix it in the app today.", teamSame: "Everyone on this stage gets the same hours.", badDay: "Pick a day from the last {n} days, not in the future.", docedit: "✏️ {name} edited the description of <b>{title}</b> through the shared link.", projectsH: "Your projects:", lateN: "{n} overdue", finish: "Finish: {s}", turn: "{by} finished {prev}. Your turn: <b>{title}</b> · {s}\nDue {due}",
     pickInApp: "Open the app to choose who does the next stage.", finishedStage: "Finished {s} · {h} h logged", finishedRec: "Finished {s}",
     nudge: "Today you logged {h} h across {n} stages.", nudgeNone: "You haven't logged any hours today. Anything missing?", nudgeOk: "Thanks! Anything missing? You can still log it in the app.",
     hoursNeeded: "Enter the hours you spent.", nextNeeded: "Choose who does the next stage.", notYours: "Only the person on this stage, or a manager, can finish it.",
@@ -71,7 +71,7 @@ const TEXT = {
     kpi: "សប្តាហ៍នេះ៖ បានបញ្ចប់ {n} នៃ {kpi} ដំណាក់កាល · បានកត់ត្រា {h} នៃ {cap} ម៉ោង។",
     meet: "ប្រជុំជាមួយ <b>{client}</b> ថ្ងៃនេះ៖ {title}", shootWeek: "🎬 <b>កាលវិភាគថត · {a} – {b}</b>", shootNone: "គ្មានការថតគ្រោងទុកសប្តាហ៍ក្រោយ។",
     shootUnsched: "⚠️ <b>មិនទាន់កំណត់ថ្ងៃ៖</b>", shootAdded: "➕ ការថតថ្មី៖ <b>{t}</b> · {w}", shootMoved: "🔄 ផ្លាស់ប្តូរការថត៖ <b>{t}</b> → {w}", shootRemoved: "❌ លុបការថត៖ <b>{t}</b> (ពីមុន {w})",
-    shootTomorrow: "🎬 ថ្ងៃស្អែក {time} ថត៖ <b>{title}</b>{place}{bring}", shootToday: "🎬 ការថតថ្ងៃនេះ៖", groupOk: "✅ ក្រុមនេះបានភ្ជាប់។ កាលវិភាគថតនឹងផ្ញើនៅទីនេះរៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង 18:00។", groupBad: "លេខកូដខុស ឬផុតកំណត់។ បង្កើតថ្មីនៅ ការកំណត់ → ក្រុម Telegram។", postToday: "📣 ប៉ុស្តិ៍ថ្ងៃនេះ៖ <b>{title}</b> · {time} · {pf}", teamlog: "{by} បានបញ្ចប់ {s} ជំនួសក្រុមលើ <b>{title}</b> · អ្នក៖ {h} ម៉ោង។ បើខុស សូមកែក្នុងកម្មវិធីថ្ងៃនេះ។", teamSame: "អ្នកទាំងអស់ក្នុងដំណាក់កាលនេះទទួលម៉ោងដូចគ្នា។", badDay: "សូមជ្រើសថ្ងៃក្នុងរយៈ {n} ថ្ងៃចុងក្រោយ មិនមែនថ្ងៃអនាគតទេ។", projectsH: "គម្រោងរបស់អ្នក៖", lateN: "ហួសកំណត់ {n}", finish: "បញ្ចប់៖ {s}", turn: "{by} បានបញ្ចប់ {prev}។ វេនរបស់អ្នក៖ <b>{title}</b> · {s}\nកំណត់ {due}",
+    shootTomorrow: "🎬 ថ្ងៃស្អែក {time} ថត៖ <b>{title}</b>{place}{bring}", shootToday: "🎬 ការថតថ្ងៃនេះ៖", groupOk: "✅ ក្រុមនេះបានភ្ជាប់។ កាលវិភាគថតនឹងផ្ញើនៅទីនេះរៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង 18:00។", groupBad: "លេខកូដខុស ឬផុតកំណត់។ បង្កើតថ្មីនៅ ការកំណត់ → ក្រុម Telegram។", postToday: "📣 ប៉ុស្តិ៍ថ្ងៃនេះ៖ <b>{title}</b> · {time} · {pf}", teamlog: "{by} បានបញ្ចប់ {s} ជំនួសក្រុមលើ <b>{title}</b> · អ្នក៖ {h} ម៉ោង។ បើខុស សូមកែក្នុងកម្មវិធីថ្ងៃនេះ។", teamSame: "អ្នកទាំងអស់ក្នុងដំណាក់កាលនេះទទួលម៉ោងដូចគ្នា។", badDay: "សូមជ្រើសថ្ងៃក្នុងរយៈ {n} ថ្ងៃចុងក្រោយ មិនមែនថ្ងៃអនាគតទេ។", docedit: "✏️ {name} បានកែការពិពណ៌នានៃ <b>{title}</b> តាមតំណដែលបានចែករំលែក។", projectsH: "គម្រោងរបស់អ្នក៖", lateN: "ហួសកំណត់ {n}", finish: "បញ្ចប់៖ {s}", turn: "{by} បានបញ្ចប់ {prev}។ វេនរបស់អ្នក៖ <b>{title}</b> · {s}\nកំណត់ {due}",
     pickInApp: "បើកកម្មវិធីដើម្បីជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", finishedStage: "បានបញ្ចប់ {s} · បានកត់ត្រា {h} ម៉ោង", finishedRec: "បានបញ្ចប់ {s}",
     nudge: "ថ្ងៃនេះអ្នកបានកត់ត្រា {h} ម៉ោង ក្នុង {n} ដំណាក់កាល។", nudgeNone: "ថ្ងៃនេះអ្នកមិនទាន់កត់ត្រាម៉ោងទេ។ មានអ្វីខ្វះទេ?", nudgeOk: "អរគុណ! មានអ្វីខ្វះទេ? អ្នកនៅតែអាចកត់ត្រាក្នុងកម្មវិធី។",
     hoursNeeded: "សូមបញ្ចូលម៉ោងដែលអ្នកបានចំណាយ។", nextNeeded: "សូមជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", notYours: "មានតែអ្នកនៅដំណាក់កាលនេះ ឬអ្នកគ្រប់គ្រងទេ ដែលអាចបញ្ចប់វាបាន។",
@@ -260,6 +260,68 @@ module.exports = {
     return flow.length && flow[0].id === stage.id ? "none" : "required"
   },
   planOf(task) { return jsonOf(task, "plan") || {} },
+
+  // ---------- Shared descriptions ----------
+  // Keep only safe formatting (same list as the app's editor); drop scripts, styles, images and every attribute except a safe link
+  cleanHTML(html) {
+    html = String(html || "").substring(0, 200000)
+    html = html.replace(/<!--[\s\S]*?-->/g, "")
+    html = html.replace(/<(script|style|iframe|object|embed|svg|math|template|form|textarea|select|button|noscript|title|head)\b[\s\S]*?<\/\1\s*>/gi, "")
+    const keep = { p: 1, br: 1, b: 1, strong: 1, i: 1, em: 1, u: 1, s: 1, strike: 1, ul: 1, ol: 1, li: 1, h3: 1, h4: 1, blockquote: 1, a: 1, div: 1, code: 1, table: 1, thead: 1, tbody: 1, tr: 1, th: 1, td: 1 }
+    const attr = (s, name) => { const m = new RegExp("\\b" + name + "\\s*=\\s*(\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i").exec(s); return m ? (m[2] != null ? m[2] : m[3] != null ? m[3] : m[4]) : "" }
+    html = html.replace(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g, (tag, name) => {
+      name = name.toLowerCase()
+      if (!keep[name]) return ""
+      const close = tag.charAt(1) === "/"
+      if (close) return name === "br" ? "" : "</" + name + ">"
+      if (name === "a") {
+        let href = attr(tag, "href").replace(/&amp;/g, "&").trim()
+        if (!/^(https?:|mailto:)/i.test(href)) return "<a>"
+        href = href.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">'
+      }
+      return "<" + name + ">"
+    })
+    // any "<" or ">" left over is text
+    html = html.replace(/<(?!\/?(p|br|b|strong|i|em|u|s|strike|ul|ol|li|h3|h4|blockquote|a|div|code|table|thead|tbody|tr|th|td)\b)/gi, "&lt;")
+    return html.trim()
+  },
+  isMgrRole(user) { const r = user ? user.getString("role") : ""; return r === "admin" || r === "manager" || r === "assistant" },
+  // Full access to the task (the same people who can open it in the app)
+  taskFull(app, user, task) {
+    if (!user) return false
+    if (this.isMgrRole(user)) return true
+    const id = user.id
+    if (task.getString("assignee") === id || task.getString("creator") === id || task.getStringSlice("helpers").indexOf(id) >= 0) return true
+    if (String(task.getString("plan")).indexOf(id) >= 0) return true
+    if (user.getString("role") === "supervisor") { try { return app.findRecordById("users", task.getString("assignee")).getStringSlice("supervisors").indexOf(id) >= 0 } catch (e) {} }
+    return false
+  },
+  canShareDoc(user, task) { return !!user && (this.isMgrRole(user) || task.getString("creator") === user.id) },
+  shareExpired(task) { const d = task.getString("share_exp"); return !!d && d < this.ict().date },
+  // What this visitor may do with a shared description: "edit", "view" or "" (nothing)
+  docMode(app, user, task) {
+    if (this.taskFull(app, user, task)) return "edit"
+    if (this.shareExpired(task)) return ""
+    if (user && task.getString("share_team")) return task.getString("share_team")
+    return task.getString("share_public") || ""
+  },
+  docTask(app, token) {
+    token = String(token || "")
+    if (!/^[A-Za-z0-9]{20,64}$/.test(token)) return null
+    const r = app.findRecordsByFilter("tasks", "share_token = {:t}", "", 1, 0, { t: token })
+    return r.length ? r[0] : null
+  },
+  newToken() { const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; let s = ""; for (let i = 0; i < 32; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s },
+  // Save a version of the description; the first time, the earlier text is kept too. Only the last 20 stay.
+  addVersion(app, task, before, by) {
+    const col = app.findCollectionByNameOrId("doc_versions")
+    const have = app.findRecordsByFilter("doc_versions", "task = {:t}", "-created", 100, 0, { t: task.id })
+    const mk = (body, u, name, via, at) => { const v = new Record(col); v.set("task", task.id); v.set("body", body); if (u) v.set("by_user", u); v.set("by_name", String(name || "").substring(0, 80)); v.set("via", via); v.set("at", at); app.save(v) }
+    if (!have.length && before) mk(before, "", "", "earlier", "")
+    mk(task.getString("body"), by.user || "", by.name || (by.user ? this.userName(app, by.user) : ""), by.via || "app", this.ict().stamp)
+    app.findRecordsByFilter("doc_versions", "task = {:t}", "-created", 200, 20, { t: task.id }).forEach((v) => { try { app.delete(v) } catch (e) {} })
+  },
   // How far back a finish or log may be dated: staff 7 days, managers 60
   backDays(user) { const r = user ? user.getString("role") : "admin"; return (r === "admin" || r === "manager" || r === "assistant") ? 60 : 7 },
   // The day work is logged on: the day asked for (checked), else the shoot date of a scheduled stage that has passed, else today
@@ -576,6 +638,9 @@ module.exports = {
       const hours = items.reduce((a, x) => a + (x.spent || 0), 0)
       text = fill(this.t(lang, kind), { by: by, week: this.weekLabel(r.getString("week")), n: items.length, h: round2(hours), comment: esc(r.getString("comment")) })
       if (kind === "rep" && r.getString("status") === "pending") rows.push([{ text: this.t(lang, "approve"), callback_data: "ra:" + r.id }])
+    } else if (kind === "docedit") {
+      const k = task(); if (!k) return
+      text = fill(this.t(lang, "docedit"), { name: esc(data.name || ""), title: esc(k.getString("title")) })
     } else if (kind === "repdue") {
       text = fill(this.t(lang, "repdue"), { week: this.weekLabel(data.week || "") })
     } else if (kind === "meet") {

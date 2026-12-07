@@ -203,7 +203,7 @@ function descBlock(k){
   if(S.dlg&&S.dlg.editing)return `<div class="stack" style="gap:8px"><span class="lab">${t("desc")}</span>${rtEditor("td-body",S.dlg.body||"")}
     <div class="row-acts"><button class="btn small" data-act="desc-cancel">${t("cancel")}</button><button class="btn small primary" data-act="desc-save">${t("saveDesc")}</button></div></div>`;
   const html=k.body?cleanHTML(k.body):(k.desc?esc(k.desc).replace(/\n/g,"<br>"):"");
-  return `<div class="stack" style="gap:6px"><div class="row-acts" style="justify-content:space-between"><span class="lab">${t("desc")}</span><button class="btn small" data-act="desc-edit">${t("editDesc")}</button></div>
+  return `<div class="stack" style="gap:6px"><div class="row-acts" style="justify-content:space-between"><span class="lab">${t("desc")}</span><span class="row-acts">${typeof docShareBtns==="function"?docShareBtns(k):""}<button class="btn small" data-act="desc-edit">${t("editDesc")}</button></span></div>
     ${html?`<div class="rt-view">${html}</div>`:`<p class="muted cap">${t("noDesc")}</p>`}</div>`;
 }
 function dUedit(){const u=U(S.dlg.id);return `<h2>${t("editUser")}</h2><p class="err" id="ue-err" role="alert" hidden></p>

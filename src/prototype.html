@@ -928,6 +928,7 @@ function nText(n){
    case "kpi":{const u=me();return fill(t("tK"),doneWeek(u.id).length,u.kpi)}
    case "rep":return fill(t("nR"),"<b>"+by+"</b>");
    case "repdue":return fill(t("nRdue"),p.week?wkLabel(p.week):"");
+   case "docedit":return fill(t("tDocEdit"),"<b>"+esc(p.name||"")+"</b>",tt);
    case "repok":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRok"),by,r?wkLabel(r.wk):"")}
    case "repback":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRback"),by,r?wkLabel(r.wk):"")}
    case "meet":return fill(t("tMeet"),esc(C(p.client)),esc(p.title||""));
