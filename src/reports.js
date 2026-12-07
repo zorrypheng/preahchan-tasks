@@ -113,3 +113,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="rp-hist"){S.repTab="hist";S.repId=null;S.view="report"}
   render();scrollTo(0,0)},true);
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.rp)return;e.stopImmediatePropagation();S[el.dataset.rp]=el.value;render()},true);
+
+/* "My report" in the menu for everyone who sends a weekly report (staff, supervisor, assistant manager, manager) */
+Object.assign(T.en,{n_report:"My report"});Object.assign(T.km,{n_report:"របាយការណ៍ខ្ញុំ"});
+NI.report='<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/>';
+for(const r of ["staff","supervisor","assistant","manager"]){const n=NAV[r];if(!n||n.includes("report"))continue;const i=n.indexOf("calendar");n.splice(i>=0?i+1:1,0,"report")}
+document.addEventListener("click",e=>{const b=e.target.closest('[data-act="nav"][data-v="report"]');if(!b)return;S.repId=null;S.repTab="week";S.repWk=defaultRepWk();S.repNote=""},true);
