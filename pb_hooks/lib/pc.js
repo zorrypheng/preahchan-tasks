@@ -13,7 +13,7 @@ const TEXT = {
     comment: "{by} commented on <b>{title}</b>:\n{text}",
     file: "{by} shared a company file: <b>{name}</b>",
     note: "{by} shared a note with you: <b>{title}</b>",
-    rep: "{by} submitted a weekly report for {week}: {n} tasks · {h} h.",
+    rep: "{by} submitted a weekly report for {week}: {n} stages · {h} h.", repdue: "📝 Your weekly report for {week} hasn't been sent yet. Please send it in the app today.",
     repok: "{by} approved your weekly report for {week}.",
     repback: "{by} sent back your weekly report for {week}:\n<b>{comment}</b>",
     noteRemind: "Note reminder: <b>{title}</b>",
@@ -50,7 +50,7 @@ const TEXT = {
     comment: "{by} បានផ្តល់មតិលើ <b>{title}</b>៖\n{text}",
     file: "{by} បានចែករំលែកឯកសារក្រុមហ៊ុន៖ <b>{name}</b>",
     note: "{by} បានចែករំលែកកំណត់ចំណាំជាមួយអ្នក៖ <b>{title}</b>",
-    rep: "{by} បានដាក់របាយការណ៍ប្រចាំសប្តាហ៍សម្រាប់ {week}៖ ភារកិច្ច {n} · {h} ម៉ោង។",
+    rep: "{by} បានដាក់របាយការណ៍ប្រចាំសប្តាហ៍សម្រាប់ {week}៖ ដំណាក់កាល {n} · {h} ម៉ោង។", repdue: "📝 របាយការណ៍ប្រចាំសប្តាហ៍របស់អ្នកសម្រាប់ {week} មិនទាន់បានផ្ញើនៅឡើយ។ សូមផ្ញើក្នុងកម្មវិធីថ្ងៃនេះ។",
     repok: "{by} បានអនុម័តរបាយការណ៍របស់អ្នកសម្រាប់ {week}។",
     repback: "{by} បានបញ្ជូនរបាយការណ៍របស់អ្នកសម្រាប់ {week} ត្រឡប់៖\n<b>{comment}</b>",
     noteRemind: "រំលឹកកំណត់ចំណាំ៖ <b>{title}</b>",
@@ -146,14 +146,27 @@ module.exports = {
     const end = this.addDays(week, 6)
     const user = app.findRecordById("users", userId)
     const logs = app.findRecordsByFilter("work_logs", "user = {:u} && day >= {:a} && day <= {:b} && hours > 0", "day,at", 2000, 0, { u: userId, a: week, b: end })
-    const open = app.findRecordsByFilter("tasks", "assignee = {:u} && status != 'done'", "", 1000, 0, { u: userId })
     const today = this.ict().date
-    const est = (l) => { try { const k = app.findRecordById("tasks", l.getString("task_id")); const p = jsonOf(k, "est_plan") || {}; return parseFloat(p[l.getString("stage")]) || 0 } catch (e) { return 0 } }
+    const open = app.findRecordsByFilter("tasks", "(assignee = {:u} || helpers ~ {:u}) && status != 'done'", "", 1000, 0, { u: userId })
     return {
-      items: logs.map((l) => ({ title: l.getString("title") + (l.getString("stage") ? " · " + this.stageName(app, l.getString("stage"), "en") : ""), client: l.getString("client"), est: est(l), spent: l.getFloat("hours"), doneAt: l.getString("day") })),
+      v: 2,
+      items: logs.map((l) => ({ title: l.getString("title"), stage: l.getString("stage") ? this.stageName(app, l.getString("stage"), "en") : "", client: l.getString("client"), est: 0, spent: l.getFloat("hours"), doneAt: l.getString("day"), note: l.getString("note") })),
       kpi: user.getInt("kpi"), cap: user.getFloat("cap") || 44,
       open: open.length, overdue: open.filter((k) => k.getString("due") && k.getString("due") < today).length
     }
+  },
+
+  // Monday and Tuesday 09:00: remind people who have not sent last week's report
+  reportDue(app) {
+    const now = this.ict(), week = this.addDays(now.date, -((now.dow + 6) % 7) - 7)
+    this.activeUsers(app).forEach((u) => {
+      try {
+        if (u.getString("role") === "admin") return
+        const sent = app.findRecordsByFilter("reports", "user = {:u} && week = {:w} && status != 'returned'", "", 1, 0, { u: u.id, w: week })
+        if (sent.length) return
+        this.notify(app, u.id, "repdue", { week: week })
+      } catch (e) { console.log("report reminder for " + u.id + ": " + e) }
+    })
   },
 
   // ---------- Workflow: statuses, task types, positions ----------
@@ -550,6 +563,8 @@ module.exports = {
       const hours = items.reduce((a, x) => a + (x.spent || 0), 0)
       text = fill(this.t(lang, kind), { by: by, week: this.weekLabel(r.getString("week")), n: items.length, h: round2(hours), comment: esc(r.getString("comment")) })
       if (kind === "rep" && r.getString("status") === "pending") rows.push([{ text: this.t(lang, "approve"), callback_data: "ra:" + r.id }])
+    } else if (kind === "repdue") {
+      text = fill(this.t(lang, "repdue"), { week: this.weekLabel(data.week || "") })
     } else if (kind === "meet") {
       let client = ""
       try { client = app.findRecordById("clients", data.client).getString("name") } catch (e) {}

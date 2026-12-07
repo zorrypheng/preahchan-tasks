@@ -520,3 +520,10 @@
 .kchip.ev-shoot{background:#fbe3d0;color:#a33f06;box-shadow:none}
 .dot.ev-shoot{color:#e0702a;width:9px;height:9px}
 @media (max-width:640px){.schedrow{grid-template-columns:1fr 1fr}.schedrow .grow{grid-column:1/-1}}
+/* weekly report: hours by day */
+.rpdays{display:flex;gap:8px;align-items:flex-end}
+.rpday{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.rpbar{height:90px;width:100%;max-width:44px;background:var(--surface);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}
+.rpbar i{display:block;width:100%;background:var(--done);border-radius:8px 8px 0 0}
+.rpday.zero b{color:var(--prio-high)}
+.rrow .chip+.chip{margin-left:4px}

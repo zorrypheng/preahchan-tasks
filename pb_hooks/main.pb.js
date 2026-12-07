@@ -359,6 +359,14 @@ cronAdd("pc_cleanup", "0 * * * *", () => {
 })
 
 // 18:00 Cambodia time: shoot reminders for tomorrow every day, and on Sundays the week's schedule in the team group
+// Weekly report reminder, Monday and Tuesday at 09:00 Cambodia time
+cronAdd("pc_repdue", "0 * * * *", () => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const now = pc.ict()
+  if (now.hour !== 9 || (now.dow !== 1 && now.dow !== 2)) return
+  try { pc.reportDue($app) } catch (err) { console.log("report reminders: " + err) }
+})
+
 cronAdd("pc_shoots", "0 * * * *", () => {
   const pc = require(`${__hooks}/lib/pc.js`)
   const now = pc.ict()

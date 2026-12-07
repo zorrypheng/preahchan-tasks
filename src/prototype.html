@@ -822,7 +822,7 @@ function addRep(uid,status,extra){const r=Object.assign({id:"r"+(++rid),uid,wk:L
  notify("u6","repok",{by:"u2",rep:a.id},a.at2,false);notify("u8","repback",{by:"u2",rep:b.id},b.at2,false)}
 const chipOf=st=>st==="approved"?"done":st==="returned"?"overdue":"doing";
 const stText=st=>t(st==="approved"?"stApproved":st==="returned"?"stReturned":"stPending");
-function reportBody(sn){
+function reportBodyV1(sn){
   const n=sn.items.length,h=sn.items.reduce((a,x)=>a+x.spent,0),e=sn.items.reduce((a,x)=>a+x.est,0),r2=v=>Math.round(v*100)/100;
   const by={};sn.items.forEach(x=>{by[x.client||""]=(by[x.client||""]||0)+x.spent});
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...rows.map(r=>r[1]));
@@ -859,7 +859,7 @@ let DL=null;
 const pdfName=(uid,wk)=>`Weekly report - ${U(uid).name} - ${wk}.pdf`;
 function loadScript(src){return new Promise((res,rej)=>{const ex=document.querySelector(`script[data-src="${src}"]`);if(ex){ex.dataset.ok?res():ex.addEventListener("load",res);return}
   const el=document.createElement("script");el.src=src;el.dataset.src=src;el.onload=()=>{el.dataset.ok="1";res()};el.onerror=()=>rej(new Error("load"));document.head.appendChild(el)})}
-function pdfPage(uid,wk,r,sn){
+function pdfPageV1(uid,wk,r,sn){
   const n=sn.items.length,h=sn.items.reduce((a,x)=>a+x.spent,0),e=sn.items.reduce((a,x)=>a+x.est,0),r2=v=>Math.round(v*100)/100;
   const by={};sn.items.forEach(x=>{by[x.client||""]=(by[x.client||""]||0)+x.spent});
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...rows.map(x=>x[1]));
@@ -927,6 +927,7 @@ function nText(n){
    case "note":{const nt=notes.find(x=>x.id===p.note);return fill(t("tN"),by,"<b>"+(nt?esc(nt.title||t("notes")):"")+"</b>")}
    case "kpi":{const u=me();return fill(t("tK"),doneWeek(u.id).length,u.kpi)}
    case "rep":return fill(t("nR"),"<b>"+by+"</b>");
+   case "repdue":return fill(t("nRdue"),p.week?wkLabel(p.week):"");
    case "repok":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRok"),by,r?wkLabel(r.wk):"")}
    case "repback":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRback"),by,r?wkLabel(r.wk):"")}
    case "meet":return fill(t("tMeet"),esc(C(p.client)),esc(p.title||""));
@@ -1127,7 +1128,7 @@ function extClick(a,b,id){
    case "fn-toggle":S.fn=!S.fn;render();if(S.fn)document.getElementById("qn-text")?.focus();else document.querySelector(".fab")?.focus();return true;
    case "navclose":S.menu=false;break;
    case "nav":S.menu=false;S.repId=null;return false;
-   case "go-report":S.view="report";S.repId=null;S.repWk=elapsed<2?LWK:WK0;S.repNote="";break;
+   case "go-report":S.view="report";S.repId=null;S.repWk=typeof defaultRepWk==="function"?defaultRepWk():(elapsed<2?LWK:WK0);S.repTab="week";S.repNote="";break;
    case "go-tasks":S.view="tasks";S.repId=null;break;
    case "go-reports":S.view="reports";S.repId=null;break;
    case "rep-open":S.view="report";S.repId=id;break;
@@ -1148,6 +1149,7 @@ function extClick(a,b,id){
    case "nopen":{const n=notifs.find(x=>x.id===id);n.read=true;
      if(n.p.task&&tasks.some(k=>k.id===n.p.task))S.dlg={type:"task",id:n.p.task};
      else if(n.p.rep){S.dlg=null;S.view="report";S.repId=n.p.rep}
+     else if(n.kind==="repdue"){S.dlg=null;S.view="report";S.repId=null;S.repTab="week";S.repWk=n.p.week||LWK}
      else if(n.kind==="file"){S.dlg=null;S.view="docs";S.dTab="company"}
      else if(n.kind==="note"){S.view="notes";S.nTab="shared";S.dlg=null;openNote(n.p.note)}
      else S.dlg=null;break}
