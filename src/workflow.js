@@ -31,14 +31,14 @@ Object.assign(T.km,{hoursSet:"ម៉ោងពេលបញ្ចប់",hoursAuto
 const statuses=[],ttypes=[],positions=[];
 Object.assign(S,{mode:"list",scope:"mine",fType:"any",setTab:"statuses"});
 try{const m=localStorage.getItem("pc-mode");if(m==="kanban"||m==="list")S.mode=m}catch(e){}
-NAV.admin.push("settings");
+NAV.admin.push("settings");NAV.admin.splice(NAV.admin.indexOf("dash")+1,0,"tasks","team");
 NI.settings='<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>';
 BLOCKING.push("stEdit","ttEdit","poEdit","upos","handoff","uteam");
 /* Roles: admin and manager see everyone; a supervisor sees the staff the admin put in their team */
 const isMgr=u=>!!u&&(u.role==="admin"||u.role==="manager");
 const teamOf=uid=>users.filter(x=>x.active&&(x.supervisors||[]).includes(uid));
 /* people this user may give a task to (besides themselves) */
-function assignables(){const m=me();if(isTaskMgr(m))return users.filter(u=>u.active&&u.id!==m.id&&u.role!=="admin");if(m.role==="supervisor")return teamOf(m.id);return []}
+function assignables(){const m=me();if(isTaskMgr(m))return users.filter(u=>u.active&&u.id!==m.id);if(m.role==="supervisor")return teamOf(m.id);return []}
 const STCOLORS=["gray","blue","purple","orange","yellow","pink","teal","navy","green","red"];
 
 const ST=id=>statuses.find(s=>s.id===id),TT=id=>ttypes.find(x=>x.id===id),PO=id=>positions.find(p=>p.id===id);
@@ -80,7 +80,7 @@ function vTasks(){
   const u=me(),kan=S.mode==="kanban",team=kan&&S.scope==="team"&&u.role!=="staff";
   const seg=`<div class="tabs" role="group"><button data-act="mode" data-v="list" aria-pressed="${!kan}">${t("listV")}</button><button data-act="mode" data-v="kanban" aria-pressed="${kan}">${t("kanbanV")}</button>
     ${kan&&u.role!=="staff"?`<span class="tsep" aria-hidden="true"></span><button data-act="scope" data-v="mine" aria-pressed="${!team}">${t("mine")}</button><button data-act="scope" data-v="team" aria-pressed="${team}">${t("teamV")}</button>`:""}</div>`;
-  const head=`<div class="head"><div class="rhead"><p class="eyebrow">${greetLine()}</p><h1>${t("tasks")}</h1></div><button class="btn" data-act="go-report">${t("rep_btn")}</button><button class="btn primary" data-act="new">${t("addTask")}</button></div>`;
+  const head=`<div class="head"><div class="rhead"><p class="eyebrow">${greetLine()}</p><h1>${t("tasks")}</h1></div>${u.role!=="admin"?`<button class="btn" data-act="go-report">${t("rep_btn")}</button>`:""}<button class="btn primary" data-act="new">${t("addTask")}</button></div>`;
   if(kan){
     const pool=team?tasks.filter(k=>U(k.to)&&U(k.to).active):tasks.filter(k=>isOn(k,u.id));
     const list=applyF(pool.filter(k=>k.status!=="done"||(k.doneAt&&k.doneAt>=WK0)));
@@ -192,9 +192,10 @@ function dUser(){
 function vUsers(){
   const opt=(v,cur)=>`<option value="${v}" ${v===cur?"selected":""}>${t(v)}</option>`;
   return `<div class="head"><h1>${t("users")}</h1><button class="btn primary" data-act="newuser">${t("createUser")}</button></div><p class="muted">${t("usersHelp")}</p>
-   <div class="rows">${users.map(u=>`<div class="urow"><div class="prow" style="padding:0;border:0;grid-template-columns:minmax(0,1fr)"><span class="nm"><span class="av">${avIn(u)}</span><span><b>${esc(u.name)}</b><br><span class="cap muted">@${esc(u.username)}</span><br>${u.role==="supervisor"?`<span class="cap muted">${t("teamOfT")}: ${teamOf(u.id).map(x=>esc(x.name)).join(", ")||t("noTeam")}</span><br>`:""}${(u.supervisors||[]).filter(id=>U(id)).length?`<span class="cap muted">${t("supBy")}: ${(u.supervisors||[]).map(U).filter(Boolean).map(x=>esc(x.name)).join(", ")}</span><br>`:""}<span class="pchips">${posOf(u.id).map(p=>`<span class="tag">${esc(nm(p))}</span>`).join("")||`<span class="cap muted">${t("noPos")}</span>`}</span></span></span></div>
+   <div class="rows">${users.map(u=>`<div class="urow"><div class="prow" style="padding:0;border:0;grid-template-columns:minmax(0,1fr)"><span class="nm"><span class="av">${avIn(u)}</span><span><b>${esc(u.name)}</b>${u.lbHide?` <span title="${esc(t("lbHide"))}" aria-label="${esc(t("lbHide"))}">🙈</span>`:""}<br><span class="cap muted">@${esc(u.username)}</span><br>${u.role==="supervisor"?`<span class="cap muted">${t("teamOfT")}: ${teamOf(u.id).map(x=>esc(x.name)).join(", ")||t("noTeam")}</span><br>`:""}${(u.supervisors||[]).filter(id=>U(id)).length?`<span class="cap muted">${t("supBy")}: ${(u.supervisors||[]).map(U).filter(Boolean).map(x=>esc(x.name)).join(", ")}</span><br>`:""}<span class="pchips">${posOf(u.id).map(p=>`<span class="tag">${esc(nm(p))}</span>`).join("")||`<span class="cap muted">${t("noPos")}</span>`}</span></span></span></div>
     <div class="ctl"><label class="f">${t("role")}<select id="role-${u.id}" data-ch="role" data-id="${u.id}" ${u.id===S.me?"disabled":""}>${opt("staff",u.role)}${opt("supervisor",u.role)}${opt("assistant",u.role)}${opt("manager",u.role)}${opt("admin",u.role)}</select></label>
-     ${u.role!=="admin"?`<label class="f">${t("weeklyKpi")}<input type="number" id="kpi-${u.id}" min="0" max="99" value="${u.kpi}" data-ch="kpi" data-id="${u.id}"></label><label class="f">${t("weeklyHours")}<input type="number" id="cap-${u.id}" min="1" max="80" value="${u.cap}" data-ch="cap" data-id="${u.id}"></label>`:""}
+     ${true?`<label class="f">${t("weeklyKpi")}<input type="number" id="kpi-${u.id}" min="0" max="99" value="${u.kpi}" data-ch="kpi" data-id="${u.id}"></label><label class="f">${t("weeklyHours")}<input type="number" id="cap-${u.id}" min="1" max="80" value="${u.cap}" data-ch="cap" data-id="${u.id}"></label>`:""}
+     <label class="c" title="${esc(t("lbHideH"))}"><input type="checkbox" id="lbh-${u.id}" data-ch="lb_hide" data-id="${u.id}" ${u.lbHide?"checked":""}>${t("lbHide")}</label>
      <label class="c"><input type="checkbox" id="act-${u.id}" data-ch="active" data-id="${u.id}" ${u.active?"checked":""} ${u.id===S.me?"disabled":""}>${t("active")}</label>
      <button class="btn small" data-act="uedit" data-id="${u.id}">${t("editUser")}</button>
      <button class="btn small" data-act="upos-open" data-id="${u.id}">${t("editPos")}</button>
@@ -346,7 +347,7 @@ function dUteam(){const sup=U(S.dlg.id),cands=users.filter(u=>u.active&&u.id!==s
   <div class="acts"><button class="btn" data-act="close">${t("cancel")}</button><button class="btn primary" data-act="uteam-save">${t("saveT")}</button></div>`}
 /* Team page: managers see all staff and supervisors; a supervisor sees their own team */
 function vTeam(){
-  const m=me(),staff=isTaskMgr(m)?users.filter(u=>u.active&&u.id!==m.id&&["staff","supervisor","assistant"].includes(u.role)):teamOf(m.id);
+  const m=me(),staff=isTaskMgr(m)?users.filter(u=>u.active&&u.id!==m.id&&(m.role==="admin"||["staff","supervisor","assistant"].includes(u.role))):teamOf(m.id);
   return `<div class="head"><h1>${t("team")}</h1>${staff.length?`<button class="btn primary" data-act="new" data-assign="1">${t("assignTask")}</button>`:""}</div>
    <p class="muted">${t("teamHelp")}</p>${filterBar()}
    <div class="rows">${staff.length?staff.map(u=>`<div>${personRow(u,null,true)}${S.expand===u.id?`<div class="sub"><div class="list">${(l=>l.length?l.map(k=>taskCard(k)).join(""):`<p class="empty">${t(fOn()?"noMatch":"noneTeam")}</p>`)(applyF(sortT(openOf(u.id))))}</div></div>`:""}</div>`).join(""):`<p class="empty">${t("noTeam")}</p>`}</div>`;

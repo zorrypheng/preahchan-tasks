@@ -45,7 +45,7 @@ const wrNames=set=>{const ids=[...set],first=(U(ids[0])||{name:"?"}).name;return
 function vWorkReport(){
   const w=S.wr,[a,b]=wrRange(),logs=wrLogs(),ok=wrPeople();
   const per=(v,l)=>`<button data-act="wr-per" data-v="${v}" aria-pressed="${w.per===v}">${t(l)}</button>`;
-  const ppl=users.filter(u=>u.active&&u.role!=="admin"&&(!ok||ok.has(u.id)));
+  const ppl=users.filter(u=>u.active&&(!ok||ok.has(u.id)));
   const cls=[...new Set(wlogs.map(l=>l.client).filter(Boolean))].map(id=>clients.find(c=>c.id===id)).filter(Boolean);
   const prj=typeof projects!=="undefined"?projects.filter(p=>!w.client||p.client===w.client):[];
   const sel=(k,all,opts)=>`<select data-wr="${k}">${`<option value="">${all}</option>`}${opts.map(([v,l])=>`<option value="${v}" ${w[k]===v?"selected":""}>${esc(l)}</option>`).join("")}</select>`;

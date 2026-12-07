@@ -469,7 +469,7 @@ module.exports = {
     const today = this.ict().date
     this.activeUsers(app).forEach((u) => {
       try {
-        if (!u.getString("tg_chat") || u.getString("role") === "admin") return
+        if (!u.getString("tg_chat") || (u.getString("role") === "admin" && !u.getInt("kpi"))) return
         const logs = app.findRecordsByFilter("work_logs", "user = {:u} && day = {:d}", "", 200, 0, { u: u.id, d: today })
         const lang = this.lang(u), h = logs.reduce((a, l) => a + l.getFloat("hours"), 0)
         const text = logs.length ? fill(this.t(lang, "nudge"), { h: round2(h), n: logs.length }) + "\n" + this.t(lang, "nudgeOk") : this.t(lang, "nudgeNone")

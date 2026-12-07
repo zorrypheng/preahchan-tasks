@@ -80,7 +80,7 @@ function loadLabel(u){const h=weekItems(u.id).reduce((a,x)=>a+x.spent,0),n=tasks
 /* people for a stage: only those whose position is ticked for it in Settings (everyone if none is ticked) */
 function stageWorkers(s){const w=(s.workers&&s.workers.length)?s.workers:(s.pos?[s.pos]:[]);return w}
 function stageCandidates(s){
-  const all=users.filter(u=>u.active&&u.role!=="admin"),w=stageWorkers(s);
+  const all=users.filter(u=>u.active),w=stageWorkers(s);
   if(w.length){const ok=all.filter(u=>(u.positions||[]).some(p=>w.includes(p)));
     if(ok.length){const load=u=>weekItems(u.id).reduce((a,x)=>a+x.spent,0),open=u=>tasks.filter(k=>k.to===u.id&&k.status!=="done").length;
       return {good:ok.sort((a,b)=>load(a)-load(b)||open(a)-open(b)||a.name.localeCompare(b.name)),rest:[],only:true}}}
@@ -173,7 +173,7 @@ function stageBlock(k){
 function teamRows(k){const ids=pp([k.to,...(k.helpers||[]),...(S.dlg.extra||[])]);return ids}
 function dFinishTeam(k,s,mode,nx,plan){
   const tm=k.timer&&k.timer.s===k.stage&&k.timer.at?k.timer:null,def=tm?Math.max(0.25,Math.round((Date.now()-tm.at)/900000)/4):((k.estPlan||{})[k.stage]||"");
-  const ids=teamRows(k),others=users.filter(u=>u.active&&u.role!=="admin"&&!ids.includes(u.id));
+  const ids=teamRows(k),others=users.filter(u=>u.active&&!ids.includes(u.id));
   return `<h2>${fill(t("finishT"),esc(nm(s)))}</h2><p><b>${esc(k.title)}</b><br><span class="cap muted">${t("teamFinishHelp")}</span></p>
    <form data-form="finish" class="stack" novalidate>
    ${mode==="none"?"":`<div class="samerow"><label class="f">${t("sameHours")}<input type="number" id="fin-same" min="0" max="24" step="0.25" inputmode="decimal" value="${def}"></label>
@@ -244,7 +244,7 @@ function vTime(){
    <div class="tabs" role="group">${tab("sheet","tsTab")}${tab("work","wrTab")}${tab("stages","stTab")}</div>${S.tsTab==="stages"?vStageReport():S.tsTab==="work"?vWorkReport():vSheet()}`;
 }
 function vSheet(){
-  const w0=tsWeek(),days=[0,1,2,3,4,5,6].map(i=>iso(addDays(new Date(w0+"T00:00:00"),i))),ppl=users.filter(u=>u.active&&u.role!=="admin");
+  const w0=tsWeek(),days=[0,1,2,3,4,5,6].map(i=>iso(addDays(new Date(w0+"T00:00:00"),i))),ppl=users.filter(u=>u.active);
   const hrs=(u,d)=>wlogs.filter(l=>l.user===u&&l.day===d).reduce((a,l)=>a+l.hours,0);
   const dn=t("days");
   const rows=ppl.map(u=>{const vals=days.map(d=>hrs(u.id,d)),tot=vals.reduce((a,b)=>a+b,0),past=days.filter(d=>d<=TODAY&&new Date(d+"T00:00:00").getDay()!==0).length;

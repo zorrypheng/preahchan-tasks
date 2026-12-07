@@ -3,7 +3,7 @@
   "listRule": "@request.auth.id != \"\"",
   "viewRule": "@request.auth.id != \"\"",
   "createRule": "@request.auth.role = \"admin\"",
-  "updateRule": "@request.auth.role = \"admin\" || (id = @request.auth.id && @request.body.role:isset = false && @request.body.kpi:isset = false && @request.body.cap:isset = false && @request.body.active:isset = false && @request.body.username:isset = false && @request.body.positions:isset = false && @request.body.supervisors:isset = false)",
+  "updateRule": "@request.auth.role = \"admin\" || (id = @request.auth.id && @request.body.lb_hide:isset = false && @request.body.role:isset = false && @request.body.kpi:isset = false && @request.body.cap:isset = false && @request.body.active:isset = false && @request.body.username:isset = false && @request.body.positions:isset = false && @request.body.supervisors:isset = false)",
   "deleteRule": "@request.auth.role = \"admin\" && id != @request.auth.id",
   "name": "users",
   "type": "auth",

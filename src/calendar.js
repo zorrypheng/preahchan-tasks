@@ -82,7 +82,7 @@ function vCalendar(){
   return `<div class="head"><div class="rhead"><h1>${t("calT")}</h1></div>${S.calClient&&view==="month"?`<button class="btn" data-act="cal-pdf">${t("exportPlan")}</button>`:""}</div>
    <div class="calbar">${seg}<div class="calnav"><button class="btn small" data-act="cal-move" data-d="-1" aria-label="${t("cPrev")}">‹</button><button class="btn small" data-act="cal-today">${t("cToday")}</button><button class="btn small" data-act="cal-move" data-d="1" aria-label="${t("cNext")}">›</button><b class="caltitle">${esc(title)}</b></div></div>
    <div class="calfil"><select data-cal="calClient" aria-label="${t("client")}"><option value="">${t("cAllClients")}</option>${cls.map(c=>`<option value="${c.id}" ${S.calClient===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
-    <select data-cal="calWho" aria-label="${t("colPerson")}"><option value="">${t("cEveryone")}</option><option value="me" ${S.calWho==="me"?"selected":""}>${t("cJustMe")}</option>${users.filter(u=>u.active&&u.role!=="admin"&&u.id!==S.me).map(u=>`<option value="${u.id}" ${S.calWho===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select>
+    <select data-cal="calWho" aria-label="${t("colPerson")}"><option value="">${t("cEveryone")}</option><option value="me" ${S.calWho==="me"?"selected":""}>${t("cJustMe")}</option>${users.filter(u=>u.active&&u.id!==S.me).map(u=>`<option value="${u.id}" ${S.calWho===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select>
     <span class="kchips">${typeof shootChips==="function"?shootChips():""}${["task","post","meet","ms"].map(kind).join("")}</span></div>
    ${view!=="agenda"?`<p class="note-hint">${t("cDragHint")}</p>`:""}${body}`;
 }

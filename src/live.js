@@ -22,7 +22,7 @@ async function loadAll(){
   statuses.length=0;sts.forEach(r=>statuses.push({id:r.id,name:r.name,name_km:r.name_km||"",color:r.color||"gray",sort:r.sort||0,done:!!r.done,hours:r.hours||"",pos:r.pos||"",workers:r.workers||[],team:!!r.team,scheduled:!!r.scheduled}));
   ttypes.length=0;tts.forEach(r=>ttypes.push({id:r.id,name:r.name,name_km:r.name_km||"",statuses:r.statuses||[],est:r.est||0}));
   positions.length=0;pos.forEach(r=>positions.push({id:r.id,name:r.name,name_km:r.name_km||"",types:r.types||[],statuses:r.statuses||[]}));
-  users.length=0;us.forEach(r=>users.push({id:r.id,name:r.name||r.username,username:r.username,role:r.role||"staff",kpi:r.kpi||0,cap:r.cap||44,active:!!r.active,lang:r.lang||"",tg:!!r.tg_on,positions:r.positions||[],supervisors:r.supervisors||[],photo:r.avatar?pb.files.getURL(r,r.avatar,{thumb:"256x256"}):""}));
+  users.length=0;us.forEach(r=>users.push({id:r.id,name:r.name||r.username,username:r.username,role:r.role||"staff",kpi:r.kpi||0,cap:r.cap||44,active:!!r.active,lang:r.lang||"",tg:!!r.tg_on,positions:r.positions||[],supervisors:r.supervisors||[],lbHide:!!r.lb_hide,photo:r.avatar?pb.files.getURL(r,r.avatar,{thumb:"256x256"}):""}));
   clients.length=0;cl.forEach(r=>clients.push({id:r.id,name:r.name,by:r.created_by,status:r.status||"active",logo:r.logo?pb.files.getURL(r,r.logo,{thumb:"256x256"}):"",
     contacts:Array.isArray(r.contacts)?r.contacts:[],package:Array.isArray(r.package)?r.package:[],address:r.address||"",notes:r.notes||"",owner:r.owner||""}));
   const known=new Set(users.map(u=>u.id));
@@ -275,6 +275,7 @@ document.addEventListener("change",e=>{
   const el=e.target,c=el.dataset.ch,x=el.dataset.x;if(!S.me)return;
   if(c==="setclient"){e.stopImmediatePropagation();run(()=>pb.collection("tasks").update(S.dlg.id,{client:el.value}));return}
   if(c==="reassign"){e.stopImmediatePropagation();const k=tasks.find(x=>x.id===S.dlg.id);run(()=>pb.collection("tasks").update(S.dlg.id,{assignee:el.value,plan:Object.assign({},k.plan||{},k.stage?{[k.stage]:el.value}:{})}));return}
+  if(c==="lb_hide"){e.stopImmediatePropagation();run(()=>pb.collection("users").update(el.dataset.id,{lb_hide:el.checked}),t("kpiSaved"));return}
   if(["role","kpi","cap","active"].includes(c)){e.stopImmediatePropagation();const id=el.dataset.id,data={};
     if(c==="role")data.role=el.value;if(c==="kpi")data.kpi=Math.max(0,Math.min(99,+el.value||0));if(c==="cap")data.cap=Math.max(1,Math.min(80,+el.value||44));if(c==="active")data.active=el.checked;
     run(()=>pb.collection("users").update(id,data),t("kpiSaved"));return}

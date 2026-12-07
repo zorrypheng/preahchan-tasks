@@ -56,7 +56,7 @@ function paidIn(u,a,b){
   for(let d=new Date(a+"T00:00:00");iso(d)<=end;d=addDays(d,1)){const s=salaryAt(u.id,iso(d));if(s&&s.monthly>0){days++;money+=s.monthly*12/365}}
   return {money,hours:(u.cap||44)*days/7};
 }
-function costPeople(){const ids=new Set(salaries.map(s=>s.user));return users.filter(u=>u.active&&(u.role!=="admin"||ids.has(u.id)))}
+function costPeople(){const ids=new Set(salaries.map(s=>s.user));return users.filter(u=>u.active)}
 
 function vCosts(){
   const [a,b]=costRange(),rows=tcosts.filter(c=>c.day>=a&&c.day<=b);

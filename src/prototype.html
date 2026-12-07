@@ -465,7 +465,7 @@ const me=()=>U(S.me);
 const stat=k=>k.status==="done"?"done":(k.due<TODAY?"overdue":k.status);
 const doneWeek=u=>weekItems(u);
 const openOf=u=>tasks.filter(k=>(k.to===u||(k.helpers||[]).includes(u))&&k.status!=="done");
-const people=()=>users.filter(u=>u.active&&u.role!=="admin");
+const people=()=>users.filter(u=>u.active);
 const initials=n=>n.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
 const order={overdue:0,doing:1,todo:2,done:3};
 const sortT=a=>a.slice().sort((x,y)=>order[stat(x)]-order[stat(y)]||x.due.localeCompare(y.due));
@@ -558,7 +558,7 @@ function vUsers(){
   return `<div class="head"><h1>${t("users")}</h1><button class="btn primary" data-act="newuser">${t("createUser")}</button></div><p class="muted">${t("usersHelp")}</p>
    <div class="rows">${users.map(u=>`<div class="urow"><div class="prow" style="padding:0;border:0;grid-template-columns:minmax(0,1fr)"><span class="nm"><span class="av">${avIn(u)}</span><span><b>${esc(u.name)}</b><br><span class="cap muted">@${esc(u.username)}</span></span></span></div>
     <div class="ctl"><label class="f">${t("role")}<select id="role-${u.id}" data-ch="role" data-id="${u.id}" ${u.id==="u1"?"disabled":""}>${opt("staff",u.role)}${opt("manager",u.role)}${opt("admin",u.role)}</select></label>
-     ${u.role!=="admin"?`<label class="f">${t("weeklyKpi")}<input type="number" id="kpi-${u.id}" min="0" max="99" value="${u.kpi}" data-ch="kpi" data-id="${u.id}"></label><label class="f">${t("weeklyHours")}<input type="number" id="cap-${u.id}" min="1" max="80" value="${u.cap}" data-ch="cap" data-id="${u.id}"></label>`:""}
+     ${true?`<label class="f">${t("weeklyKpi")}<input type="number" id="kpi-${u.id}" min="0" max="99" value="${u.kpi}" data-ch="kpi" data-id="${u.id}"></label><label class="f">${t("weeklyHours")}<input type="number" id="cap-${u.id}" min="1" max="80" value="${u.cap}" data-ch="cap" data-id="${u.id}"></label>`:""}
      <label class="c"><input type="checkbox" id="act-${u.id}" data-ch="active" data-id="${u.id}" ${u.active?"checked":""} ${u.id==="u1"?"disabled":""}>${t("active")}</label>
      <button class="btn small" data-act="resetpw" data-id="${u.id}">${t("resetPw")}</button></div></div>`).join("")}</div>`;
 }
