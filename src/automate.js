@@ -87,8 +87,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
 /* ---------- Backup (admins) ---------- */
 let bkStat=null,bkBusy=false;
 const BK_SHEETS=[["Tasks","tasks"],["Work logs","work_logs"],["Clients","clients"],["Projects","projects"],["People","users"],["Weekly reports","reports"],["Costs","task_costs"],["Meetings","meetings"],
-  ["Equipment","equipment"],["Equipment history","gear_log"],["Shots","shots"],["Automations","automations"],["Holidays","holidays"],["Stages","statuses"],["Task types","task_types"]];
-const BK_DROP=new Set(["collectionId","collectionName","expand","email","emailVisibility","verified","tokenKey","tg_chat","tg_code","share_token","password"]);
+  ["Equipment categories","gear_cats"],["Equipment","equipment"],["Equipment history","gear_log"],["Shots","shots"],["Automations","automations"],["Holidays","holidays"],["Stages","statuses"],["Task types","task_types"]];
+const BK_DROP=new Set(["collectionId","collectionName","expand","email","emailVisibility","verified","tokenKey","tg_chat","tg_code","share_token","password","category"]);
 function vBackup(){if(me().role!=="admin")return `<p class="muted">—</p>`;
   if(!bkStat){bkStat={};pb.send("/api/pc/backup/status",{method:"GET"}).then(r=>{bkStat=r||{};render()},()=>{bkStat={err:1};render()})}
   const l=bkStat.last,dash=location.origin+"/_/";
@@ -104,7 +104,7 @@ async function backupXlsx(btn){if(bkBusy)return;bkBusy=true;btn.disabled=true;
     for(let i=0;i<BK_SHEETS.length;i++){const [name,col]=BK_SHEETS[i];btn.textContent=fill(t("bkMaking"),i+1+"/"+BK_SHEETS.length);
       try{data[col]=await pb.collection(col).getFullList({batch:500})}catch(e){data[col]=null}}
     const names={};const add=(col,f)=>(data[col]||[]).forEach(r=>{names[r.id]=r[f]||r.username||r.id});
-    add("users","name");add("clients","name");add("statuses","name");add("task_types","name");add("projects","name");add("tasks","title");add("equipment","name");
+    add("users","name");add("clients","name");add("statuses","name");add("task_types","name");add("projects","name");add("tasks","title");add("equipment","name");add("gear_cats","name");
     const idRe=/^[a-z0-9]{15}$/;
     const cell=(k,v)=>{if(v==null)return "";if(typeof v==="boolean")return v?"yes":"";if(typeof v==="number")return v;
       if(Array.isArray(v)&&v.every(x=>typeof x==="string"))return v.map(x=>names[x]||x).join(", ");

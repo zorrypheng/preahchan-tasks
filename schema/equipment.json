@@ -1,8 +1,12 @@
 {
   "note": "Equipment for shoots. See pb_migrations/1766500000_equipment.js and pb_hooks/lib/gear.js.",
   "equipment": {
-    "fields": ["name (text)", "category (camera|lens|light|audio|stand|power|props|other)", "qty (number we own)", "code (text)", "note (text)", "repair (number in repair)", "lost (number lost)"],
+    "fields": ["name (text)", "cat (relation gear_cats)", "photo (protected image, thumbs 120x120 600x0)", "category (old fixed list, no longer used)", "qty (number we own)", "code (text)", "note (text)", "repair (number in repair)", "lost (number lost)"],
     "listRule": "logged-in users", "create/update/deleteRule": "admin, manager, assistant"
+  },
+  "gear_cats": {
+    "fields": ["name", "name_km", "sort", "key (the 8 first categories)"],
+    "listRule": "logged-in users", "create/update/deleteRule": "admin, manager, assistant", "note": "pb_migrations/1766800000_gear_cats_photo.js"
   },
   "gear_kits": {
     "fields": ["name (text)", "items (json [{eq, qty}])", "extras (json [{name, qty}])"],

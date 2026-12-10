@@ -17,7 +17,7 @@ Object.assign(T.en,{n_equipment:"Equipment",eqT:"Equipment",eqAdd:"+ Add item",e
   gearLow:"⚠️ {a}: only {b} free",gearClash:"⚠️ {a} is also booked for {b} at {c}",gearByOut:"Out with {a} since {b}",gearWhoIn:"Only {a} or a manager can check this in.",
   gearFinWarn:"🎒 The equipment for this shoot is still out. Check it in first.",gearFinMgr:"Finish anyway (the equipment stays out)",gearFinBlock:"Check in the equipment first.",
   kitNew:"+ New kit",kitT:"Kit",kitName:"Kit name",kitSaved:"Kit saved",kitDel:"Delete kit",kitNone:"No kits yet. A kit is a saved set, e.g. \"Interview kit\".",kitItems:"{a} items",
-  outNone:"Nothing is out now.",gearRm:"Remove",eqEditB:"Edit",gearNone:"Tick at least one item.",outSince:"since {a}",tGearMiss:"{a} checked in the equipment of {b}: {c}",tGearBack:"Please check in the equipment for {b}",tGearLate:"Equipment for {b} is still out ({a})"});
+  outNone:"Nothing is out now.",catNone:"No category",eqCats:"Categories",catNew:"+ New category…",catNewName:"Name of the new category",catAdd:"Add a category",catAddB:"Add",catNameEn:"Name (English)",catNameKm:"Name (Khmer)",catUsed:"{a} items",catUsed1:"1 item",catDelQ:"Delete the category {a}?",eqPhoto:"Photo",eqPhotoRm:"Remove photo",gearRm:"Remove",eqEditB:"Edit",gearNone:"Tick at least one item.",outSince:"since {a}",tGearMiss:"{a} checked in the equipment of {b}: {c}",tGearBack:"Please check in the equipment for {b}",tGearLate:"Equipment for {b} is still out ({a})"});
 Object.assign(T.km,{n_equipment:"ឧបករណ៍",eqT:"ឧបករណ៍",eqAdd:"+ បន្ថែម",eqAll:"ទាំងអស់",eqOutNow:"កំពុងខ្ចី",eqRepair:"កំពុងជួសជុល",eqLost:"បាត់",eqKits:"ឈុត",
   eqName:"ឈ្មោះ",eqCat:"ប្រភេទ",eqQty:"ចំនួនដែលមាន",eqCode:"លេខកូដ ឬលេខសៀរៀល (ស្រេចចិត្ត)",eqNote:"កំណត់ចំណាំ (ស្រេចចិត្ត)",eqEditT:"ឧបករណ៍",eqNewT:"ឧបករណ៍ថ្មី",eqSaved:"បានរក្សាទុកឧបករណ៍",eqDel:"លុបឧបករណ៍",eqDelQ:"លុប {a}? ប្រវត្តិរបស់វាក៏ត្រូវលុបដែរ។",eqDeleted:"បានលុបឧបករណ៍",
   cat_camera:"កាមេរ៉ា",cat_lens:"កែវថត",cat_light:"ភ្លើង",cat_audio:"សំឡេង",cat_stand:"ជើងទ្រ",cat_power:"ថ្ម / ភ្លើង",cat_props:"សម្ភារៈឈុតឆាក",cat_other:"ផ្សេងៗ",
@@ -33,16 +33,23 @@ Object.assign(T.km,{n_equipment:"ឧបករណ៍",eqT:"ឧបករណ៍",eq
   gearLow:"⚠️ {a}៖ ទំនេរតែ {b}",gearClash:"⚠️ {a} ក៏បានកក់សម្រាប់ {b} នៅ {c}",gearByOut:"នៅជាមួយ {a} តាំងពី {b}",gearWhoIn:"មានតែ {a} ឬអ្នកគ្រប់គ្រងអាចប្រគល់។",
   gearFinWarn:"🎒 ឧបករណ៍សម្រាប់ការថតនេះមិនទាន់ប្រគល់។ សូមប្រគល់ជាមុនសិន។",gearFinMgr:"បញ្ចប់ដដែល (ឧបករណ៍នៅតែខ្ចី)",gearFinBlock:"សូមប្រគល់ឧបករណ៍ជាមុនសិន។",
   kitNew:"+ ឈុតថ្មី",kitT:"ឈុត",kitName:"ឈ្មោះឈុត",kitSaved:"បានរក្សាទុកឈុត",kitDel:"លុបឈុត",kitNone:"មិនទាន់មានឈុត។ ឈុតគឺជាសំណុំដែលបានរក្សាទុក ឧ. \"ឈុតសម្ភាសន៍\"។",kitItems:"{a} មុខ",
-  outNone:"គ្មានអ្វីកំពុងខ្ចីទេ។",gearRm:"ដកចេញ",eqEditB:"កែ",gearNone:"សូមធីកយ៉ាងហោចណាស់មួយ។",outSince:"តាំងពី {a}",tGearMiss:"{a} បានប្រគល់ឧបករណ៍នៃ {b}៖ {c}",tGearBack:"សូមប្រគល់ឧបករណ៍សម្រាប់ {b}",tGearLate:"ឧបករណ៍សម្រាប់ {b} នៅមិនទាន់ប្រគល់ ({a})"});
+  outNone:"គ្មានអ្វីកំពុងខ្ចីទេ។",catNone:"គ្មានប្រភេទ",eqCats:"ប្រភេទ",catNew:"+ ប្រភេទថ្មី…",catNewName:"ឈ្មោះប្រភេទថ្មី",catAdd:"បន្ថែមប្រភេទ",catAddB:"បន្ថែម",catNameEn:"ឈ្មោះ (អង់គ្លេស)",catNameKm:"ឈ្មោះ (ខ្មែរ)",catUsed:"{a} មុខ",catUsed1:"1 មុខ",catDelQ:"លុបប្រភេទ {a}?",eqPhoto:"រូបថត",eqPhotoRm:"ដករូបថត",gearRm:"ដកចេញ",eqEditB:"កែ",gearNone:"សូមធីកយ៉ាងហោចណាស់មួយ។",outSince:"តាំងពី {a}",tGearMiss:"{a} បានប្រគល់ឧបករណ៍នៃ {b}៖ {c}",tGearBack:"សូមប្រគល់ឧបករណ៍សម្រាប់ {b}",tGearLate:"ឧបករណ៍សម្រាប់ {b} នៅមិនទាន់ប្រគល់ ({a})"});
 
-const GCATS=["camera","lens","light","audio","stand","power","props","other"];
+let gearCats=[];
+const catName=id=>{const c=gearCats.find(x=>x.id===id);return c?(S.lang==="km"&&c.nameKm?c.nameKm:c.name):t("catNone")};
+/* the categories that have items, in the managers' order; items without a category last */
+const catGroups=list=>gearCats.map(c=>c.id).concat([""]).filter(id=>list.some(e=>e.cat===id));
+const eqPhoto=(e,size)=>e&&e.photo&&e.rec?pb.files.getURL(e.rec,e.photo,{token:fileTok||"",thumb:size||"120x120"}):"";
+const eqThumb=(e,cls)=>`<span class="${cls||"eqthumb"}">${e.photo?`<img src="${esc(eqPhoto(e))}" alt="" loading="lazy">`:`<span aria-hidden="true">📷</span>`}</span>`;
 let equipment=[],gearKits=[],gearStat=null,gearLoading=false;
 const EQ=id=>equipment.find(e=>e.id===id);
 const gearOfTask=(k,sid)=>(k&&k.gear&&typeof k.gear==="object"?k.gear[sid]:null)||null;
 const gearName=x=>x.name+(x.qty>1?" ×"+x.qty:"");
 async function loadGear(){if(gearLoading)return;gearLoading=true;
-  try{const [a,b,c]=await Promise.all([pb.collection("equipment").getFullList({sort:"category,name"}),pb.collection("gear_kits").getFullList({sort:"name"}),pb.send("/api/pc/gear/status",{method:"GET"})]);
-    equipment=a.map(r=>({id:r.id,name:r.name,cat:r.category||"other",qty:r.qty||1,code:r.code||"",note:r.note||"",repair:r.repair||0,lost:r.lost||0}));
+  try{await ensureFileToken();
+    const [a,b,c,d]=await Promise.all([pb.collection("equipment").getFullList({sort:"name"}),pb.collection("gear_kits").getFullList({sort:"name"}),pb.send("/api/pc/gear/status",{method:"GET"}),pb.collection("gear_cats").getFullList({sort:"sort,name"}).catch(()=>[])]);
+    gearCats=d.map(r=>({id:r.id,name:r.name,nameKm:r.name_km||"",sort:r.sort||0}));
+    equipment=a.map(r=>({id:r.id,name:r.name,cat:gearCats.some(c=>c.id===r.cat)?r.cat:"",qty:r.qty||1,code:r.code||"",note:r.note||"",repair:r.repair||0,lost:r.lost||0,photo:r.photo||"",rec:r}));
     gearKits=b.map(r=>({id:r.id,name:r.name,items:Array.isArray(r.items)?r.items:[],extras:Array.isArray(r.extras)?r.extras:[]}));gearStat=c||{out:[],book:[]}}
   catch(e){gearStat=gearStat||{out:[],book:[]}}
   gearLoading=false;if(S.dlg)rerenderKeep();else render()}
@@ -90,9 +97,9 @@ function gearDraftFromDom(){const d=S.dlg.draft;if(!d||!document.querySelector("
   d.items=items;d.extras=extras;return d}
 function gearPicker(d,k,sid){const sc=k?(schedOfTask(k)[sid]||{}):{};
   if(!equipment.length)return `<p class="muted">${isTaskMgr(me())?t("eqNoneMgr"):t("eqNone")}</p>`;
-  return GCATS.filter(c=>equipment.some(e=>e.cat===c)).map(c=>`<div class="gcat"><span class="lab">${t("cat_"+c)}</span>${equipment.filter(e=>e.cat===c).map(e=>{
+  return catGroups(equipment).map(c=>`<div class="gcat"><span class="lab">${esc(catName(c))}</span>${equipment.filter(e=>e.cat===c).map(e=>{
     const on=d.items[e.id]!=null,cl=k?eqClashes(e.id,k.id,sid,sc.at,sc.end):[],free=(k?eqFreeNow(e,k.id,sid):e.qty-e.repair-e.lost)-cl.reduce((n,c)=>n+c.qty,0);
-    return `<div class="gitem"><label class="c"><input type="checkbox" data-gq="${e.id}" ${on?"checked":""}><span><b>${esc(e.name)}</b>${e.code?` <span class="cap muted">${esc(e.code)}</span>`:""}<br><span class="cap ${free<=0?"late":"muted"}">${fill(t("eqFree"),Math.max(0,free),e.qty)}${cl.length?` · <span class="late">${cl.map(c=>esc(fill(t("gearClash"),"",c.title,c.time).replace(/^⚠️\s*/,""))).join("; ")}</span>`:""}</span></span></label>
+    return `<div class="gitem"><label class="c"><input type="checkbox" data-gq="${e.id}" ${on?"checked":""}>${eqThumb(e,"eqthumb sm")}<span><b>${esc(e.name)}</b>${e.code?` <span class="cap muted">${esc(e.code)}</span>`:""}<br><span class="cap ${free<=0?"late":"muted"}">${fill(t("eqFree"),Math.max(0,free),e.qty)}${cl.length?` · <span class="late">${cl.map(c=>esc(fill(t("gearClash"),"",c.title,c.time).replace(/^⚠️\s*/,""))).join("; ")}</span>`:""}</span></span></label>
       ${e.qty>1?`<input type="number" id="gqn-${e.id}" min="1" max="${e.qty}" value="${d.items[e.id]||1}" aria-label="${t("eqQty")}: ${esc(e.name)}">`:""}</div>`}).join("")}</div>`).join("")}
 function gearExtrasEd(d){return `<div class="f"><span class="lab">${t("gearExtras")}</span>${(d.extras||[]).map((x,i)=>`<div class="gxrow" data-gx="${i}"><input type="text" data-gxn maxlength="80" value="${esc(x.name)}" placeholder="${t("gearExtraPh")}"><input type="number" data-gxq min="1" max="99" value="${x.qty||1}"><button type="button" class="btn small" data-act="gx-del" data-i="${i}" aria-label="${t("gearRm")}">✕</button></div>`).join("")}
    <button type="button" class="btn small" data-act="gx-add" style="align-self:flex-start">${t("gearExtraAdd")}</button></div>`}
@@ -145,8 +152,8 @@ window.addEventListener("submit",e=>{if(!e.target.dataset||e.target.dataset.form
 /* ---------- Equipment page ---------- */
 function eqRow(e){const out=(gearStat&&gearStat.out||[]).filter(o=>o.items.some(x=>x.eq===e.id)),free=eqFreeNow(e);
   const bk=(gearStat&&gearStat.book||[]).filter(b=>b.items.some(x=>x.eq===e.id)).length;
-  return `<button class="rrow" data-act="eq-open" data-id="${e.id}"><span style="min-width:0"><b>${esc(e.name)}</b>${e.code?` <span class="cap muted">${esc(e.code)}</span>`:""}<br>
-    <span class="cap muted">${t("cat_"+e.cat)} · ${fill(t("eqFree"),free,e.qty)}${bk?` · ${t("eqBooked")} ${bk}`:""}</span>
+  return `<button class="rrow eqrow" data-act="eq-open" data-id="${e.id}">${eqThumb(e)}<span style="min-width:0"><b>${esc(e.name)}</b>${e.code?` <span class="cap muted">${esc(e.code)}</span>`:""}<br>
+    <span class="cap muted">${esc(catName(e.cat))} · ${fill(t("eqFree"),free,e.qty)}${bk?` · ${t("eqBooked")} ${bk}`:""}</span>
     ${out.map(o=>`<br><span class="cap late">${esc(fill(t("eqOutBy"),(U(o.by)||{name:"?"}).name,o.title))}</span>`).join("")}</span>
     <span>${e.repair?`<span class="chip doing">${fill(t("eqInRepair"),e.repair)}</span>`:""}${e.lost?`<span class="chip overdue">${fill(t("eqIsLost"),e.lost)}</span>`:""}</span></button>`}
 function vEquipment(){const m=isTaskMgr(me()),tab=S.eqTab||"all";
@@ -154,7 +161,7 @@ function vEquipment(){const m=isTaskMgr(me()),tab=S.eqTab||"all";
   const tb=(v,l,n)=>`<button data-act="eq-tab" data-v="${v}" aria-pressed="${tab===v}">${l}${n!=null?` (${n})`:""}</button>`;
   const outN=(gearStat.out||[]).length,rep=equipment.filter(e=>e.repair>0),lost=equipment.filter(e=>e.lost>0);
   let body="";
-  if(tab==="all")body=equipment.length?GCATS.filter(c=>equipment.some(e=>e.cat===c)).map(c=>`<h3 class="eqcat">${t("cat_"+c)}</h3><div class="rows">${equipment.filter(e=>e.cat===c).map(eqRow).join("")}</div>`).join(""):`<p class="muted">${m?t("eqNoneMgr"):t("eqNone")}</p>`;
+  if(tab==="all")body=equipment.length?catGroups(equipment).map(c=>`<h3 class="eqcat">${esc(catName(c))}</h3><div class="rows">${equipment.filter(e=>e.cat===c).map(eqRow).join("")}</div>`).join(""):`<p class="muted">${m?t("eqNoneMgr"):t("eqNone")}</p>`;
   if(tab==="repair")body=rep.length?`<div class="rows">${rep.map(eqRow).join("")}</div>`:`<p class="muted">—</p>`;
   if(tab==="lost")body=lost.length?`<div class="rows">${lost.map(eqRow).join("")}</div>`:`<p class="muted">—</p>`;
   if(tab==="out")body=outN?`<div class="rows">${gearStat.out.map(o=>{const s=ST(o.stage),mine=tasks.some(k=>k.id===o.task);
@@ -163,15 +170,18 @@ function vEquipment(){const m=isTaskMgr(me()),tab=S.eqTab||"all";
       ${mine&&(o.by===S.me||m)?`<button type="button" class="btn small primary" data-act="gear-in" data-id="${o.task}" data-sid="${o.stage}">${t("gearInB")}</button>`:""}</div>`}).join("")}</div>`:`<p class="muted">${t("outNone")}</p>`;
   if(tab==="kits")body=(gearKits.length?`<div class="rows">${gearKits.map(x=>`<button class="rrow" data-act="${m?"kit-open":"noop"}" data-id="${x.id}"><span><b>${esc(x.name)}</b><br><span class="cap muted">${esc(x.items.map(i=>gearName({name:(EQ(i.eq)||{name:"?"}).name,qty:i.qty})).concat(x.extras.map(gearName)).join(" · "))}</span></span><span class="cap muted">${fill(t("kitItems"),x.items.length+x.extras.length)}</span></button>`).join("")}</div>`:`<p class="muted">${t("kitNone")}</p>`)
     +(m?`<button class="btn" data-act="kit-open" data-id="" style="align-self:flex-start;margin-top:12px">${t("kitNew")}</button>`:"");
-  return `<div class="head"><h1>${t("eqT")}</h1>${m?`<button class="btn primary" data-act="eq-open" data-id="">${t("eqAdd")}</button>`:""}</div>
+  return `<div class="head"><h1>${t("eqT")}</h1>${m?`<span class="row-acts"><button class="btn" data-act="gc-open">${t("eqCats")}</button><button class="btn primary" data-act="eq-open" data-id="">${t("eqAdd")}</button></span>`:""}</div>
    <div class="tabs" role="group">${tb("all",t("eqAll"),equipment.length)}${tb("out",t("eqOutNow"),outN)}${tb("repair",t("eqRepair"),rep.length)}${tb("lost",t("eqLost"),lost.length)}${tb("kits",t("eqKits"),gearKits.length)}</div>${body}`}
 
 /* item dialog: details, history, and for managers edit / fixed / found / delete */
 function dEqItem(){const m=isTaskMgr(me()),e=S.dlg.id?EQ(S.dlg.id):null;
-  if(m&&(!e||S.dlg.edit)){const x=e||{name:"",cat:"camera",qty:1,code:"",note:""};
+  if(m&&(!e||S.dlg.edit)){const x=e||{name:"",cat:(gearCats[0]||{}).id||"",qty:1,code:"",note:""};
     return `<h2>${e?t("eqEditT"):t("eqNewT")}</h2><form data-form="eqedit" class="stack" novalidate>
      <label class="f">${t("eqName")}<input type="text" id="eq-name" maxlength="80" value="${esc(x.name)}" required></label>
-     <label class="f">${t("eqCat")}<select id="eq-cat">${GCATS.map(c=>`<option value="${c}" ${x.cat===c?"selected":""}>${t("cat_"+c)}</option>`).join("")}</select></label>
+     <label class="f">${t("eqCat")}<select id="eq-cat" data-x="eqcat">${gearCats.map(c=>`<option value="${c.id}" ${x.cat===c.id?"selected":""}>${esc(catName(c.id))}</option>`).join("")}<option value="" ${!x.cat?"selected":""}>${t("catNone")}</option><option value="__new">${t("catNew")}</option></select></label>
+     <label class="f" id="eq-newcat-wrap" hidden>${t("catNewName")}<input type="text" id="eq-newcat" maxlength="60"></label>
+     <div class="f"><span class="lab">${t("eqPhoto")}</span>${e&&e.photo&&!S.dlg.rmPhoto?`<img src="${esc(eqPhoto(e,"600x0"))}" alt="" class="eqbig"><button type="button" class="btn small" data-act="eq-photorm" style="align-self:flex-start">${t("eqPhotoRm")}</button>`:""}
+      <input type="file" id="eq-photo" accept="image/jpeg,image/png,image/webp,image/gif"></div>
      <label class="f">${t("eqQty")}<input type="number" id="eq-qty" min="1" max="999" value="${x.qty}"></label>
      <label class="f">${t("eqCode")}<input type="text" id="eq-code" maxlength="40" value="${esc(x.code)}"></label>
      <label class="f">${t("eqNote")}<input type="text" id="eq-note" maxlength="300" value="${esc(x.note)}"></label>
@@ -181,7 +191,7 @@ function dEqItem(){const m=isTaskMgr(me()),e=S.dlg.id?EQ(S.dlg.id):null;
   if(!S.dlg.hist){S.dlg.hist="…";pb.collection("gear_log").getList(1,50,{filter:`equipment="${e.id}"`,sort:"-created"}).then(r=>{if(S.dlg&&S.dlg.type==="eqitem"){S.dlg.hist=r.items;render()}},()=>{if(S.dlg)S.dlg.hist=[]})}
   const h=Array.isArray(S.dlg.hist)?S.dlg.hist:null,free=eqFreeNow(e);
   const ab=(d,l)=>`<button type="button" class="btn small" data-act="eq-do" data-do="${d}">${l}</button>`;
-  return `<h2>${esc(e.name)}</h2><p class="cap muted">${t("cat_"+e.cat)}${e.code?" · "+esc(e.code):""} · ${fill(t("eqFree"),free,e.qty)}${e.repair?" · "+fill(t("eqInRepair"),e.repair):""}${e.lost?" · "+fill(t("eqIsLost"),e.lost):""}</p>
+  return `<h2>${esc(e.name)}</h2>${e.photo?`<img src="${esc(eqPhoto(e,"600x0"))}" alt="" class="eqbig">`:""}<p class="cap muted">${esc(catName(e.cat))}${e.code?" · "+esc(e.code):""} · ${fill(t("eqFree"),free,e.qty)}${e.repair?" · "+fill(t("eqInRepair"),e.repair):""}${e.lost?" · "+fill(t("eqIsLost"),e.lost):""}</p>
    ${e.note?`<p>${esc(e.note)}</p>`:""}
    ${m?`<div class="row-acts">${e.repair?ab("fixed",t("eqFixed")):""}${e.lost?ab("found",t("eqFound")):""}${ab("repair",t("eqToRepair"))}${ab("lost",t("eqToLost"))}<button type="button" class="btn small" data-act="eq-edit">${t("eqEditB")}</button></div>`:""}
    <h3>${t("eqHist")}</h3><div class="rows">${h?h.length?h.map(l=>`<div class="rrow"><span style="min-width:0"><b>${t("ga_"+l.action)}</b> ×${l.qty}${l.title?" · "+esc(l.title):""}<br><span class="cap muted">${esc((U(l.user)||{name:""}).name)} · ${esc(fmtAt(l.at||""))}${l.note?" · "+esc(l.note):""}</span></span></div>`).join(""):`<p class="muted">${t("eqHistNone")}</p>`:`<p class="muted">…</p>`}</div>
@@ -197,10 +207,16 @@ const gearErr=e=>{const el=document.getElementById("gl-err")||document.getElemen
 async function gearPost(body){const r=await pb.send("/api/pc/gear",{method:"POST",body});await Promise.all([refresh(true),(async()=>{gearStat=null;await loadGear()})()]);return r}
 const gearBack=()=>{const from=S.dlg.from;S.dlg=from==="finish"?{type:"finish",id:S.dlg.id}:from==="equipment"?null:{type:"task",id:S.dlg.id}};
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
-  if(!["gear-list","gear-out","gear-in","gear-back","gear-save","gear-outgo","gear-ingo","gx-add","gx-del","eq-tab","eq-open","eq-edit","eq-del","eq-do","kit-open","kit-save","kit-del","noop"].includes(a))return;
+  if(!["gc-open","gc-add","gc-mv","gc-del","eq-photorm","gear-list","gear-out","gear-in","gear-back","gear-save","gear-outgo","gear-ingo","gx-add","gx-del","eq-tab","eq-open","eq-edit","eq-del","eq-do","kit-open","kit-save","kit-del","noop"].includes(a))return;
   e.preventDefault();e.stopImmediatePropagation();
   try{
     if(a==="noop")return;
+    if(a==="gc-open"){S.dlg={type:"gearcats"};render();return}
+    if(a==="eq-photorm"){S.dlg.rmPhoto=true;rerenderKeep();return}
+    if(a==="gc-add"){const n=val("gc-new").trim();if(!n)return;b.disabled=true;await pb.collection("gear_cats").create({name:n,name_km:val("gc-newkm").trim(),sort:Math.max(0,...gearCats.map(c=>c.sort))+10});await loadGear();["gc-new","gc-newkm"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});toast(t("savedT"));return}
+    if(a==="gc-mv"){const i=gearCats.findIndex(c=>c.id===b.dataset.id),j=i+(+b.dataset.d);if(i<0||j<0||j>=gearCats.length)return;const arr=gearCats.slice();[arr[i],arr[j]]=[arr[j],arr[i]];b.disabled=true;
+      await Promise.all(arr.map((c,n)=>c.sort===(n+1)*10?null:pb.collection("gear_cats").update(c.id,{sort:(n+1)*10})));await loadGear();return}
+    if(a==="gc-del"){const c=gearCats.find(x=>x.id===b.dataset.id);if(!c||!confirm(fill(t("catDelQ"),c.name)))return;await pb.collection("gear_cats").delete(c.id);await loadGear();return}
     if(a==="gear-list"||a==="gear-out"||a==="gear-in"){const id=b.dataset.id||(S.dlg&&S.dlg.id);const from=b.dataset.from||(S.view==="equipment"&&!S.dlg?"equipment":"task");
       S.dlg={type:a==="gear-list"?"gearlist":a==="gear-out"?"gearout":"gearin",id,sid:b.dataset.sid,from};render();return}
     if(a==="gear-back"){gearBack();render();return}
@@ -234,10 +250,27 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
 document.addEventListener("change",e=>{const el=e.target;if(!S.dlg||S.dlg.type!=="gearlist"||!(el.dataset&&(el.dataset.gq||el.id&&el.id.startsWith("gqn-"))))return;gearDraftFromDom();rerenderKeep()},true);
 document.addEventListener("submit",async e=>{if(!e.target.dataset||e.target.dataset.form!=="eqedit")return;e.preventDefault();e.stopImmediatePropagation();
   const name=val("eq-name").trim(),qty=parseInt(val("eq-qty"))||0;if(!name||qty<1){gearErr({message:t("eqName")+" / "+t("eqQty")});return}
-  const body={name,category:val("eq-cat")||"other",qty,code:val("eq-code").trim(),note:val("eq-note").trim()};
-  try{if(S.dlg.id)await pb.collection("equipment").update(S.dlg.id,body);else await pb.collection("equipment").create(Object.assign({repair:0,lost:0},body));
+  let cat=val("eq-cat");
+  if(cat==="__new"){const n=val("eq-newcat").trim();if(!n){gearErr({message:t("catNewName")});return}
+    try{cat=(await pb.collection("gear_cats").create({name:n,sort:(Math.max(0,...gearCats.map(c=>c.sort))+10)})).id}catch(x){gearErr(x);return}}
+  const ph=document.getElementById("eq-photo"),file=ph&&ph.files&&ph.files[0];if(file&&file.size>10485760){gearErr({message:"Max 10 MB"});return}
+  const f=new FormData();Object.entries({name,cat,qty,code:val("eq-code").trim(),note:val("eq-note").trim()}).forEach(([k,v])=>f.append(k,String(v)));
+  if(file)f.append("photo",file);else if(S.dlg.rmPhoto)f.append("photo","");
+  try{if(S.dlg.id)await pb.collection("equipment").update(S.dlg.id,f);else{f.append("repair","0");f.append("lost","0");await pb.collection("equipment").create(f)}
     S.dlg=null;gearStat=null;await loadGear();toast(t("eqSaved"))}catch(x){gearErr(x)}},true);
 document.addEventListener("click",e=>{const b=e.target.closest('[data-act="nav"][data-v="equipment"]');if(b){gearStat=null}},true);
+/* categories (managers): rename in English and Khmer, reorder, add, delete when no item uses it */
+function dGearCats(){if(!gearReady())return `<p class="muted">…</p>`;
+  return `<h2>${t("eqCats")}</h2><div class="stack"><div class="rows">${gearCats.map((c,i)=>{const n=equipment.filter(e=>e.cat===c.id).length;
+    return `<div class="gcrow"><input type="text" data-gc="${c.id}" data-f="name" maxlength="60" value="${esc(c.name)}" aria-label="${t("catNameEn")}"><input type="text" data-gc="${c.id}" data-f="name_km" maxlength="80" value="${esc(c.nameKm)}" placeholder="ខ្មែរ" aria-label="${t("catNameKm")}">
+     <span class="row-acts"><button type="button" class="btn small" data-act="gc-mv" data-id="${c.id}" data-d="-1" ${i?"":"disabled"} aria-label="${t("up")}">↑</button><button type="button" class="btn small" data-act="gc-mv" data-id="${c.id}" data-d="1" ${i<gearCats.length-1?"":"disabled"} aria-label="${t("down")}">↓</button>
+     <button type="button" class="btn small" data-act="gc-del" data-id="${c.id}" ${n?`disabled title="${esc(fill(t(n===1?"catUsed1":"catUsed"),n))}"`:""}>${n?esc(fill(t(n===1?"catUsed1":"catUsed"),n)):t("tplDel")}</button></span></div>`}).join("")}</div>
+   <div class="f"><span class="lab">${t("catAdd")}</span><div class="gcrow"><input type="text" id="gc-new" maxlength="60" placeholder="${t("catNameEn")}"><input type="text" id="gc-newkm" maxlength="80" placeholder="${t("catNameKm")}"><button type="button" class="btn primary small" data-act="gc-add">${t("catAddB")}</button></div></div>
+   <div class="acts"><button type="button" class="btn" data-act="close">${t("close")}</button></div></div>`}
+document.addEventListener("change",async e=>{const el=e.target;if(!el.dataset)return;
+  if(el.dataset.x==="eqcat"){const w=document.getElementById("eq-newcat-wrap");if(w){w.hidden=el.value!=="__new";if(!w.hidden)document.getElementById("eq-newcat").focus()}return}
+  if(el.dataset.gc){e.stopImmediatePropagation();const v=el.value.trim();if(el.dataset.f==="name"&&!v){el.value=(gearCats.find(c=>c.id===el.dataset.gc)||{}).name||"";return}
+    try{await pb.collection("gear_cats").update(el.dataset.gc,{[el.dataset.f]:v});const c=gearCats.find(x=>x.id===el.dataset.gc);if(c){if(el.dataset.f==="name")c.name=v;else c.nameKm=v}toast(t("savedT"))}catch(x){gearErr(x)}}},true);
 
 /* menu: everyone sees Equipment (managers keep the list) */
 NI.equipment='<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/>';
