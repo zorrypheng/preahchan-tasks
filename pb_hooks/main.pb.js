@@ -85,6 +85,8 @@ onRecordAfterCreateSuccess((e) => {
     if (r.getString("status") === "done") pc.legacyLog(e.app, r, r.getString("stage"))
     if (r.getString("sched")) { try { pc.shootChanged(e.app, r, {}) } catch (err) { console.log("shoot notice: " + err) } }
   } catch (err) { console.log("task create hook: " + err) }
+  // automations: "when a task is created"
+  try { require(`${__hooks}/lib/auto.js`).run(e.app, "created", e.record, {}) } catch (err) { console.log("automations (created): " + err) }
 }, "tasks")
 
 onRecordAfterUpdateSuccess((e) => {
@@ -136,6 +138,13 @@ onRecordAfterUpdateSuccess((e) => {
       e.app.saveNoValidate(r)
     }
   } catch (err) { console.log("task update hook: " + err) }
+  // automations: "when a stage is finished" (the task moved forward past it) and "when a task is done"
+  try {
+    const auto = require(`${__hooks}/lib/auto.js`), r = e.record, o = r.original()
+    const past = auto.movedPast(e.app, r, o)
+    if (past) auto.run(e.app, "stage", r, { stage: past, finisher: o.getString("assignee") })
+    if (r.getString("status") === "done" && o.getString("status") !== "done") auto.run(e.app, "done", r, {})
+  } catch (err) { console.log("automations (update): " + err) }
 }, "tasks")
 
 // A task deleted by a person (not the 6-month clean-up) takes its cost record with it
@@ -582,3 +591,28 @@ onRecordUpdateRequest((e) => {
   const content = ["scene", "size", "move", "action", "audio", "dur", "image", "must"].some((f) => String(e.record.get(f)) !== String(o.get(f)))
   e.next(); require(`${__hooks}/lib/pc.js`).shotChanged(e, content)
 }, "shots")
+
+// ---------- Backups ----------
+// Admins download a spreadsheet of the data in the app; the app remembers when, and reminds them weekly.
+routerAdd("POST", "/api/pc/backup/done", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  if (e.auth.getString("role") !== "admin") throw new ForbiddenError("Only admins can download backups.")
+  pc.setSetting(e.app, "backup_last", { at: pc.ict().stamp, by: e.auth.id })
+  return e.json(200, pc.getSetting(e.app, "backup_last"))
+}, $apis.requireAuth("users"))
+routerAdd("GET", "/api/pc/backup/status", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  if (e.auth.getString("role") !== "admin") throw new ForbiddenError("Only admins can download backups.")
+  let cron = ""
+  try { cron = e.app.settings().backups.cron } catch (err) {}
+  return e.json(200, { last: pc.getSetting(e.app, "backup_last"), auto: cron })
+}, $apis.requireAuth("users"))
+// Monday 09:00 Cambodia time: admins who have not downloaded a backup for 6 days get a reminder
+cronAdd("pc_backupdue", "0 * * * *", () => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const now = pc.ict()
+  if (now.hour !== 9 || now.dow !== 1) return
+  const last = pc.getSetting($app, "backup_last")
+  if (last && last.at && last.at.slice(0, 10) >= pc.addDays(now.date, -6)) return
+  $app.findRecordsByFilter("users", "active = true && role = 'admin'", "", 20, 0).forEach((u) => { try { pc.notify($app, u.id, "backupdue", { last: last ? last.at : "" }) } catch (err) {} })
+})

@@ -596,3 +596,4 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .shgear{display:flex;flex-wrap:wrap;gap:6px 16px}
 .shtools{flex-wrap:wrap}
 @media (max-width:560px){.shrow{grid-template-columns:24px 64px minmax(0,1fr)}.shthumb{width:64px}.shside{grid-column:3;flex-direction:row;align-items:center;justify-content:space-between}}
+.shoff{border-color:var(--ink-muted);background:color-mix(in srgb,var(--line) 50%,transparent)}.shoff p{color:var(--ink)}

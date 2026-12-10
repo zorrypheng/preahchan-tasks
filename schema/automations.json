@@ -1,0 +1,7 @@
+{
+  "note": "Automations. See pb_migrations/1766700000_automations.js and pb_hooks/lib/auto.js.",
+  "fields": ["name", "active", "when (stage|created|done)", "stage (statuses)", "ttype (task type filter)", "client (client filter)", "do (task|notify)", "title ({title}, {client})", "who (user|creator|finisher|assignee)", "user", "new_type", "due_days", "est", "prio", "note", "notify (users)", "by", "runs", "last_at"],
+  "rules": "admin, manager, assistant only",
+  "tasks field added": "auto_src (ruleId:taskId, the rule and task that created it; one task per rule and source task; such tasks do not start 'created' rules)",
+  "backups": "migration sets PocketBase's own backup cron to 0 20 * * 6 (UTC = Sunday 03:00 Cambodia time), keep 6, only if no schedule was set; admins download a spreadsheet from the Backup page (app_settings key backup_last)"
+}

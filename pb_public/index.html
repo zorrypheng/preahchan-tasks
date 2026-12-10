@@ -970,6 +970,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .shgear{display:flex;flex-wrap:wrap;gap:6px 16px}
 .shtools{flex-wrap:wrap}
 @media (max-width:560px){.shrow{grid-template-columns:24px 64px minmax(0,1fr)}.shthumb{width:64px}.shside{grid-column:3;flex-direction:row;align-items:center;justify-content:space-between}}
+.shoff{border-color:var(--ink-muted);background:color-mix(in srgb,var(--line) 50%,transparent)}.shoff p{color:var(--ink)}
 </style>
 
 </head>
@@ -1214,8 +1215,8 @@ function render(){
   const dk=S.dlg?S.dlg.type+":"+(S.dlg.id||""):"",denter=!!dk&&dk!==R.d;R.d=dk;
   const menter=!!S.menu&&!R.m;R.m=!!S.menu;R.fe=!!S.fn&&!R.f;R.f=!!S.fn;
   const m=me();if(!NAV[m.role].includes(S.view)&&S.view!=="account"&&S.view!=="report"&&S.view!=="client"&&S.view!=="project")S.view=NAV[m.role][0];
-  const V={tasks:vTasks,team:vTeam,board:vBoard,dash:vDash,users:vUsers,clients:vClients,notes:vNotes,docs:vDocs,account:vAccount,report:vReport,reports:vReports,settings:vSettings,costs:vCosts,time:vTime,client:vClient,audit:vAudit,projects:vProjects,project:vProject,calendar:vCalendar,equipment:vEquipment}[S.view]();
-  const D=S.dlg?`<div class="scrim ${denter?"enter":""}" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true">${{new:dNew,task:dTask,user:dUser,note:dNote,notifs:dNotifs,log:dLog,handoff:dHandoff,stEdit:dStEdit,ttEdit:dTtEdit,poEdit:dPoEdit,upos:dUpos,uedit:dUedit,uteam:dUteam,salary:dSalary,install:dInstall,finish:dFinish,editlog:dEditLog,logday:dLogDay,client:dClient,project:dProject,meeting:dMeeting,wikipage:dWikiPage,guide:dGuide,movein:dMoveIn,docshare:dDocShare,dochist:dDocHist,gearlist:dGearList,gearout:dGearOut,gearin:dGearIn,eqitem:dEqItem,gearkit:dGearKit,shots:dShots,shot:dShot,shottpl:dShotTpl}[S.dlg.type]()}</div></div>`:"";
+  const V={tasks:vTasks,team:vTeam,board:vBoard,dash:vDash,users:vUsers,clients:vClients,notes:vNotes,docs:vDocs,account:vAccount,report:vReport,reports:vReports,settings:vSettings,costs:vCosts,time:vTime,client:vClient,audit:vAudit,projects:vProjects,project:vProject,calendar:vCalendar,equipment:vEquipment,auto:vAuto,backup:vBackup}[S.view]();
+  const D=S.dlg?`<div class="scrim ${denter?"enter":""}" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true">${{new:dNew,task:dTask,user:dUser,note:dNote,notifs:dNotifs,log:dLog,handoff:dHandoff,stEdit:dStEdit,ttEdit:dTtEdit,poEdit:dPoEdit,upos:dUpos,uedit:dUedit,uteam:dUteam,salary:dSalary,install:dInstall,finish:dFinish,editlog:dEditLog,logday:dLogDay,client:dClient,project:dProject,meeting:dMeeting,wikipage:dWikiPage,guide:dGuide,movein:dMoveIn,docshare:dDocShare,dochist:dDocHist,gearlist:dGearList,gearout:dGearOut,gearin:dGearIn,eqitem:dEqItem,gearkit:dGearKit,shots:dShots,shot:dShot,shottpl:dShotTpl,auto:dAuto}[S.dlg.type]()}</div></div>`:"";
   app.innerHTML=`<div class="shell ${S.view==="tasks"?"hasfab":""} ${S.view==="tasks"&&S.fn?"fnopen":""}"><header class="top"><button class="iconbtn menubtn" data-act="menu" aria-expanded="${!!S.menu}" aria-controls="mainnav" aria-label="${t("menu")}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.menu?'<path d="M6 6l12 12M18 6L6 18"/>':'<path d="M4 7h16M4 12h16M4 17h16"/>'}</svg></button><img src="${LOGO}" alt="Preahchan Digital"><span class="sp"></span>
     ${(c=>`${installBtn()}<button class="iconbtn" data-act="bell" aria-label="${t("notifs")}${c?`, ${c} ${t("unread")}`:""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${c?`<span class="count num">${c}</span>`:""}</button>`)(unreadCount())}
     <button class="avbtn" data-act="account" aria-label="${t("account")}: ${esc(m.name)}" ${S.view==="account"?'aria-current="page"':""}><span class="av">${avIn(m)}</span></button></header>
@@ -1486,6 +1487,8 @@ function nText(n){
    case "gearback":return fill(t("tGearBack"),"",tt);
    case "sbask":return fill(t("tSbAsk"),by,tt);
    case "sbok":return fill(t("tSbOk"),by,tt);
+   case "auto":return fill(t("tAuto"),esc(p.rule||""),tt||"<b>"+esc(p.text||"")+"</b>");
+   case "backupdue":return t("tBackupDue");
    case "gearlate":return fill(t("tGearLate"),by,tt);
    case "repok":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRok"),by,r?wkLabel(r.wk):"")}
    case "repback":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRback"),by,r?wkLabel(r.wk):"")}
@@ -1708,6 +1711,7 @@ function extClick(a,b,id){
    case "nopen":{const n=notifs.find(x=>x.id===id);n.read=true;
      if(n.p.task&&tasks.some(k=>k.id===n.p.task))S.dlg={type:"task",id:n.p.task};
      else if(n.p.rep){S.dlg=null;S.view="report";S.repId=n.p.rep}
+     else if(n.kind==="backupdue"){S.dlg=null;S.view="backup"}
      else if(n.kind==="repdue"){S.dlg=null;S.view="report";S.repId=null;S.repTab="week";S.repWk=n.p.week||LWK}
      else if(n.kind==="file"){S.dlg=null;S.view="docs";S.dTab="company"}
      else if(n.kind==="note"){S.view="notes";S.nTab="shared";S.dlg=null;openNote(n.p.note)}
@@ -5012,8 +5016,10 @@ const SH_TARGETS=[6,10,15,20,30,45,60,90,120,180];
 const shotsBy={},shotsLoading=new Set();let shotTasks=null;
 const mapShot=r=>({id:r.id,task:r.task,sort:r.sort||0,scene:r.scene||"",size:r.size||"",move:r.move||"",action:r.action||"",audio:r.audio||"",dur:r.dur||0,people:r.people||"",place:r.place||"",
   gear:Array.isArray(r.gear)?r.gear:[],must:!!r.must,note:r.note||"",image:r.image||"",status:r.status||"todo",take:r.take||"",shotNote:r.shot_note||"",rec:r});
-async function loadShots(tid,force){if(!tid||shotsLoading.has(tid)||(shotsBy[tid]&&!force))return;shotsLoading.add(tid);
-  try{await ensureFileToken();const r=await pb.collection("shots").getFullList({filter:`task="${tid}"`,sort:"sort,created"});shotsBy[tid]=r.map(mapShot)}catch(e){shotsBy[tid]=shotsBy[tid]||[]}
+async function loadShots(tid,force){if(!tid||shotsLoading.has(tid)||(shotsBy[tid]&&!force))return;if(force&&!navigator.onLine&&shotsBy[tid]){shApplyQueue(tid);return}shotsLoading.add(tid);
+  try{await ensureFileToken();const r=await pb.collection("shots").getFullList({filter:`task="${tid}"`,sort:"sort,created"});shotsBy[tid]=r.map(mapShot);shKeep(tid)}
+  catch(e){shotsBy[tid]=shotsBy[tid]||shCopy(tid)||[]}
+  shApplyQueue(tid);
   shotsLoading.delete(tid);if(S.dlg)rerenderKeep();else render()}
 const shotsOf=tid=>{if(!shotsBy[tid])loadShots(tid);return shotsBy[tid]||[]};
 const shImg=(s,size)=>s.image?pb.files.getURL(s.rec,s.image,{token:fileTok||"",thumb:size||"400x0"}):"";
@@ -5067,7 +5073,7 @@ function dShots(){const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button c
     <label class="f">${t("shRatio")}<select id="sh-ratio" data-shset="ratio">${SH_RATIOS.map(v=>`<option value="${v}" ${shRatio(k)===v?"selected":""}>${v}</option>`).join("")}</select></label></div>
    ${list.length?`<p class="cap muted">${shSummary(k,list)}</p>`:""}${ok}
    <div class="tabs" role="group">${tb("list",t("shTabList"))}${tb("board",t("shTabBoard"))}${tb("shoot",t("shTabShoot"))}</div>
-   ${body}
+   ${shOfflineBar()}${body}
    <div class="row-acts shtools"><button type="button" class="btn small primary" data-act="sh-edit" data-id="">${t("shAdd")}</button><button type="button" class="btn small" data-act="sh-tpl">${t("shTpl")}</button>
     ${list.length?`<button type="button" class="btn small" data-act="sh-pdf" data-v="board">${t("shPdfBoard")}</button><button type="button" class="btn small" data-act="sh-pdf" data-v="list">${t("shPdfList")}</button>`:""}
     ${list.some(s=>s.gear.length)?`<button type="button" class="btn small" data-act="sh-gear">${t("shGear")}</button>`:""}</div>
@@ -5174,13 +5180,14 @@ window.addEventListener("submit",e=>{if(!e.target.dataset||e.target.dataset.form
 /* ---------- clicks ---------- */
 const shErr=e=>{const el=document.getElementById("sh-err");const m=(e&&e.response&&e.response.message)||(e&&e.message)||t("error");if(el){el.textContent=m;el.hidden=false}else toast(m)};
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
-  if(!["sh-open","sh-tab","sh-back","sh-edit","sh-mv","sh-st","sh-sb","sh-tpl","sh-pdf","sh-gear","sh-toshots","sh-del","sh-dup","sh-imgrm","tpl-use","tpl-del","tpl-copy","tpl-save"].includes(a))return;
+  if(!["sh-sync","sh-open","sh-tab","sh-back","sh-edit","sh-mv","sh-st","sh-sb","sh-tpl","sh-pdf","sh-gear","sh-toshots","sh-del","sh-dup","sh-imgrm","tpl-use","tpl-del","tpl-copy","tpl-save"].includes(a))return;
   if(a==="sh-edit"&&e.target.closest("[data-act=sh-mv]"))return;
   e.preventDefault();e.stopImmediatePropagation();
   const k=S.dlg&&tasks.find(x=>x.id===S.dlg.id);if(!k)return;
   try{
-    if(a==="sh-open"){S.dlg={type:"shots",id:k.id,tab:b.dataset.v||"list",from:b.dataset.from||"task"};loadShots(k.id,true);render();return}
-    if(a==="sh-tab"){S.dlg.tab=b.dataset.v;render();return}
+    if(a==="sh-open"){S.dlg={type:"shots",id:k.id,tab:b.dataset.v||"list",from:b.dataset.from||"task"};loadShots(k.id,true).then(()=>{if(S.dlg&&S.dlg.tab==="shoot")shPrefetch(k.id)});render();return}
+    if(a==="sh-tab"){S.dlg.tab=b.dataset.v;if(b.dataset.v==="shoot")shPrefetch(k.id);render();return}
+    if(a==="sh-sync"){b.disabled=true;await shFlush(true);render();return}
     if(a==="sh-back"){S.dlg=S.dlg.from==="finish"?{type:"finish",id:k.id}:{type:"task",id:k.id};render();return}
     if(a==="sh-toshots"){S.dlg={type:"shots",id:k.id,tab:S.dlg.tab||"list",from:S.dlg.from};render();return}
     if(a==="sh-edit"){S.dlg={type:"shot",id:k.id,sid:b.dataset.id||"",tab:S.dlg.tab,from:S.dlg.from};render();return}
@@ -5191,7 +5198,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
       const arr=l.slice();[arr[i],arr[j]]=[arr[j],arr[i]];b.disabled=true;
       await Promise.all(arr.map((s,n)=>s.sort===(n+1)*10?null:pb.collection("shots").update(s.id,{sort:(n+1)*10})));await loadShots(k.id,true);return}
     if(a==="sh-st"){const s=shotsOf(k.id).find(x=>x.id===b.dataset.id);if(!s)return;const v=s.status===b.dataset.v?"todo":b.dataset.v;
-      await pb.collection("shots").update(s.id,{status:v,take:val("stk-"+s.id)||s.take,shot_note:val("stn-"+s.id)||s.shotNote});s.status=v;rerenderKeep();return}
+      const d={status:v,take:val("stk-"+s.id)||s.take,shot_note:val("stn-"+s.id)||s.shotNote};s.status=v;s.take=d.take;s.shotNote=d.shot_note;await shotSave(s,d);rerenderKeep();return}
     if(a==="sh-sb"){b.disabled=true;const r=await pb.send("/api/pc/sb",{method:"POST",body:{task:k.id,action:b.dataset.v}});
       if(b.dataset.v==="ask"){toast(t("shAsked"));b.disabled=false;return}k.sbOkBy=r.by||"";k.sbOkAt=r.at||"";render();if(b.dataset.v==="ok")toast(t("shApproved"));return}
     if(a==="sh-tpl"){S.dlg={type:"shottpl",id:k.id,tab:S.dlg.tab,from:S.dlg.from};shotTpls=null;shotTasks=null;render();return}
@@ -5215,7 +5222,7 @@ document.addEventListener("change",async e=>{const el=e.target;if(!el.dataset||!
   if(el.dataset.shset){e.stopImmediatePropagation();const f=el.dataset.shset==="target"?{sb_target:parseInt(el.value)||0}:{sb_ratio:el.value};
     try{await pb.collection("tasks").update(k.id,f);if(f.sb_ratio)k.sbRatio=f.sb_ratio;else k.sbTarget=f.sb_target;render()}catch(x){shErr(x)}return}
   if(el.dataset.stake||el.dataset.snote){e.stopImmediatePropagation();const id=el.dataset.stake||el.dataset.snote,s=shotsOf(k.id).find(x=>x.id===id);if(!s)return;
-    try{if(el.dataset.stake){await pb.collection("shots").update(id,{take:el.value.trim()});s.take=el.value.trim()}else{await pb.collection("shots").update(id,{shot_note:el.value.trim()});s.shotNote=el.value.trim()}}catch(x){shErr(x)}}
+    if(el.dataset.stake){s.take=el.value.trim();await shotSave(s,{take:s.take})}else{s.shotNote=el.value.trim();await shotSave(s,{shot_note:s.shotNote})}}
 },true);
 document.addEventListener("submit",async e=>{if(!e.target.dataset||e.target.dataset.form!=="shot")return;e.preventDefault();e.stopImmediatePropagation();
   const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return;const o=readShot(),fileEl=document.getElementById("sh-img"),file=fileEl&&fileEl.files&&fileEl.files[0];
@@ -5226,6 +5233,168 @@ document.addEventListener("submit",async e=>{if(!e.target.dataset||e.target.data
       await pb.collection("shots").create(shForm(Object.assign({task:k.id,sort:nextSort(k.id),status:"todo"},o),file2))}
     shTouched(k);await loadShots(k.id,true);S.dlg={type:"shots",id:k.id,tab:S.dlg.tab||"list",from:S.dlg.from};render();toast(t("shSaved"))}
   catch(x){if(btn)btn.disabled=false;shErr(x)}},true);
+
+/* ---------- Shoot mode without signal ----------
+   Ticks, takes and notes are saved on the phone first when there is no connection, and sent when it comes back.
+   Each shot list is kept on the phone too, and its pictures are kept by the service worker once shoot mode is opened. */
+Object.assign(T.en,{shOffline:"📴 No connection. {a} changes are saved on this phone and will be sent when you are back online.",shOfflineNo:"📴 No connection. Changes are saved on this phone.",shQueued:"{a} changes waiting to be sent",shSync:"Send now",shSynced:"All changes sent"});
+Object.assign(T.km,{shOffline:"📴 គ្មានការតភ្ជាប់។ ការផ្លាស់ប្តូរ {a} ត្រូវបានរក្សាទុកលើទូរស័ព្ទនេះ ហើយនឹងផ្ញើពេលមានអ៊ីនធឺណិតវិញ។",shOfflineNo:"📴 គ្មានការតភ្ជាប់។ ការផ្លាស់ប្តូរត្រូវបានរក្សាទុកលើទូរស័ព្ទនេះ។",shQueued:"ការផ្លាស់ប្តូរ {a} កំពុងរង់ចាំផ្ញើ",shSync:"ផ្ញើឥឡូវ",shSynced:"បានផ្ញើការផ្លាស់ប្តូរទាំងអស់"});
+const SHQ="pc_shotq";
+const shLS={get:k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set:(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shQueue=()=>shLS.get(SHQ)||{};
+function shKeep(tid){shLS.set("pc_sh_"+tid,(shotsBy[tid]||[]).map(s=>Object.assign({},s,{rec:{id:s.rec.id,collectionId:s.rec.collectionId,collectionName:s.rec.collectionName,image:s.rec.image}})))}
+const shCopy=tid=>{const l=shLS.get("pc_sh_"+tid);return Array.isArray(l)?l:null};
+function shApplyQueue(tid){const q=shQueue();(shotsBy[tid]||[]).forEach(s=>{const d=q[s.id];if(!d)return;if(d.status)s.status=d.status;if(d.take!=null)s.take=d.take;if(d.shot_note!=null)s.shotNote=d.shot_note})}
+/* no answer from the server (status 0): no signal, not a refusal */
+const netErr=e=>!navigator.onLine||!e||!e.status;
+async function shotSave(s,d){const q=shQueue();
+  if(navigator.onLine&&!q[s.id]){try{await pb.collection("shots").update(s.id,d);shKeep(s.task);return}catch(e){if(!netErr(e)){shErr(e);return}}}
+  q[s.id]=Object.assign(q[s.id]||{},d,{task:s.task});shLS.set(SHQ,q);shKeep(s.task);if(navigator.onLine)setTimeout(()=>shFlush(false),3000)}
+let shFlushing=false;
+async function shFlush(loud){const q=shQueue(),ids=Object.keys(q);if(!ids.length||shFlushing||!navigator.onLine)return;shFlushing=true;let sent=0;
+  for(const id of ids){const d=Object.assign({},q[id]);delete d.task;
+    try{await pb.collection("shots").update(id,d);sent++;const cur=shQueue();delete cur[id];shLS.set(SHQ,cur)}
+    catch(e){if(netErr(e))break;const cur=shQueue();delete cur[id];shLS.set(SHQ,cur)}}
+  shFlushing=false;if(sent&&(loud||S.dlg&&S.dlg.type==="shots")){toast(t("shSynced"));if(S.dlg)rerenderKeep()}}
+function shOfflineBar(){const n=Object.keys(shQueue()).length;if(navigator.onLine&&!n)return "";
+  return `<div class="gearwarn shoff"><p>${!navigator.onLine?(n?fill(t("shOffline"),n):t("shOfflineNo")):fill(t("shQueued"),n)}</p>${navigator.onLine&&n?`<div class="row-acts"><button type="button" class="btn small primary" data-act="sh-sync">${t("shSync")}</button></div>`:""}</div>`}
+/* open the pictures once so the service worker keeps them for the day */
+async function shPrefetch(tid){await ensureFileToken();(shotsBy[tid]||[]).forEach(s=>{if(s.image&&s.rec&&s.rec.collectionId)[shImg(s),shImg(s,"800x0")].forEach(u=>fetch(u).catch(()=>{}))})}
+window.addEventListener("online",()=>{shFlush(true);if(S.dlg&&S.dlg.type==="shots")rerenderKeep()});
+window.addEventListener("offline",()=>{if(S.dlg&&S.dlg.type==="shots")rerenderKeep()});
+setInterval(()=>{if(S.me)shFlush(false)},30000);
+
+/* ---------- Automations (admins, managers, assistant managers) and Backup (admins) ----------
+   Automations: "when <stage> is finished / a task is created / a task is done → create a task or notify people".
+   The server runs them (pb_hooks/lib/auto.js); a rule runs once per task.
+   Backup: a spreadsheet (Excel) of the data in the app, a weekly reminder, and PocketBase's own weekly full backup. */
+Object.assign(T.en,{n_auto:"Automations",autoT:"Automations",autoHelp:"Let the app do the routine steps: when something happens to a task, it creates the next task or tells people.",autoAdd:"+ New automation",autoNone:"No automations yet.",
+  autoEditT:"Automation",autoName:"Name (for you)",autoWhen:"When",w_stage:"a stage is finished",w_created:"a task is created",w_done:"a task is done",autoStage:"Stage",autoOnlyType:"Only for task type",autoOnlyClient:"Only for client",autoAny:"Any",
+  autoThen:"Then",d_task:"create a task",d_notify:"notify people",autoTitle:"Title of the new task",autoTitleH:"{title} = the task's title, {client} = its client. Example: Caption: {title}",
+  autoWho:"Give it to",who_user:"this person",who_creator:"the task's creator",who_finisher:"the person who finished the stage",who_assignee:"the person now on the task",autoUser:"Person",
+  autoNewType:"Task type of the new task",autoNone2:"None",autoDue:"Due after (days)",autoEst:"Estimate (hours)",autoPrio:"Priority",autoNote:"Description of the new task (optional)",autoNotify:"Also notify",autoNotifyN:"Notify",
+  autoMsg:"Message",autoMsgH:"{title} and {client} work here too.",autoActive:"On",autoSaved:"Automation saved",autoDel:"Delete automation",autoDelQ:"Delete this automation?",autoRuns:"Ran {a} times · last {b}",autoRun1:"Ran once · {b}",autoNever:"Not run yet",
+  autoSentence:"When {a} → {b}",autoSentStage:"{a} is finished",autoMk:"create “{a}” for {b}{c}",autoDueIn:", due in {a} days",autoNotifyS:"notify {a}",autoOff:"Off",autoNeedStage:"Pick the stage.",autoNeedUser:"Pick the person.",autoNeedNotify:"Pick who to notify.",
+  n_backup:"Backup",bkT:"Backup",bkHelp:"Download all the app's data as a spreadsheet (Excel): tasks, hours, clients, projects, reports, costs, equipment and more. Keep it somewhere safe, for example Google Drive.",
+  bkGo:"⬇ Download spreadsheet",bkMaking:"Making the spreadsheet… ({a})",bkDone:"Backup downloaded",bkLast:"Last downloaded {a} by {b}",bkNever:"Not downloaded yet.",bkRemind:"Every Monday at 09:00 admins get a reminder when the last download is more than 6 days old.",
+  bkAuto:"Full backup on the server: every Sunday 03:00 the server also saves a complete backup (database and files) and keeps the last 6. To download one, open the PocketBase dashboard ({a}) → Settings → Backups.",bkAutoOff:"The server's automatic full backup is not switched on. Switch it on in the PocketBase dashboard ({a}) → Settings → Backups.",
+  bkSheets:"Sheets in the file",tAuto:"⚙️ {a}: {b}",tBackupDue:"💾 Time for the weekly backup"});
+Object.assign(T.km,{n_auto:"ស្វ័យប្រវត្តិ",autoT:"ស្វ័យប្រវត្តិ",autoHelp:"ឱ្យកម្មវិធីធ្វើជំហានធម្មតា៖ ពេលមានអ្វីកើតឡើងលើភារកិច្ច វានឹងបង្កើតភារកិច្ចបន្ទាប់ ឬប្រាប់មនុស្ស។",autoAdd:"+ ស្វ័យប្រវត្តិថ្មី",autoNone:"មិនទាន់មានស្វ័យប្រវត្តិ។",
+  autoEditT:"ស្វ័យប្រវត្តិ",autoName:"ឈ្មោះ (សម្រាប់អ្នក)",autoWhen:"ពេល",w_stage:"ដំណាក់កាលមួយបានបញ្ចប់",w_created:"ភារកិច្ចត្រូវបានបង្កើត",w_done:"ភារកិច្ចបានបញ្ចប់",autoStage:"ដំណាក់កាល",autoOnlyType:"តែប្រភេទភារកិច្ច",autoOnlyClient:"តែអតិថិជន",autoAny:"ណាមួយ",
+  autoThen:"បន្ទាប់មក",d_task:"បង្កើតភារកិច្ច",d_notify:"ជូនដំណឹងមនុស្ស",autoTitle:"ចំណងជើងភារកិច្ចថ្មី",autoTitleH:"{title} = ចំណងជើងភារកិច្ច, {client} = អតិថិជន។ ឧទាហរណ៍៖ Caption: {title}",
+  autoWho:"ប្រគល់ឱ្យ",who_user:"មនុស្សនេះ",who_creator:"អ្នកបង្កើតភារកិច្ច",who_finisher:"អ្នកដែលបានបញ្ចប់ដំណាក់កាល",who_assignee:"អ្នកដែលកំពុងធ្វើភារកិច្ច",autoUser:"មនុស្ស",
+  autoNewType:"ប្រភេទភារកិច្ចថ្មី",autoNone2:"គ្មាន",autoDue:"កំណត់ក្រោយ (ថ្ងៃ)",autoEst:"ប៉ាន់ស្មាន (ម៉ោង)",autoPrio:"អាទិភាព",autoNote:"ការពិពណ៌នាភារកិច្ចថ្មី (ស្រេចចិត្ត)",autoNotify:"ជូនដំណឹងផងដែរ",autoNotifyN:"ជូនដំណឹង",
+  autoMsg:"សារ",autoMsgH:"{title} និង {client} ក៏ប្រើបាននៅទីនេះ។",autoActive:"បើក",autoSaved:"បានរក្សាទុកស្វ័យប្រវត្តិ",autoDel:"លុបស្វ័យប្រវត្តិ",autoDelQ:"លុបស្វ័យប្រវត្តិនេះ?",autoRuns:"បានដំណើរការ {a} ដង · ចុងក្រោយ {b}",autoRun1:"បានដំណើរការម្តង · {b}",autoNever:"មិនទាន់ដំណើរការ",
+  autoSentence:"ពេល {a} → {b}",autoSentStage:"{a} បានបញ្ចប់",autoMk:"បង្កើត “{a}” ឱ្យ {b}{c}",autoDueIn:", កំណត់ក្នុង {a} ថ្ងៃ",autoNotifyS:"ជូនដំណឹង {a}",autoOff:"បិទ",autoNeedStage:"សូមជ្រើសដំណាក់កាល។",autoNeedUser:"សូមជ្រើសមនុស្ស។",autoNeedNotify:"សូមជ្រើសអ្នកទទួលដំណឹង។",
+  n_backup:"បម្រុងទុក",bkT:"បម្រុងទុក",bkHelp:"ទាញយកទិន្នន័យទាំងអស់ជាសៀវភៅបញ្ជី (Excel)៖ ភារកិច្ច ម៉ោង អតិថិជន គម្រោង របាយការណ៍ ចំណាយ ឧបករណ៍ និងផ្សេងៗ។ រក្សាទុកនៅកន្លែងសុវត្ថិភាព ឧ. Google Drive។",
+  bkGo:"⬇ ទាញយកសៀវភៅបញ្ជី",bkMaking:"កំពុងបង្កើតសៀវភៅបញ្ជី… ({a})",bkDone:"បានទាញយកការបម្រុងទុក",bkLast:"ទាញយកចុងក្រោយ {a} ដោយ {b}",bkNever:"មិនទាន់ទាញយក។",bkRemind:"រៀងរាល់ថ្ងៃច័ន្ទ ម៉ោង 09:00 អ្នកគ្រប់គ្រងប្រព័ន្ធនឹងទទួលការរំលឹក បើការទាញយកចុងក្រោយលើស 6 ថ្ងៃ។",
+  bkAuto:"ការបម្រុងទុកពេញលេញលើម៉ាស៊ីនមេ៖ រៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង 03:00 ម៉ាស៊ីនមេរក្សាទុកការបម្រុងទុកពេញលេញ (មូលដ្ឋានទិន្នន័យ និងឯកសារ) ហើយរក្សា 6 ចុងក្រោយ។ ដើម្បីទាញយក សូមបើក PocketBase dashboard ({a}) → Settings → Backups។",bkAutoOff:"ការបម្រុងទុកពេញលេញស្វ័យប្រវត្តិមិនទាន់បើក។ បើកវានៅ PocketBase dashboard ({a}) → Settings → Backups។",
+  bkSheets:"សន្លឹកក្នុងឯកសារ",tAuto:"⚙️ {a}៖ {b}",tBackupDue:"💾 ដល់ពេលបម្រុងទុកប្រចាំសប្តាហ៍"});
+
+/* ---------- Automations ---------- */
+let autos=null;
+async function loadAutos(){try{autos=(await pb.collection("automations").getFullList({sort:"created"})).map(r=>({id:r.id,name:r.name||"",active:!!r.active,when:r.when||"stage",stage:r.stage||"",ttype:r.ttype||"",client:r.client||"",do:r.do||"task",title:r.title||"",
+  who:r.who||"user",user:r.user||"",newType:r.new_type||"",dueDays:r.due_days||0,est:r.est||0,prio:r.prio||"normal",note:r.note||"",notify:r.notify||[],runs:r.runs||0,lastAt:r.last_at||""}))}catch(e){autos=[]}render()}
+function autoSentence(x){const when=x.when==="stage"?fill(t("autoSentStage"),esc(nm(ST(x.stage))||"?")):t("w_"+x.when);
+  const filt=[x.ttype&&TT(x.ttype)?esc(nm(TT(x.ttype))):"",x.client?esc(C(x.client)):""].filter(Boolean).join(" · ");
+  const who=x.who==="user"?esc((U(x.user)||{name:"?"}).name):t("who_"+x.who);
+  const then=x.do==="task"?fill(t("autoMk"),esc(x.title||"{title}"),who,x.dueDays?fill(t("autoDueIn"),x.dueDays):""):fill(t("autoNotifyS"),[...x.notify.map(id=>esc((U(id)||{name:"?"}).name)),x.who&&x.who!=="user"?t("who_"+x.who):""].filter(Boolean).join(", "));
+  return fill(t("autoSentence"),when+(filt?` (${filt})`:""),then)}
+function vAuto(){if(!isTaskMgr(me()))return `<p class="muted">—</p>`;if(!autos){loadAutos();return `<div class="head"><h1>${t("autoT")}</h1></div><p class="muted">…</p>`}
+  return `<div class="head"><h1>${t("autoT")}</h1><button class="btn primary" data-act="au-edit" data-id="">${t("autoAdd")}</button></div><p class="muted">${t("autoHelp")}</p>
+   <div class="rows">${autos.length?autos.map(x=>`<div class="rrow"><span style="min-width:0"><b>${esc(x.name||"⚙️")}</b>${x.active?"":` <span class="chip todo">${t("autoOff")}</span>`}<br><span class="cap">${autoSentence(x)}</span><br>
+     <span class="cap muted">${x.runs?fill(t(x.runs===1?"autoRun1":"autoRuns"),x.runs,esc(fmtAt(x.lastAt))):t("autoNever")}</span></span>
+     <span class="row-acts"><label class="c"><input type="checkbox" data-autoon="${x.id}" ${x.active?"checked":""}>${t("autoActive")}</label><button class="btn small" data-act="au-edit" data-id="${x.id}">${t("editT")}</button></span></div>`).join(""):`<p class="muted">${t("autoNone")}</p>`}</div>`}
+function dAuto(){const x=S.dlg.id?autos.find(a=>a.id===S.dlg.id):null;
+  const d=S.dlg.draft||(S.dlg.draft=Object.assign({name:"",active:true,when:"stage",stage:"",ttype:"",client:"",do:"task",title:"",who:"user",user:"",newType:"",dueDays:1,est:1,prio:"normal",note:"",notify:[]},x||{}));
+  const o=(v,cur,l)=>`<option value="${v}" ${v===cur?"selected":""}>${l}</option>`;
+  const ppl=people().filter(u=>u.active!==false);
+  return `<h2>${t("autoEditT")}</h2><form data-form="auto" class="stack" novalidate>
+   <label class="f">${t("autoName")}<input type="text" id="au-name" maxlength="100" value="${esc(d.name)}"></label>
+   <div class="two"><label class="f">${t("autoWhen")}<select id="au-when" data-au="when">${["stage","created","done"].map(v=>o(v,d.when,t("w_"+v))).join("")}</select></label>
+    ${d.when==="stage"?`<label class="f">${t("autoStage")}<select id="au-stage"><option value="">—</option>${sortedSt().filter(s=>!s.done).map(s=>o(s.id,d.stage,esc(nm(s)))).join("")}</select></label>`:"<span></span>"}</div>
+   <div class="two"><label class="f">${t("autoOnlyType")}<select id="au-ttype">${o("",d.ttype,t("autoAny"))}${ttypes.map(z=>o(z.id,d.ttype,esc(nm(z)))).join("")}</select></label>
+    <label class="f">${t("autoOnlyClient")}<select id="au-client">${o("",d.client,t("autoAny"))}${clients.filter(c=>c.status!=="archived").map(c=>o(c.id,d.client,esc(c.name))).join("")}</select></label></div>
+   <label class="f">${t("autoThen")}<select id="au-do" data-au="do">${o("task",d.do,t("d_task"))}${o("notify",d.do,t("d_notify"))}</select></label>
+   <label class="f">${d.do==="task"?t("autoTitle"):t("autoMsg")}<input type="text" id="au-title" maxlength="200" value="${esc(d.title)}" placeholder="${d.do==="task"?"Caption: {title}":"{title}"}"><span class="note-hint">${d.do==="task"?t("autoTitleH"):t("autoMsgH")}</span></label>
+   <div class="two"><label class="f">${d.do==="task"?t("autoWho"):t("autoNotifyN")}<select id="au-who" data-au="who">${(d.do==="task"?["user","creator","finisher","assignee"]:["user","creator","finisher","assignee"]).map(v=>o(v,d.who,t("who_"+v))).join("")}</select></label>
+    ${d.who==="user"?`<label class="f">${t("autoUser")}<select id="au-user"><option value="">—</option>${ppl.map(u=>o(u.id,d.user,esc(u.name))).join("")}</select></label>`:"<span></span>"}</div>
+   ${d.do==="task"?`<div class="two"><label class="f">${t("autoNewType")}<select id="au-ntype">${o("",d.newType,t("autoNone2"))}${ttypes.map(z=>o(z.id,d.newType,esc(nm(z)))).join("")}</select></label>
+     <label class="f">${t("autoPrio")}<select id="au-prio">${["low","normal","high"].map(v=>o(v,d.prio,t(v))).join("")}</select></label></div>
+    <div class="two"><label class="f">${t("autoDue")}<input type="number" id="au-due" min="0" max="365" value="${d.dueDays}"></label><label class="f">${t("autoEst")}<input type="number" id="au-est" min="0" max="99" step="0.25" value="${d.est}"></label></div>
+    <label class="f">${t("autoNote")}<textarea id="au-note" rows="2" maxlength="1000">${esc(d.note)}</textarea></label>`:""}
+   <div class="f"><span class="lab">${t("autoNotify")}</span><div class="shgear">${ppl.map(u=>`<label class="c"><input type="checkbox" data-aun="${u.id}" ${d.notify.includes(u.id)?"checked":""}>${esc(u.name)}</label>`).join("")}</div></div>
+   <label class="c"><input type="checkbox" id="au-active" ${d.active?"checked":""}>${t("autoActive")}</label>
+   <p class="err" id="au-err" role="alert" hidden></p>
+   <div class="acts">${x?`<button type="button" class="btn danger" data-act="au-del">${t("autoDel")}</button>`:""}<button type="button" class="btn" data-act="close">${t("cancel")}</button><button class="btn primary">${t("saveT")}</button></div></form>`}
+function readAuto(){const d=S.dlg.draft,g=id=>document.getElementById(id);
+  const v=id=>g(id)?g(id).value:undefined;
+  ["name","when","stage","ttype","client","do","title","who","user","note","prio"].forEach(k=>{const x=v("au-"+k);if(x!==undefined)d[k]=x});
+  if(g("au-ntype"))d.newType=g("au-ntype").value;if(g("au-due"))d.dueDays=parseInt(g("au-due").value)||0;if(g("au-est"))d.est=parseFloat(g("au-est").value)||0;
+  d.notify=[...document.querySelectorAll(".dlg [data-aun]:checked")].map(c=>c.dataset.aun);if(g("au-active"))d.active=g("au-active").checked;return d}
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset)return;
+  if(el.dataset.au&&S.dlg&&S.dlg.type==="auto"){e.stopImmediatePropagation();readAuto();render();return}
+  if(el.dataset.autoon){e.stopImmediatePropagation();const x=autos.find(a=>a.id===el.dataset.autoon);
+    pb.collection("automations").update(x.id,{active:el.checked}).then(()=>{x.active=el.checked;render()},fail);return}},true);
+document.addEventListener("submit",async e=>{if(!e.target.dataset||e.target.dataset.form!=="auto")return;e.preventDefault();e.stopImmediatePropagation();
+  const d=readAuto(),er=m=>{const el=document.getElementById("au-err");el.textContent=m;el.hidden=false};
+  if(d.when==="stage"&&!d.stage){er(t("autoNeedStage"));return}
+  if(d.who==="user"&&!d.user&&(d.do==="task"||!d.notify.length)){er(t("autoNeedUser"));return}
+  const body={name:d.name.trim(),active:d.active,when:d.when,stage:d.when==="stage"?d.stage:"",ttype:d.ttype,client:d.client,do:d.do,title:d.title.trim(),who:d.who,user:d.who==="user"?d.user:"",
+    new_type:d.do==="task"?d.newType:"",due_days:d.dueDays,est:d.est,prio:d.prio||"normal",note:d.do==="task"?d.note:"",notify:d.notify};
+  try{if(S.dlg.id)await pb.collection("automations").update(S.dlg.id,body);else await pb.collection("automations").create(Object.assign({by:S.me,runs:0},body));
+    S.dlg=null;await loadAutos();toast(t("autoSaved"))}catch(x){er((x&&x.response&&x.response.message)||t("error"))}},true);
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="au-edit"){e.preventDefault();e.stopImmediatePropagation();S.dlg={type:"auto",id:b.dataset.id||""};render();return}
+  if(a==="au-del"){e.preventDefault();e.stopImmediatePropagation();if(!confirm(t("autoDelQ")))return;try{await pb.collection("automations").delete(S.dlg.id);S.dlg=null;await loadAutos()}catch(x){fail(x)}return}
+  if(a==="bk-go"){e.preventDefault();e.stopImmediatePropagation();backupXlsx(b);return}
+  const n=e.target.closest('[data-act="nav"]');if(n&&n.dataset.v==="auto")autos=null;if(n&&n.dataset.v==="backup")bkStat=null},true);
+
+/* ---------- Backup (admins) ---------- */
+let bkStat=null,bkBusy=false;
+const BK_SHEETS=[["Tasks","tasks"],["Work logs","work_logs"],["Clients","clients"],["Projects","projects"],["People","users"],["Weekly reports","reports"],["Costs","task_costs"],["Meetings","meetings"],
+  ["Equipment","equipment"],["Equipment history","gear_log"],["Shots","shots"],["Automations","automations"],["Holidays","holidays"],["Stages","statuses"],["Task types","task_types"]];
+const BK_DROP=new Set(["collectionId","collectionName","expand","email","emailVisibility","verified","tokenKey","tg_chat","tg_code","share_token","password"]);
+function vBackup(){if(me().role!=="admin")return `<p class="muted">—</p>`;
+  if(!bkStat){bkStat={};pb.send("/api/pc/backup/status",{method:"GET"}).then(r=>{bkStat=r||{};render()},()=>{bkStat={err:1};render()})}
+  const l=bkStat.last,dash=location.origin+"/_/";
+  return `<div class="head"><h1>${t("bkT")}</h1></div><p class="muted">${t("bkHelp")}</p>
+   <section class="card"><p class="${l&&l.at?"okline":""}">${l&&l.at?fill(t("bkLast"),esc(fmtAt(l.at)),esc((U(l.by)||{name:"?"}).name)):t("bkNever")}</p>
+    <button class="btn primary" data-act="bk-go" style="align-self:flex-start">${t("bkGo")}</button><p class="cap muted">${t("bkRemind")}</p>
+    <p class="cap muted">${t("bkSheets")}: ${BK_SHEETS.map(x=>x[0]).join(", ")}</p></section>
+   <section class="card"><p class="cap">${fill(bkStat.auto?t("bkAuto"):t("bkAutoOff"),`<a href="${esc(dash)}" target="_blank" rel="noopener">${esc(dash)}</a>`)}</p></section>`}
+/* one sheet per table; ids become names, descriptions lose their HTML, lists and details become text */
+async function backupXlsx(btn){if(bkBusy)return;bkBusy=true;btn.disabled=true;
+  try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    const data={};
+    for(let i=0;i<BK_SHEETS.length;i++){const [name,col]=BK_SHEETS[i];btn.textContent=fill(t("bkMaking"),i+1+"/"+BK_SHEETS.length);
+      try{data[col]=await pb.collection(col).getFullList({batch:500})}catch(e){data[col]=null}}
+    const names={};const add=(col,f)=>(data[col]||[]).forEach(r=>{names[r.id]=r[f]||r.username||r.id});
+    add("users","name");add("clients","name");add("statuses","name");add("task_types","name");add("projects","name");add("tasks","title");add("equipment","name");
+    const idRe=/^[a-z0-9]{15}$/;
+    const cell=(k,v)=>{if(v==null)return "";if(typeof v==="boolean")return v?"yes":"";if(typeof v==="number")return v;
+      if(Array.isArray(v)&&v.every(x=>typeof x==="string"))return v.map(x=>names[x]||x).join(", ");
+      if(typeof v==="object"){let s=JSON.stringify(v).replace(/"([a-z0-9]{15})"/g,(m,id)=>names[id]?JSON.stringify(names[id]):m);return s.length>32000?s.slice(0,32000)+"…":s}
+      v=String(v);if(k!=="id"&&idRe.test(v)&&names[v])return names[v];
+      if(/<\/?(p|div|br|b|i|ul|li|h3|a)\b/i.test(v))v=v.replace(/<br\s*\/?>|<\/(p|div|li|h3|h4)>/gi,"\n").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim();
+      return v.length>32000?v.slice(0,32000)+"…":v};
+    const wb=window.XLSX.utils.book_new();
+    BK_SHEETS.forEach(([name,col])=>{const rows=data[col];if(!rows)return;
+      const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))].filter(k=>!BK_DROP.has(k));
+      const ws=window.XLSX.utils.aoa_to_sheet([keys,...rows.map(r=>keys.map(k=>cell(k,r[k])))]);
+      ws["!cols"]=keys.map(k=>({wch:["title","name","body","desc","action","note","comment"].includes(k)?40:16}));
+      window.XLSX.utils.book_append_sheet(wb,ws,name)});
+    window.XLSX.writeFile(wb,`Preahchan backup ${TODAY}.xlsx`);
+    try{bkStat=Object.assign(bkStat||{},{last:await pb.send("/api/pc/backup/done",{method:"POST"})})}catch(e){}
+    toast(t("bkDone"))}
+  catch(e){toast(t("error"))}
+  finally{bkBusy=false;btn.disabled=false;render()}}
+
+/* menu: Automations for admins, managers and assistant managers; Backup for admins */
+NI.auto='<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>';
+NI.backup='<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>';
+for(const r of ["admin","manager","assistant"]){const n=NAV[r];if(n&&!n.includes("auto"))n.push("auto")}
+if(NAV.admin&&!NAV.admin.includes("backup"))NAV.admin.push("backup");
 
 /* ---------- Don't lose typing: clicking outside a form or pressing Escape asks first ----------
    A form counts as changed once something is typed or picked in it. Fields that save on their own

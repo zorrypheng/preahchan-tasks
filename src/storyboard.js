@@ -41,8 +41,10 @@ const SH_TARGETS=[6,10,15,20,30,45,60,90,120,180];
 const shotsBy={},shotsLoading=new Set();let shotTasks=null;
 const mapShot=r=>({id:r.id,task:r.task,sort:r.sort||0,scene:r.scene||"",size:r.size||"",move:r.move||"",action:r.action||"",audio:r.audio||"",dur:r.dur||0,people:r.people||"",place:r.place||"",
   gear:Array.isArray(r.gear)?r.gear:[],must:!!r.must,note:r.note||"",image:r.image||"",status:r.status||"todo",take:r.take||"",shotNote:r.shot_note||"",rec:r});
-async function loadShots(tid,force){if(!tid||shotsLoading.has(tid)||(shotsBy[tid]&&!force))return;shotsLoading.add(tid);
-  try{await ensureFileToken();const r=await pb.collection("shots").getFullList({filter:`task="${tid}"`,sort:"sort,created"});shotsBy[tid]=r.map(mapShot)}catch(e){shotsBy[tid]=shotsBy[tid]||[]}
+async function loadShots(tid,force){if(!tid||shotsLoading.has(tid)||(shotsBy[tid]&&!force))return;if(force&&!navigator.onLine&&shotsBy[tid]){shApplyQueue(tid);return}shotsLoading.add(tid);
+  try{await ensureFileToken();const r=await pb.collection("shots").getFullList({filter:`task="${tid}"`,sort:"sort,created"});shotsBy[tid]=r.map(mapShot);shKeep(tid)}
+  catch(e){shotsBy[tid]=shotsBy[tid]||shCopy(tid)||[]}
+  shApplyQueue(tid);
   shotsLoading.delete(tid);if(S.dlg)rerenderKeep();else render()}
 const shotsOf=tid=>{if(!shotsBy[tid])loadShots(tid);return shotsBy[tid]||[]};
 const shImg=(s,size)=>s.image?pb.files.getURL(s.rec,s.image,{token:fileTok||"",thumb:size||"400x0"}):"";
@@ -96,7 +98,7 @@ function dShots(){const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button c
     <label class="f">${t("shRatio")}<select id="sh-ratio" data-shset="ratio">${SH_RATIOS.map(v=>`<option value="${v}" ${shRatio(k)===v?"selected":""}>${v}</option>`).join("")}</select></label></div>
    ${list.length?`<p class="cap muted">${shSummary(k,list)}</p>`:""}${ok}
    <div class="tabs" role="group">${tb("list",t("shTabList"))}${tb("board",t("shTabBoard"))}${tb("shoot",t("shTabShoot"))}</div>
-   ${body}
+   ${shOfflineBar()}${body}
    <div class="row-acts shtools"><button type="button" class="btn small primary" data-act="sh-edit" data-id="">${t("shAdd")}</button><button type="button" class="btn small" data-act="sh-tpl">${t("shTpl")}</button>
     ${list.length?`<button type="button" class="btn small" data-act="sh-pdf" data-v="board">${t("shPdfBoard")}</button><button type="button" class="btn small" data-act="sh-pdf" data-v="list">${t("shPdfList")}</button>`:""}
     ${list.some(s=>s.gear.length)?`<button type="button" class="btn small" data-act="sh-gear">${t("shGear")}</button>`:""}</div>
@@ -203,13 +205,14 @@ window.addEventListener("submit",e=>{if(!e.target.dataset||e.target.dataset.form
 /* ---------- clicks ---------- */
 const shErr=e=>{const el=document.getElementById("sh-err");const m=(e&&e.response&&e.response.message)||(e&&e.message)||t("error");if(el){el.textContent=m;el.hidden=false}else toast(m)};
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
-  if(!["sh-open","sh-tab","sh-back","sh-edit","sh-mv","sh-st","sh-sb","sh-tpl","sh-pdf","sh-gear","sh-toshots","sh-del","sh-dup","sh-imgrm","tpl-use","tpl-del","tpl-copy","tpl-save"].includes(a))return;
+  if(!["sh-sync","sh-open","sh-tab","sh-back","sh-edit","sh-mv","sh-st","sh-sb","sh-tpl","sh-pdf","sh-gear","sh-toshots","sh-del","sh-dup","sh-imgrm","tpl-use","tpl-del","tpl-copy","tpl-save"].includes(a))return;
   if(a==="sh-edit"&&e.target.closest("[data-act=sh-mv]"))return;
   e.preventDefault();e.stopImmediatePropagation();
   const k=S.dlg&&tasks.find(x=>x.id===S.dlg.id);if(!k)return;
   try{
-    if(a==="sh-open"){S.dlg={type:"shots",id:k.id,tab:b.dataset.v||"list",from:b.dataset.from||"task"};loadShots(k.id,true);render();return}
-    if(a==="sh-tab"){S.dlg.tab=b.dataset.v;render();return}
+    if(a==="sh-open"){S.dlg={type:"shots",id:k.id,tab:b.dataset.v||"list",from:b.dataset.from||"task"};loadShots(k.id,true).then(()=>{if(S.dlg&&S.dlg.tab==="shoot")shPrefetch(k.id)});render();return}
+    if(a==="sh-tab"){S.dlg.tab=b.dataset.v;if(b.dataset.v==="shoot")shPrefetch(k.id);render();return}
+    if(a==="sh-sync"){b.disabled=true;await shFlush(true);render();return}
     if(a==="sh-back"){S.dlg=S.dlg.from==="finish"?{type:"finish",id:k.id}:{type:"task",id:k.id};render();return}
     if(a==="sh-toshots"){S.dlg={type:"shots",id:k.id,tab:S.dlg.tab||"list",from:S.dlg.from};render();return}
     if(a==="sh-edit"){S.dlg={type:"shot",id:k.id,sid:b.dataset.id||"",tab:S.dlg.tab,from:S.dlg.from};render();return}
@@ -220,7 +223,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
       const arr=l.slice();[arr[i],arr[j]]=[arr[j],arr[i]];b.disabled=true;
       await Promise.all(arr.map((s,n)=>s.sort===(n+1)*10?null:pb.collection("shots").update(s.id,{sort:(n+1)*10})));await loadShots(k.id,true);return}
     if(a==="sh-st"){const s=shotsOf(k.id).find(x=>x.id===b.dataset.id);if(!s)return;const v=s.status===b.dataset.v?"todo":b.dataset.v;
-      await pb.collection("shots").update(s.id,{status:v,take:val("stk-"+s.id)||s.take,shot_note:val("stn-"+s.id)||s.shotNote});s.status=v;rerenderKeep();return}
+      const d={status:v,take:val("stk-"+s.id)||s.take,shot_note:val("stn-"+s.id)||s.shotNote};s.status=v;s.take=d.take;s.shotNote=d.shot_note;await shotSave(s,d);rerenderKeep();return}
     if(a==="sh-sb"){b.disabled=true;const r=await pb.send("/api/pc/sb",{method:"POST",body:{task:k.id,action:b.dataset.v}});
       if(b.dataset.v==="ask"){toast(t("shAsked"));b.disabled=false;return}k.sbOkBy=r.by||"";k.sbOkAt=r.at||"";render();if(b.dataset.v==="ok")toast(t("shApproved"));return}
     if(a==="sh-tpl"){S.dlg={type:"shottpl",id:k.id,tab:S.dlg.tab,from:S.dlg.from};shotTpls=null;shotTasks=null;render();return}
@@ -244,7 +247,7 @@ document.addEventListener("change",async e=>{const el=e.target;if(!el.dataset||!
   if(el.dataset.shset){e.stopImmediatePropagation();const f=el.dataset.shset==="target"?{sb_target:parseInt(el.value)||0}:{sb_ratio:el.value};
     try{await pb.collection("tasks").update(k.id,f);if(f.sb_ratio)k.sbRatio=f.sb_ratio;else k.sbTarget=f.sb_target;render()}catch(x){shErr(x)}return}
   if(el.dataset.stake||el.dataset.snote){e.stopImmediatePropagation();const id=el.dataset.stake||el.dataset.snote,s=shotsOf(k.id).find(x=>x.id===id);if(!s)return;
-    try{if(el.dataset.stake){await pb.collection("shots").update(id,{take:el.value.trim()});s.take=el.value.trim()}else{await pb.collection("shots").update(id,{shot_note:el.value.trim()});s.shotNote=el.value.trim()}}catch(x){shErr(x)}}
+    if(el.dataset.stake){s.take=el.value.trim();await shotSave(s,{take:s.take})}else{s.shotNote=el.value.trim();await shotSave(s,{shot_note:s.shotNote})}}
 },true);
 document.addEventListener("submit",async e=>{if(!e.target.dataset||e.target.dataset.form!=="shot")return;e.preventDefault();e.stopImmediatePropagation();
   const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return;const o=readShot(),fileEl=document.getElementById("sh-img"),file=fileEl&&fileEl.files&&fileEl.files[0];
@@ -255,3 +258,33 @@ document.addEventListener("submit",async e=>{if(!e.target.dataset||e.target.data
       await pb.collection("shots").create(shForm(Object.assign({task:k.id,sort:nextSort(k.id),status:"todo"},o),file2))}
     shTouched(k);await loadShots(k.id,true);S.dlg={type:"shots",id:k.id,tab:S.dlg.tab||"list",from:S.dlg.from};render();toast(t("shSaved"))}
   catch(x){if(btn)btn.disabled=false;shErr(x)}},true);
+
+/* ---------- Shoot mode without signal ----------
+   Ticks, takes and notes are saved on the phone first when there is no connection, and sent when it comes back.
+   Each shot list is kept on the phone too, and its pictures are kept by the service worker once shoot mode is opened. */
+Object.assign(T.en,{shOffline:"📴 No connection. {a} changes are saved on this phone and will be sent when you are back online.",shOfflineNo:"📴 No connection. Changes are saved on this phone.",shQueued:"{a} changes waiting to be sent",shSync:"Send now",shSynced:"All changes sent"});
+Object.assign(T.km,{shOffline:"📴 គ្មានការតភ្ជាប់។ ការផ្លាស់ប្តូរ {a} ត្រូវបានរក្សាទុកលើទូរស័ព្ទនេះ ហើយនឹងផ្ញើពេលមានអ៊ីនធឺណិតវិញ។",shOfflineNo:"📴 គ្មានការតភ្ជាប់។ ការផ្លាស់ប្តូរត្រូវបានរក្សាទុកលើទូរស័ព្ទនេះ។",shQueued:"ការផ្លាស់ប្តូរ {a} កំពុងរង់ចាំផ្ញើ",shSync:"ផ្ញើឥឡូវ",shSynced:"បានផ្ញើការផ្លាស់ប្តូរទាំងអស់"});
+const SHQ="pc_shotq";
+const shLS={get:k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set:(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shQueue=()=>shLS.get(SHQ)||{};
+function shKeep(tid){shLS.set("pc_sh_"+tid,(shotsBy[tid]||[]).map(s=>Object.assign({},s,{rec:{id:s.rec.id,collectionId:s.rec.collectionId,collectionName:s.rec.collectionName,image:s.rec.image}})))}
+const shCopy=tid=>{const l=shLS.get("pc_sh_"+tid);return Array.isArray(l)?l:null};
+function shApplyQueue(tid){const q=shQueue();(shotsBy[tid]||[]).forEach(s=>{const d=q[s.id];if(!d)return;if(d.status)s.status=d.status;if(d.take!=null)s.take=d.take;if(d.shot_note!=null)s.shotNote=d.shot_note})}
+/* no answer from the server (status 0): no signal, not a refusal */
+const netErr=e=>!navigator.onLine||!e||!e.status;
+async function shotSave(s,d){const q=shQueue();
+  if(navigator.onLine&&!q[s.id]){try{await pb.collection("shots").update(s.id,d);shKeep(s.task);return}catch(e){if(!netErr(e)){shErr(e);return}}}
+  q[s.id]=Object.assign(q[s.id]||{},d,{task:s.task});shLS.set(SHQ,q);shKeep(s.task);if(navigator.onLine)setTimeout(()=>shFlush(false),3000)}
+let shFlushing=false;
+async function shFlush(loud){const q=shQueue(),ids=Object.keys(q);if(!ids.length||shFlushing||!navigator.onLine)return;shFlushing=true;let sent=0;
+  for(const id of ids){const d=Object.assign({},q[id]);delete d.task;
+    try{await pb.collection("shots").update(id,d);sent++;const cur=shQueue();delete cur[id];shLS.set(SHQ,cur)}
+    catch(e){if(netErr(e))break;const cur=shQueue();delete cur[id];shLS.set(SHQ,cur)}}
+  shFlushing=false;if(sent&&(loud||S.dlg&&S.dlg.type==="shots")){toast(t("shSynced"));if(S.dlg)rerenderKeep()}}
+function shOfflineBar(){const n=Object.keys(shQueue()).length;if(navigator.onLine&&!n)return "";
+  return `<div class="gearwarn shoff"><p>${!navigator.onLine?(n?fill(t("shOffline"),n):t("shOfflineNo")):fill(t("shQueued"),n)}</p>${navigator.onLine&&n?`<div class="row-acts"><button type="button" class="btn small primary" data-act="sh-sync">${t("shSync")}</button></div>`:""}</div>`}
+/* open the pictures once so the service worker keeps them for the day */
+async function shPrefetch(tid){await ensureFileToken();(shotsBy[tid]||[]).forEach(s=>{if(s.image&&s.rec&&s.rec.collectionId)[shImg(s),shImg(s,"800x0")].forEach(u=>fetch(u).catch(()=>{}))})}
+window.addEventListener("online",()=>{shFlush(true);if(S.dlg&&S.dlg.type==="shots")rerenderKeep()});
+window.addEventListener("offline",()=>{if(S.dlg&&S.dlg.type==="shots")rerenderKeep()});
+setInterval(()=>{if(S.me)shFlush(false)},30000);
