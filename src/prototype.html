@@ -931,6 +931,8 @@ function nText(n){
    case "docedit":return fill(t("tDocEdit"),"<b>"+esc(p.name||"")+"</b>",tt);
    case "gearmiss":return fill(t("tGearMiss"),by,tt,esc(p.items||""));
    case "gearback":return fill(t("tGearBack"),"",tt);
+   case "sbask":return fill(t("tSbAsk"),by,tt);
+   case "sbok":return fill(t("tSbOk"),by,tt);
    case "gearlate":return fill(t("tGearLate"),by,tt);
    case "repok":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRok"),by,r?wkLabel(r.wk):"")}
    case "repback":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRback"),by,r?wkLabel(r.wk):"")}

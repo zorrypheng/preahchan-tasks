@@ -57,6 +57,8 @@ onRecordUpdateRequest((e) => {
   if (["share_token", "share_team", "share_public", "share_exp", "share_nofiles", "share_nolinks"].some((f) => String(e.record.get(f)) !== String(o0.get(f)))) {
     if (e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Use the Share button to change sharing.")
   }
+  // storyboard approval changes only through POST /api/pc/sb (managers)
+  if (["sb_ok_by", "sb_ok_at"].some((f) => String(e.record.get(f)) !== String(o0.get(f))) && e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Only a manager can approve the storyboard.")
   // the equipment list of a shoot changes only through POST /api/pc/gear
   if (String(e.record.get("gear")) !== String(o0.get("gear")) && e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Use the Equipment buttons to change the equipment list.")
   // asking to delete a task, or answering such a request
@@ -543,3 +545,40 @@ routerAdd("GET", "/api/pc/gear/status", (e) => {
 cronAdd("pc_gear", "0 * * * *", () => {
   try { require(`${__hooks}/lib/gear.js`).remind($app) } catch (err) { console.log("gear reminders: " + err) }
 })
+
+// ---------- Shot list and storyboard ----------
+// action: ask (ask managers to approve), ok (managers approve), undo (managers take the approval back)
+routerAdd("POST", "/api/pc/sb", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const body = e.requestInfo().body || {}
+  const user = e.app.findRecordById("users", e.auth.id), lang = pc.lang(user)
+  let task
+  try { task = e.app.findRecordById("tasks", String(body.task || "")) } catch (err) { throw new NotFoundError("Task not found.") }
+  if (!pc.taskFull(e.app, user, task)) throw new ForbiddenError(pc.t(lang, "notYours"))
+  const a = String(body.action || "")
+  if (a === "ask") {
+    e.app.findRecordsByFilter("users", "active = true && (role = 'manager' || role = 'assistant' || role = 'admin')", "", 100, 0)
+      .forEach((u) => { if (u.id !== user.id) { try { pc.notify(e.app, u.id, "sbask", { by: user.id, task: task.id }) } catch (err) {} } })
+    return e.json(200, { asked: true })
+  }
+  if (!pc.isMgrRole(user)) throw new ForbiddenError(pc.t(lang, "notAllowed"))
+  pc.setActor(user.id)
+  try {
+    if (a === "ok") {
+      task.set("sb_ok_by", user.id); task.set("sb_ok_at", pc.ict().stamp); e.app.save(task)
+      const plan = pc.planOf(task), who = pc.planPeople([task.getString("assignee")].concat(task.getStringSlice("helpers")))
+      pc.schedStages(e.app).forEach((s) => pc.planPeople(plan[s.id]).forEach((u) => { if (who.indexOf(u) < 0) who.push(u) }))
+      who.forEach((u) => { if (u !== user.id) { try { pc.notify(e.app, u, "sbok", { by: user.id, task: task.id }) } catch (err) {} } })
+    } else if (a === "undo") { task.set("sb_ok_by", ""); task.set("sb_ok_at", ""); e.app.save(task) }
+    else throw new BadRequestError("Unknown action.")
+  } finally { pc.setActor("") }
+  return e.json(200, { by: task.getString("sb_ok_by"), at: task.getString("sb_ok_at") })
+}, $apis.requireAuth("users"))
+// a shot added, changed or removed by someone who is not a manager after approval: the storyboard needs approval again
+onRecordCreateRequest((e) => { e.next(); require(`${__hooks}/lib/pc.js`).shotChanged(e, true) }, "shots")
+onRecordDeleteRequest((e) => { e.next(); require(`${__hooks}/lib/pc.js`).shotChanged(e, true) }, "shots")
+onRecordUpdateRequest((e) => {
+  const o = e.record.original()
+  const content = ["scene", "size", "move", "action", "audio", "dur", "image", "must"].some((f) => String(e.record.get(f)) !== String(o.get(f)))
+  e.next(); require(`${__hooks}/lib/pc.js`).shotChanged(e, content)
+}, "shots")

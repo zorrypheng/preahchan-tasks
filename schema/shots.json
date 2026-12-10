@@ -1,0 +1,11 @@
+{
+  "note": "Shot list and storyboard. See pb_migrations/1766600000_shots.js and src/storyboard.js.",
+  "shots": {
+    "fields": ["task (relation, cascade)", "sort", "scene", "size (wide|medium|close|detail|overhead|pov)", "move (static|pan|tilt|handheld|gimbal|drone|slider|zoom)", "action", "audio", "dur (seconds)", "people", "place", "gear (json [equipment ids])", "must (bool)", "note", "image (protected file, thumbs 400x0 800x0)", "status (todo|shot|retake|skip)", "take", "shot_note"],
+    "rules": "people who can open the task (on it, planned for a stage, creator, managers, the worker's supervisor)",
+    "hooks": "a change to the content (not status/take) by someone who is not a manager clears the task's storyboard approval"
+  },
+  "shot_templates": { "fields": ["name", "ratio", "target", "shots (json)", "by"], "listRule": "logged-in users", "update/deleteRule": "its maker or managers" },
+  "tasks fields added": ["sb_target (seconds)", "sb_ratio (9:16|16:9|1:1|4:5)", "sb_ok_by", "sb_ok_at (only through POST /api/pc/sb, managers)"],
+  "finish": "Finishing a scheduled stage needs every must-have shot marked shot or skip (managers can finish anyway)"
+}
