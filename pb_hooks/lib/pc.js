@@ -34,7 +34,7 @@ const TEXT = {
     kpi: "This week: {n} of {kpi} stages finished · {h} of {cap} hours logged.",
     meet: "Meeting with <b>{client}</b> today: {title}", shootWeek: "🎬 <b>Shooting schedule · {a} – {b}</b>", shootNone: "No shoots planned next week.",
     shootUnsched: "⚠️ <b>Not scheduled yet:</b>", shootAdded: "➕ New shoot: <b>{t}</b> · {w}", shootMoved: "🔄 Shoot changed: <b>{t}</b> → {w}", shootRemoved: "❌ Shoot removed: <b>{t}</b> (was {w})",
-    shootTomorrow: "🎬 Tomorrow {time} shoot: <b>{title}</b>{place}{bring}", shootToday: "🎬 Shoots today:", groupOk: "✅ This group is connected. The shooting schedule will be posted here every Sunday at 18:00.", groupBad: "That code is wrong or has expired. Make a new one in Settings → Telegram group.", postToday: "📣 Post today: <b>{title}</b> · {time} · {pf}", teamlog: "{by} finished {s} for the team on <b>{title}</b> · you: {h} h. If that's wrong, fix it in the app today.", teamSame: "Everyone on this stage gets the same hours.", badDay: "Pick a day from the last {n} days, not in the future.", docedit: "✏️ {name} edited the description of <b>{title}</b> through the shared link.", projectsH: "Your projects:", lateN: "{n} overdue", finish: "Finish: {s}", turn: "{by} finished {prev}. Your turn: <b>{title}</b> · {s}\nDue {due}",
+    shootTomorrow: "🎬 Tomorrow {time} shoot: <b>{title}</b>{place}{bring}", shootToday: "🎬 Shoots today:", groupOk: "✅ This group is connected. The shooting schedule will be posted here every Sunday at 18:00.", groupBad: "That code is wrong or has expired. Make a new one in Settings → Telegram group.", postToday: "📣 Post today: <b>{title}</b> · {time} · {pf}", teamlog: "{by} finished {s} for the team on <b>{title}</b> · you: {h} h. If that's wrong, fix it in the app today.", teamSame: "Everyone on this stage gets the same hours.", badDay: "Pick a day from the last {n} days, not in the future.", docedit: "✏️ {name} edited the description of <b>{title}</b> through the shared link.", gearmiss: "🎒 {by} checked in the equipment of <b>{title}</b>. Not right: {items}", gearback: "🎒 Please check in the equipment you took for <b>{title}</b>: in the task, under Equipment → Check in.", gearlate: "🎒 Equipment for <b>{title}</b> is still out ({by}). The shoot was {day}.", gearOut: "Check in the equipment first (in the task, under Equipment). A manager can finish anyway.", gearIsOut: "The equipment is out. Check it in first.", gearNotOut: "This equipment is not checked out.", gearWhoIn: "Only the person who checked it out, or a manager, can check it in.", gearNone: "Tick at least one item.", gearBadItem: "An item on the list no longer exists. Open the list again.", projectsH: "Your projects:", lateN: "{n} overdue", finish: "Finish: {s}", turn: "{by} finished {prev}. Your turn: <b>{title}</b> · {s}\nDue {due}",
     pickInApp: "Open the app to choose who does the next stage.", finishedStage: "Finished {s} · {h} h logged", finishedRec: "Finished {s}",
     nudge: "Today you logged {h} h across {n} stages.", nudgeNone: "You haven't logged any hours today. Anything missing?", nudgeOk: "Thanks! Anything missing? You can still log it in the app.",
     hoursNeeded: "Enter the hours you spent.", nextNeeded: "Choose who does the next stage.", notYours: "Only the person on this stage, or a manager, can finish it.",
@@ -71,7 +71,7 @@ const TEXT = {
     kpi: "សប្តាហ៍នេះ៖ បានបញ្ចប់ {n} នៃ {kpi} ដំណាក់កាល · បានកត់ត្រា {h} នៃ {cap} ម៉ោង។",
     meet: "ប្រជុំជាមួយ <b>{client}</b> ថ្ងៃនេះ៖ {title}", shootWeek: "🎬 <b>កាលវិភាគថត · {a} – {b}</b>", shootNone: "គ្មានការថតគ្រោងទុកសប្តាហ៍ក្រោយ។",
     shootUnsched: "⚠️ <b>មិនទាន់កំណត់ថ្ងៃ៖</b>", shootAdded: "➕ ការថតថ្មី៖ <b>{t}</b> · {w}", shootMoved: "🔄 ផ្លាស់ប្តូរការថត៖ <b>{t}</b> → {w}", shootRemoved: "❌ លុបការថត៖ <b>{t}</b> (ពីមុន {w})",
-    shootTomorrow: "🎬 ថ្ងៃស្អែក {time} ថត៖ <b>{title}</b>{place}{bring}", shootToday: "🎬 ការថតថ្ងៃនេះ៖", groupOk: "✅ ក្រុមនេះបានភ្ជាប់។ កាលវិភាគថតនឹងផ្ញើនៅទីនេះរៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង 18:00។", groupBad: "លេខកូដខុស ឬផុតកំណត់។ បង្កើតថ្មីនៅ ការកំណត់ → ក្រុម Telegram។", postToday: "📣 ប៉ុស្តិ៍ថ្ងៃនេះ៖ <b>{title}</b> · {time} · {pf}", teamlog: "{by} បានបញ្ចប់ {s} ជំនួសក្រុមលើ <b>{title}</b> · អ្នក៖ {h} ម៉ោង។ បើខុស សូមកែក្នុងកម្មវិធីថ្ងៃនេះ។", teamSame: "អ្នកទាំងអស់ក្នុងដំណាក់កាលនេះទទួលម៉ោងដូចគ្នា។", badDay: "សូមជ្រើសថ្ងៃក្នុងរយៈ {n} ថ្ងៃចុងក្រោយ មិនមែនថ្ងៃអនាគតទេ។", docedit: "✏️ {name} បានកែការពិពណ៌នានៃ <b>{title}</b> តាមតំណដែលបានចែករំលែក។", projectsH: "គម្រោងរបស់អ្នក៖", lateN: "ហួសកំណត់ {n}", finish: "បញ្ចប់៖ {s}", turn: "{by} បានបញ្ចប់ {prev}។ វេនរបស់អ្នក៖ <b>{title}</b> · {s}\nកំណត់ {due}",
+    shootTomorrow: "🎬 ថ្ងៃស្អែក {time} ថត៖ <b>{title}</b>{place}{bring}", shootToday: "🎬 ការថតថ្ងៃនេះ៖", groupOk: "✅ ក្រុមនេះបានភ្ជាប់។ កាលវិភាគថតនឹងផ្ញើនៅទីនេះរៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង 18:00។", groupBad: "លេខកូដខុស ឬផុតកំណត់។ បង្កើតថ្មីនៅ ការកំណត់ → ក្រុម Telegram។", postToday: "📣 ប៉ុស្តិ៍ថ្ងៃនេះ៖ <b>{title}</b> · {time} · {pf}", teamlog: "{by} បានបញ្ចប់ {s} ជំនួសក្រុមលើ <b>{title}</b> · អ្នក៖ {h} ម៉ោង។ បើខុស សូមកែក្នុងកម្មវិធីថ្ងៃនេះ។", teamSame: "អ្នកទាំងអស់ក្នុងដំណាក់កាលនេះទទួលម៉ោងដូចគ្នា។", badDay: "សូមជ្រើសថ្ងៃក្នុងរយៈ {n} ថ្ងៃចុងក្រោយ មិនមែនថ្ងៃអនាគតទេ។", docedit: "✏️ {name} បានកែការពិពណ៌នានៃ <b>{title}</b> តាមតំណដែលបានចែករំលែក។", gearmiss: "🎒 {by} បានប្រគល់ឧបករណ៍នៃ <b>{title}</b>។ មិនត្រឹមត្រូវ៖ {items}", gearback: "🎒 សូមប្រគល់ឧបករណ៍ដែលអ្នកបានយកសម្រាប់ <b>{title}</b>៖ ក្នុងភារកិច្ច ផ្នែក ឧបករណ៍ → ប្រគល់។", gearlate: "🎒 ឧបករណ៍សម្រាប់ <b>{title}</b> នៅមិនទាន់ប្រគល់ ({by})។ ការថតគឺ {day}។", gearOut: "សូមប្រគល់ឧបករណ៍ជាមុនសិន (ក្នុងភារកិច្ច ផ្នែក ឧបករណ៍)។ អ្នកគ្រប់គ្រងអាចបញ្ចប់ដដែល។", gearIsOut: "ឧបករណ៍កំពុងនៅខាងក្រៅ។ សូមប្រគល់ជាមុនសិន។", gearNotOut: "ឧបករណ៍នេះមិនទាន់បានយកចេញទេ។", gearWhoIn: "មានតែអ្នកដែលបានយកចេញ ឬអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលអាចប្រគល់។", gearNone: "សូមធីកយ៉ាងហោចណាស់មួយ។", gearBadItem: "ឧបករណ៍មួយក្នុងបញ្ជីលែងមានហើយ។ សូមបើកបញ្ជីម្តងទៀត។", projectsH: "គម្រោងរបស់អ្នក៖", lateN: "ហួសកំណត់ {n}", finish: "បញ្ចប់៖ {s}", turn: "{by} បានបញ្ចប់ {prev}។ វេនរបស់អ្នក៖ <b>{title}</b> · {s}\nកំណត់ {due}",
     pickInApp: "បើកកម្មវិធីដើម្បីជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", finishedStage: "បានបញ្ចប់ {s} · បានកត់ត្រា {h} ម៉ោង", finishedRec: "បានបញ្ចប់ {s}",
     nudge: "ថ្ងៃនេះអ្នកបានកត់ត្រា {h} ម៉ោង ក្នុង {n} ដំណាក់កាល។", nudgeNone: "ថ្ងៃនេះអ្នកមិនទាន់កត់ត្រាម៉ោងទេ។ មានអ្វីខ្វះទេ?", nudgeOk: "អរគុណ! មានអ្វីខ្វះទេ? អ្នកនៅតែអាចកត់ត្រាក្នុងកម្មវិធី។",
     hoursNeeded: "សូមបញ្ចូលម៉ោងដែលអ្នកបានចំណាយ។", nextNeeded: "សូមជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", notYours: "មានតែអ្នកនៅដំណាក់កាលនេះ ឬអ្នកគ្រប់គ្រងទេ ដែលអាចបញ្ចប់វាបាន។",
@@ -367,6 +367,10 @@ module.exports = {
     let allowed = worker === actor.id || helpers.indexOf(actor.id) >= 0 || role === "admin" || role === "manager" || role === "assistant"
     if (!allowed && role === "supervisor") { try { allowed = app.findRecordById("users", worker).getStringSlice("supervisors").indexOf(actor.id) >= 0 } catch (e) {} }
     if (!allowed) throw new ForbiddenError(this.t(lang, "notYours"))
+    // equipment taken for this shoot must be checked in first; managers can finish anyway
+    if (cur.getBool("scheduled") && !this.isMgrRole(actor)) {
+      const g = jsonOf(task, "gear"); if (g && g[cur.id] && g[cur.id].state === "out") throw new BadRequestError(this.t(lang, "gearOut"))
+    }
     const mode = this.hoursMode(app, cur, flow)
     const clean = (h) => { h = Math.round((parseFloat(h) || 0) * 100) / 100; return mode === "none" ? 0 : h }
     // who gets a log: the list sent by the app, or everyone on the stage with the same hours (Telegram, extension)
@@ -479,7 +483,9 @@ module.exports = {
       st.forEach((s) => {
         const x = sc[s.id]; if (!x || !x.at) return
         const d = String(x.at).slice(0, 10); if (d < a || d > b || !this.stageAhead(app, k, s.id)) return
-        out.push({ task: k, stage: s, at: String(x.at), end: String(x.end || ""), place: String(x.place || ""), bring: String(x.bring || ""), people: this.stagePeople(k, s.id) })
+        let gear = ""
+        try { gear = require(`${__hooks}/lib/gear.js`).text(k, s.id) } catch (e) {}
+        out.push({ task: k, stage: s, at: String(x.at), end: String(x.end || ""), place: String(x.place || ""), bring: String(x.bring || ""), gear: gear, people: this.stagePeople(k, s.id) })
       })
     })
     return out.sort((x, y) => x.at.localeCompare(y.at))
@@ -500,7 +506,7 @@ module.exports = {
     let client = ""
     try { if (s.task.getString("client")) client = app.findRecordById("clients", s.task.getString("client")).getString("name") } catch (e) {}
     return " • " + (time || "—") + " <b>" + esc(s.task.getString("title")) + "</b>" + (client ? " · " + esc(client) : "") + (s.place ? " (" + esc(s.place) + ")" : "") +
-      (s.people.length ? " — " + esc(this.names(app, s.people)) : "") + (s.bring ? "\n   🎒 " + esc(s.bring) : "")
+      (s.people.length ? " — " + esc(this.names(app, s.people)) : "") + (s.bring ? "\n   🎒 " + esc(s.bring) : "") + (s.gear ? "\n   🧰 " + esc(s.gear) : "")
   },
   dayLabel(d, lang) {
     const dt = new Date(d + "T00:00:00Z")
@@ -525,7 +531,7 @@ module.exports = {
   shootReminders(app) {
     const tomorrow = this.addDays(this.ict().date, 1)
     this.shootsBetween(app, tomorrow, tomorrow).forEach((s) => s.people.forEach((u) => {
-      try { this.notify(app, u, "shoot", { task: s.task.id, stage: s.stage.id, at: s.at, end: s.end, place: s.place, bring: s.bring }) } catch (e) {}
+      try { this.notify(app, u, "shoot", { task: s.task.id, stage: s.stage.id, at: s.at, end: s.end, place: s.place, bring: s.bring, gear: s.gear }) } catch (e) {}
     }))
   },
   // a shoot in the next 7 days was added, moved or removed: tell the group
@@ -657,6 +663,11 @@ module.exports = {
     } else if (kind === "docedit") {
       const k = task(); if (!k) return
       text = fill(this.t(lang, "docedit"), { name: esc(data.name || ""), title: esc(k.getString("title")) })
+    } else if (kind === "gearmiss" || kind === "gearback" || kind === "gearlate") {
+      const k = task(); if (!k) return
+      let day = ""
+      try { day = this.shortDate(String((this.schedOf(k)[data.stage] || {}).at || "").slice(0, 10)) } catch (e) {}
+      text = fill(this.t(lang, kind), { by: by, title: esc(k.getString("title")), items: esc(data.items || ""), day: day })
     } else if (kind === "repdue") {
       text = fill(this.t(lang, "repdue"), { week: this.weekLabel(data.week || "") })
     } else if (kind === "meet") {
@@ -665,7 +676,7 @@ module.exports = {
       text = fill(this.t(lang, "meet"), { client: esc(client), title: esc(data.title || "") })
     } else if (kind === "shoot") {
       const k = task(); if (!k) return
-      text = fill(this.t(lang, "shootTomorrow"), { time: String(data.at || "").slice(11, 16) + (data.end ? "–" + data.end : ""), title: esc(k.getString("title")), place: data.place ? " (" + esc(data.place) + ")" : "", bring: data.bring ? "\n🎒 " + esc(data.bring) : "" })
+      text = fill(this.t(lang, "shootTomorrow"), { time: String(data.at || "").slice(11, 16) + (data.end ? "–" + data.end : ""), title: esc(k.getString("title")), place: data.place ? " (" + esc(data.place) + ")" : "", bring: (data.bring ? "\n🎒 " + esc(data.bring) : "") + (data.gear ? "\n🧰 " + esc(data.gear) : "") })
     } else if (kind === "post") {
       const k = task(); if (!k) return
       const pf = (data.platforms || []).map((p) => this.PLATFORM[p] || p).join(" + ")

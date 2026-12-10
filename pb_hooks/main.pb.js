@@ -57,6 +57,8 @@ onRecordUpdateRequest((e) => {
   if (["share_token", "share_team", "share_public", "share_exp", "share_nofiles", "share_nolinks"].some((f) => String(e.record.get(f)) !== String(o0.get(f)))) {
     if (e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Use the Share button to change sharing.")
   }
+  // the equipment list of a shoot changes only through POST /api/pc/gear
+  if (String(e.record.get("gear")) !== String(o0.get("gear")) && e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Use the Equipment buttons to change the equipment list.")
   // asking to delete a task, or answering such a request
   const after = pc.delRequestCheck(e.app, e.record, e.auth)
   e.next()
@@ -516,3 +518,28 @@ routerAdd("POST", "/api/pc/doc-share", (e) => {
   try { e.app.save(task) } finally { pc.setActor("") }
   return e.json(200, { token: task.getString("share_token"), team: team, public: pub, exp: exp, files: !task.getBool("share_nofiles"), links: !task.getBool("share_nolinks") })
 }, $apis.requireAuth("users"))
+
+// ---------- Equipment for shoots ----------
+// action: save (packing list), out (check out), in (check in), item (managers; do: fixed / found / repair / lost)
+routerAdd("POST", "/api/pc/gear", (e) => {
+  const gear = require(`${__hooks}/lib/gear.js`), pc = require(`${__hooks}/lib/pc.js`)
+  const body = e.requestInfo().body || {}
+  const user = e.app.findRecordById("users", e.auth.id)
+  pc.setActor(user.id)
+  try {
+    const a = String(body.action || "")
+    if (a === "save") return e.json(200, { gear: gear.save(e.app, user, body) })
+    if (a === "out") return e.json(200, { gear: gear.checkout(e.app, user, body) })
+    if (a === "in") return e.json(200, { gear: gear.checkin(e.app, user, body) })
+    if (a === "item") return e.json(200, gear.item(e.app, user, body))
+    throw new BadRequestError("Unknown action.")
+  } finally { pc.setActor("") }
+}, $apis.requireAuth("users"))
+// who has what now, and the shoots it is booked for
+routerAdd("GET", "/api/pc/gear/status", (e) => {
+  return e.json(200, require(`${__hooks}/lib/gear.js`).status(e.app))
+}, $apis.requireAuth("users"))
+// every hour: check-in reminders (2 hours after the shoot) and, from 08:00 the next day, a note to managers
+cronAdd("pc_gear", "0 * * * *", () => {
+  try { require(`${__hooks}/lib/gear.js`).remind($app) } catch (err) { console.log("gear reminders: " + err) }
+})

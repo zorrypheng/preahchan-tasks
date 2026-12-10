@@ -1,0 +1,16 @@
+{
+  "note": "Equipment for shoots. See pb_migrations/1766500000_equipment.js and pb_hooks/lib/gear.js.",
+  "equipment": {
+    "fields": ["name (text)", "category (camera|lens|light|audio|stand|power|props|other)", "qty (number we own)", "code (text)", "note (text)", "repair (number in repair)", "lost (number lost)"],
+    "listRule": "logged-in users", "create/update/deleteRule": "admin, manager, assistant"
+  },
+  "gear_kits": {
+    "fields": ["name (text)", "items (json [{eq, qty}])", "extras (json [{name, qty}])"],
+    "listRule": "logged-in users", "create/update/deleteRule": "admin, manager, assistant"
+  },
+  "gear_log": {
+    "fields": ["equipment (relation, cascade)", "task (relation tasks)", "title (task title)", "user (relation users)", "action (out|in|missing|damaged|fixed|found|repair|lost)", "qty", "note", "at (Cambodia time stamp)"],
+    "listRule": "logged-in users", "createRule": null, "note": "written only by the server"
+  },
+  "tasks field added": "gear (json { stageId: { items: [{eq, name, qty, back, bad, note}], extras: [{name, qty, back, note}], state: plan|out|back, by, at, out_by, out_at, in_by, in_at, miss, dmg, r1, r2 } }), written only by POST /api/pc/gear"
+}

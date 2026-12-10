@@ -550,3 +550,17 @@
 .doclink img{width:96px;height:64px;object-fit:cover;border-radius:8px;flex:none}
 .docdl{justify-content:flex-start;align-items:center;flex-wrap:wrap}.docdl .spacer{flex:1}
 a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+/* equipment for shoots */
+.gearbox{border-top:1px dashed #e0702a;padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.gearhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gearhead .chip{margin:0}
+.gearlist{margin:0;font-size:14px;line-height:22px}
+.gearwarn{border:2px solid var(--overdue);border-radius:var(--r-md);padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--overdue-soft)}.gearwarn p{margin:0;font-weight:600;color:var(--overdue)}
+.gcat{display:flex;flex-direction:column;gap:4px}
+.gitem{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.gitem label.c{align-items:flex-start}.gitem input[type=number]{width:76px}
+.gxrow{display:grid;grid-template-columns:minmax(0,1fr) 64px auto;gap:6px;align-items:center;margin-bottom:6px}
+.gearticks{display:flex;flex-direction:column;gap:6px}
+.ginrow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.ginnums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eqcat{margin:16px 0 4px;font-size:15px}
+.outrow{cursor:default}
