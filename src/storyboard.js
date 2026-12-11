@@ -90,7 +90,7 @@ function dShots(){const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button c
   const tb=(v,l)=>`<button data-act="sh-tab" data-v="${v}" aria-pressed="${tab===v}">${l}</button>`;
   const done=list.filter(s=>s.status==="shot"||s.status==="skip").length;
   let body="";
-  if(!shotsBy[k.id])body=`<p class="muted">…</p>`;
+  if(!shotsBy[k.id])body=`<div class="shlist">${[1,2,3].map(()=>`<div class="skelrow">${skel("96px",60)}<span style="flex:1;display:grid;gap:8px">${skel("40%",14)}${skel("75%",12)}</span></div>`).join("")}</div>`;
   else if(!list.length)body=`<p class="muted">${t("shNone")}</p>`;
   else if(tab==="list")body=`<div class="shlist">${list.map((s,i)=>shRow(s,i,list.length)).join("")}</div>`;
   else if(tab==="board")body=`<div class="shboard ${shRatio(k)==="9:16"?"tall":""}">${list.map(shFrame).join("")}</div>`;

@@ -1068,6 +1068,30 @@ nav.nav .sblogo,nav.nav .sbmini{display:none}
 }
 @keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:900px){html.navmini nav.nav .nghead .ncount{display:none}}
+/* calmer stage chips: neutral pill with a coloured dot */
+.chip.stg{background:var(--surface-raised);color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.chip.stg.overdue{border-color:var(--overdue);color:var(--overdue)}
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+/* stage dots on task cards */
+.sdots{display:flex;gap:4px;margin:4px 0 2px}
+.sdots i{width:18px;height:5px;border-radius:3px;background:var(--line)}
+.sdots i.done{background:var(--ink-muted);opacity:.45}
+.sdots i.cur{width:26px}
+/* ⋯ menu on cards */
+details.more{position:relative}
+details.more>summary{list-style:none;min-width:36px;display:inline-flex;align-items:center;justify-content:center}
+details.more>summary::-webkit-details-marker{display:none}
+.moremenu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:5;display:flex;flex-direction:column;gap:4px;min-width:180px;padding:6px;background:var(--surface-raised);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-lg)}
+.moremenu .btn{justify-content:flex-start;border:0;text-align:left;width:100%}
+.spcard[data-spcard]{cursor:pointer;transition:box-shadow .15s}
+.spcard[data-spcard]:hover{box-shadow:var(--sh-md)}
+/* loading placeholders */
+.skel{display:block;border-radius:6px;background:linear-gradient(90deg,var(--line) 25%,var(--surface) 50%,var(--line) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}
+.skelrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+@keyframes skel{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.sdot[class*="sc-"],.sdots i.cur{background:currentColor!important}
+.sdots i.cur.sc-navy{color:var(--brand)}
 </style>
 
 </head>
@@ -5195,7 +5219,7 @@ function dShots(){const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button c
   const tb=(v,l)=>`<button data-act="sh-tab" data-v="${v}" aria-pressed="${tab===v}">${l}</button>`;
   const done=list.filter(s=>s.status==="shot"||s.status==="skip").length;
   let body="";
-  if(!shotsBy[k.id])body=`<p class="muted">…</p>`;
+  if(!shotsBy[k.id])body=`<div class="shlist">${[1,2,3].map(()=>`<div class="skelrow">${skel("96px",60)}<span style="flex:1;display:grid;gap:8px">${skel("40%",14)}${skel("75%",12)}</span></div>`).join("")}</div>`;
   else if(!list.length)body=`<p class="muted">${t("shNone")}</p>`;
   else if(tab==="list")body=`<div class="shlist">${list.map((s,i)=>shRow(s,i,list.length)).join("")}</div>`;
   else if(tab==="board")body=`<div class="shboard ${shRatio(k)==="9:16"?"tall":""}">${list.map(shFrame).join("")}</div>`;
@@ -5568,14 +5592,18 @@ function spCard(x){const k=x.k,c=spCount(k.id),g=gearOfTask(k,x.s.id),st=g&&g.st
   const gearBtn=x.ahead||st==="out"?(st==="out"?((g.out_by===S.me||isTaskMgr(me()))?`<button class="btn small" data-act="gear-in" data-id="${k.id}" data-sid="${x.s.id}" data-from="page">${t("gearInB")}</button>`:"")
     :st==="plan"&&(g.items||[]).length+(g.extras||[]).length?`<button class="btn small" data-act="gear-out" data-id="${k.id}" data-sid="${x.s.id}" data-from="page">${t("gearOutB")}</button>`
     :`<button class="btn small" data-act="gear-list" data-id="${k.id}" data-sid="${x.s.id}" data-from="page">${t("spGear")}</button>`):"";
-  return `<div class="spcard ${x.ahead?"":"past"}">
+  const loading=!spStats&&!shotsBy[k.id];
+  const main=c.n?`<button class="btn small primary" data-act="sp-shots" data-id="${k.id}" data-v="${x.ahead?"shoot":"list"}">${t(x.ahead?"spShoot":"spList")}</button>`
+    :x.ahead&&!loading?`<button class="btn small primary" data-act="sp-shots" data-id="${k.id}" data-v="list">${t("spMake")}</button>`:"";
+  const gearOut=st==="out"&&gearBtn?gearBtn:"";
+  const more=[c.n&&x.ahead?`<button class="btn small" data-act="sp-shots" data-id="${k.id}" data-v="list">${t("spList")}</button>`:"",gearOut?"":gearBtn,`<button class="btn small" data-act="sp-task" data-id="${k.id}">${t("spTask")}</button>`].filter(Boolean);
+  return `<div class="spcard ${x.ahead?"":"past"}" data-spcard="${k.id}">
    <div class="sptime num">${x.time?esc(x.time)+(x.end?`<br><span class="cap muted">${esc(x.end)}</span>`:""):"—"}</div>
-   <div class="spmain"><div><b>${esc(k.title)}</b>${k.client?` <span class="cap muted">· ${esc(C(k.client))}</span>`:""} <span class="chip sc-${x.s.color||"gray"}">🎬 ${esc(nm(x.s))}</span>${x.ahead?"":` <span class="chip done">${t("spFinished")}</span>`}</div>
+   <div class="spmain"><div><b>${esc(k.title)}</b>${k.client?` <span class="cap muted">· ${esc(C(k.client))}</span>`:""} <span class="chip stg"><i class="sdot sc-${x.s.color||"gray"}"></i>🎬 ${esc(nm(x.s))}</span>${x.ahead?"":` <span class="chip done">${t("spFinished")}</span>`}</div>
     <div class="cap muted">${[x.place?"📍 "+esc(x.place):"",x.people.map(id=>esc((U(id)||{name:"?"}).name)).join(", ")].filter(Boolean).join(" · ")}${x.ahead&&k.stage!==x.s.id&&ST(k.stage)?` · ${fill(t("spStage"),esc(nm(ST(k.stage))))}`:""}</div>
-    ${c.n?`<div class="spprog"><div class="shprog"><div style="width:${pct}%"></div></div><span class="cap"><b>${fill(t("spShots"),c.done,c.n)}</b>${c.must?` · ${fill(t("spMust"),c.mustDone,c.must)}`:""}${c.retake?` · <span class="late">${fill(t("spRetake"),c.retake)}</span>`:""}</span></div>`:`<div class="cap muted">${t("spNoShots")}</div>`}
+    ${loading?`<div class="spprog">${skel("100%",10)}${skel("40%",12)}</div>`:c.n?`<div class="spprog"><div class="shprog"><div style="width:${pct}%"></div></div><span class="cap"><b>${fill(t("spShots"),c.done,c.n)}</b>${c.must?` · ${fill(t("spMust"),c.mustDone,c.must)}`:""}${c.retake?` · <span class="late">${fill(t("spRetake"),c.retake)}</span>`:""}</span></div>`:`<div class="cap muted">${t("spNoShots")}</div>`}
     ${sb||gearChip?`<div class="spchips">${sb}${gearChip}</div>`:""}
-    <div class="row-acts spacts">${c.n?`<button class="btn small primary" data-act="sp-shots" data-id="${k.id}" data-v="shoot">${t("spShoot")}</button><button class="btn small" data-act="sp-shots" data-id="${k.id}" data-v="list">${t("spList")}</button>`
-      :x.ahead?`<button class="btn small" data-act="sp-shots" data-id="${k.id}" data-v="list">${t("spMake")}</button>`:""}${gearBtn}<button class="btn small" data-act="sp-task" data-id="${k.id}">${t("spTask")}</button></div></div></div>`}
+    <div class="row-acts spacts">${main}${gearOut}<details class="more"><summary class="btn small" aria-label="${t("nMore")}">⋯</summary><div class="moremenu">${more.join("")}</div></details></div></div></div>`}
 function vShooting(){if(!spStats)spLoad();if(typeof gearReady==="function")gearReady();
   const tab=S.spTab||"up";let list=spShoots();
   const others=list.some(x=>!x.people.includes(S.me)),mine=others&&S.spWho!=="all";if(mine)list=list.filter(x=>x.people.includes(S.me));
@@ -5594,6 +5622,10 @@ function vShooting(){if(!spStats)spLoad();if(typeof gearReady==="function")gearR
    <p class="muted">${fill(t("spWeek"),wk.length,wc.d,wc.n)}</p>
    <div class="calfil">${others?`<div class="tabs" role="group">${tb("spWho","me",t("spMine"))}${tb("spWho","all",t("spAll"))}</div>`:""}<div class="tabs" role="group">${tb("spTab","up",t("spUp"))}${tb("spTab","past",t("spPast"))}</div></div>
    ${body||`<p class="muted">${t("spNone")}</p>`}`}
+/* tapping the card (not a button) opens the task; a click elsewhere closes open ⋯ menus */
+document.addEventListener("click",e=>{document.querySelectorAll("details.more[open]").forEach(d=>{if(!d.contains(e.target))d.open=false});
+  const c=e.target.closest("[data-spcard]");if(!c||e.target.closest("button,a,summary,details,input,select"))return;
+  e.preventDefault();e.stopImmediatePropagation();S.dlg={type:"task",id:c.dataset.spcard};render()},true);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
   if(a==="nav"&&b.dataset.v==="shooting"){spStats=null;return}
   if(!["sp-f","sp-shots","sp-task"].includes(a))return;e.preventDefault();e.stopImmediatePropagation();
@@ -5686,6 +5718,29 @@ function vMyDay(){const m=me(),uid=S.me;if(typeof spStats!=="undefined"&&!spStat
      ${week.length?`<div class="mdweek">${week.map(x=>{const c=spCount(x.k.id);return `<button class="mdline" data-act="open" data-id="${x.k.id}"><span class="num"><b>${esc(spDay(x.day))}</b> ${esc(x.time)}</span><span>${esc(x.k.title)}</span><span class="cap muted">${c.n?fill(t("spShots"),c.done,c.n):t("spNoShots")}</span></button>`}).join("")}</div>`:`<p class="muted">${t("mdNoWeek")}</p>`}</section>
     <section class="mdcol"><div class="mdh"><h2>${t("mdTasks")} <span class="muted num">${open.length}</span></h2><button class="btn small" data-act="nav" data-v="tasks">${t("mdAllTasks")}</button></div>
      ${list.length?`<div class="list">${list.map(k=>taskCard(k,false)).join("")}</div>`:`<p class="muted">${t("mdNoTasks")}</p>`}</section></div>`}
+
+/* ---------- UI polish: readable due dates, stage dots on task cards, calmer stage chips, loading placeholders ---------- */
+Object.assign(T.en,{dueIn:"Due in {a} days",dueWd:"Due {a}"});
+Object.assign(T.km,{dueIn:"កំណត់ក្នុង {a} ថ្ងៃទៀត",dueWd:"កំណត់ {a}"});
+/* "Due in 3 days" / "Due Fri" for the coming week, the date further out */
+function dueText(k){
+  if(k.status==="done")return t("doneOn")+" "+fmt(k.doneAt);
+  if(!k.due)return "";
+  const d=Math.round((new Date(k.due+"T00:00")-new Date(TODAY+"T00:00"))/864e5);
+  if(d===0)return t("dueToday");if(d===1)return t("dueTom");
+  if(d===-1)return t("dayLate");if(d<0)return (-d)+" "+t("daysLate");
+  if(d<=6)return fill(t("dueWd"),new Date(k.due+"T00:00").toLocaleDateString(S.lang==="km"?"km-KH":"en-GB",{weekday:"short"}))+` <span class="muted">· ${fill(t("dueIn"),d)}</span>`;
+  return t("dueOn")+" "+fmt(k.due);
+}
+/* stage chip: a coloured dot + name, so only late / problem items are loud */
+function stageChip(k){const s=ST(k.stage);if(!s){const x=stat(k);return `<span class="chip ${x}">${t(x)}</span>`}
+  return `<span class="chip stg ${stat(k)==="overdue"?"overdue":""}"><i class="sdot sc-${s.color||"gray"}"></i>${esc(nm(s))}</span>`}
+/* one dot per stage on the task card, the current one filled */
+function stageDots(k){if(k.status==="done"||typeof taskFlowOf!=="function")return "";const f=taskFlowOf(k);if(f.length<2)return "";
+  const i=f.findIndex(s=>s.id===k.stage);
+  return `<span class="sdots" title="${esc(f.map(s=>nm(s)).join(" → "))}" aria-label="${esc(fill(t("stepOf")||"{a}/{b}",i+1,f.length))}">${f.map((s,j)=>`<i class="${j<i?"done":j===i?"cur sc-"+(s.color||"gray"):""}"></i>`).join("")}</span>`}
+{const _tc=taskCard;taskCard=function(k,w){return _tc(k,w).replace("</h3>","</h3>"+stageDots(k))}}
+const skel=(w,h)=>`<span class="skel" style="width:${w||"100%"};height:${h||12}px"></span>`;
 
 /* ---------- Don't lose typing: clicking outside a form or pressing Escape asks first ----------
    A form counts as changed once something is typed or picked in it. Fields that save on their own

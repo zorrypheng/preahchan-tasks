@@ -33,14 +33,18 @@ function spCard(x){const k=x.k,c=spCount(k.id),g=gearOfTask(k,x.s.id),st=g&&g.st
   const gearBtn=x.ahead||st==="out"?(st==="out"?((g.out_by===S.me||isTaskMgr(me()))?`<button class="btn small" data-act="gear-in" data-id="${k.id}" data-sid="${x.s.id}" data-from="page">${t("gearInB")}</button>`:"")
     :st==="plan"&&(g.items||[]).length+(g.extras||[]).length?`<button class="btn small" data-act="gear-out" data-id="${k.id}" data-sid="${x.s.id}" data-from="page">${t("gearOutB")}</button>`
     :`<button class="btn small" data-act="gear-list" data-id="${k.id}" data-sid="${x.s.id}" data-from="page">${t("spGear")}</button>`):"";
-  return `<div class="spcard ${x.ahead?"":"past"}">
+  const loading=!spStats&&!shotsBy[k.id];
+  const main=c.n?`<button class="btn small primary" data-act="sp-shots" data-id="${k.id}" data-v="${x.ahead?"shoot":"list"}">${t(x.ahead?"spShoot":"spList")}</button>`
+    :x.ahead&&!loading?`<button class="btn small primary" data-act="sp-shots" data-id="${k.id}" data-v="list">${t("spMake")}</button>`:"";
+  const gearOut=st==="out"&&gearBtn?gearBtn:"";
+  const more=[c.n&&x.ahead?`<button class="btn small" data-act="sp-shots" data-id="${k.id}" data-v="list">${t("spList")}</button>`:"",gearOut?"":gearBtn,`<button class="btn small" data-act="sp-task" data-id="${k.id}">${t("spTask")}</button>`].filter(Boolean);
+  return `<div class="spcard ${x.ahead?"":"past"}" data-spcard="${k.id}">
    <div class="sptime num">${x.time?esc(x.time)+(x.end?`<br><span class="cap muted">${esc(x.end)}</span>`:""):"—"}</div>
-   <div class="spmain"><div><b>${esc(k.title)}</b>${k.client?` <span class="cap muted">· ${esc(C(k.client))}</span>`:""} <span class="chip sc-${x.s.color||"gray"}">🎬 ${esc(nm(x.s))}</span>${x.ahead?"":` <span class="chip done">${t("spFinished")}</span>`}</div>
+   <div class="spmain"><div><b>${esc(k.title)}</b>${k.client?` <span class="cap muted">· ${esc(C(k.client))}</span>`:""} <span class="chip stg"><i class="sdot sc-${x.s.color||"gray"}"></i>🎬 ${esc(nm(x.s))}</span>${x.ahead?"":` <span class="chip done">${t("spFinished")}</span>`}</div>
     <div class="cap muted">${[x.place?"📍 "+esc(x.place):"",x.people.map(id=>esc((U(id)||{name:"?"}).name)).join(", ")].filter(Boolean).join(" · ")}${x.ahead&&k.stage!==x.s.id&&ST(k.stage)?` · ${fill(t("spStage"),esc(nm(ST(k.stage))))}`:""}</div>
-    ${c.n?`<div class="spprog"><div class="shprog"><div style="width:${pct}%"></div></div><span class="cap"><b>${fill(t("spShots"),c.done,c.n)}</b>${c.must?` · ${fill(t("spMust"),c.mustDone,c.must)}`:""}${c.retake?` · <span class="late">${fill(t("spRetake"),c.retake)}</span>`:""}</span></div>`:`<div class="cap muted">${t("spNoShots")}</div>`}
+    ${loading?`<div class="spprog">${skel("100%",10)}${skel("40%",12)}</div>`:c.n?`<div class="spprog"><div class="shprog"><div style="width:${pct}%"></div></div><span class="cap"><b>${fill(t("spShots"),c.done,c.n)}</b>${c.must?` · ${fill(t("spMust"),c.mustDone,c.must)}`:""}${c.retake?` · <span class="late">${fill(t("spRetake"),c.retake)}</span>`:""}</span></div>`:`<div class="cap muted">${t("spNoShots")}</div>`}
     ${sb||gearChip?`<div class="spchips">${sb}${gearChip}</div>`:""}
-    <div class="row-acts spacts">${c.n?`<button class="btn small primary" data-act="sp-shots" data-id="${k.id}" data-v="shoot">${t("spShoot")}</button><button class="btn small" data-act="sp-shots" data-id="${k.id}" data-v="list">${t("spList")}</button>`
-      :x.ahead?`<button class="btn small" data-act="sp-shots" data-id="${k.id}" data-v="list">${t("spMake")}</button>`:""}${gearBtn}<button class="btn small" data-act="sp-task" data-id="${k.id}">${t("spTask")}</button></div></div></div>`}
+    <div class="row-acts spacts">${main}${gearOut}<details class="more"><summary class="btn small" aria-label="${t("nMore")}">⋯</summary><div class="moremenu">${more.join("")}</div></details></div></div></div>`}
 function vShooting(){if(!spStats)spLoad();if(typeof gearReady==="function")gearReady();
   const tab=S.spTab||"up";let list=spShoots();
   const others=list.some(x=>!x.people.includes(S.me)),mine=others&&S.spWho!=="all";if(mine)list=list.filter(x=>x.people.includes(S.me));
@@ -59,6 +63,10 @@ function vShooting(){if(!spStats)spLoad();if(typeof gearReady==="function")gearR
    <p class="muted">${fill(t("spWeek"),wk.length,wc.d,wc.n)}</p>
    <div class="calfil">${others?`<div class="tabs" role="group">${tb("spWho","me",t("spMine"))}${tb("spWho","all",t("spAll"))}</div>`:""}<div class="tabs" role="group">${tb("spTab","up",t("spUp"))}${tb("spTab","past",t("spPast"))}</div></div>
    ${body||`<p class="muted">${t("spNone")}</p>`}`}
+/* tapping the card (not a button) opens the task; a click elsewhere closes open ⋯ menus */
+document.addEventListener("click",e=>{document.querySelectorAll("details.more[open]").forEach(d=>{if(!d.contains(e.target))d.open=false});
+  const c=e.target.closest("[data-spcard]");if(!c||e.target.closest("button,a,summary,details,input,select"))return;
+  e.preventDefault();e.stopImmediatePropagation();S.dlg={type:"task",id:c.dataset.spcard};render()},true);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
   if(a==="nav"&&b.dataset.v==="shooting"){spStats=null;return}
   if(!["sp-f","sp-shots","sp-task"].includes(a))return;e.preventDefault();e.stopImmediatePropagation();

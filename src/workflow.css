@@ -694,3 +694,27 @@ nav.nav .sblogo,nav.nav .sbmini{display:none}
 }
 @keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:900px){html.navmini nav.nav .nghead .ncount{display:none}}
+/* calmer stage chips: neutral pill with a coloured dot */
+.chip.stg{background:var(--surface-raised);color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.chip.stg.overdue{border-color:var(--overdue);color:var(--overdue)}
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+/* stage dots on task cards */
+.sdots{display:flex;gap:4px;margin:4px 0 2px}
+.sdots i{width:18px;height:5px;border-radius:3px;background:var(--line)}
+.sdots i.done{background:var(--ink-muted);opacity:.45}
+.sdots i.cur{width:26px}
+/* ⋯ menu on cards */
+details.more{position:relative}
+details.more>summary{list-style:none;min-width:36px;display:inline-flex;align-items:center;justify-content:center}
+details.more>summary::-webkit-details-marker{display:none}
+.moremenu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:5;display:flex;flex-direction:column;gap:4px;min-width:180px;padding:6px;background:var(--surface-raised);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-lg)}
+.moremenu .btn{justify-content:flex-start;border:0;text-align:left;width:100%}
+.spcard[data-spcard]{cursor:pointer;transition:box-shadow .15s}
+.spcard[data-spcard]:hover{box-shadow:var(--sh-md)}
+/* loading placeholders */
+.skel{display:block;border-radius:6px;background:linear-gradient(90deg,var(--line) 25%,var(--surface) 50%,var(--line) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}
+.skelrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+@keyframes skel{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.sdot[class*="sc-"],.sdots i.cur{background:currentColor!important}
+.sdots i.cur.sc-navy{color:var(--brand)}
