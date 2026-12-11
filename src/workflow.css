@@ -606,3 +606,13 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .eqbig{max-width:100%;max-height:320px;border-radius:10px;object-fit:contain;align-self:flex-start}
 .gcrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0}
 @media (max-width:560px){.gcrow{grid-template-columns:1fr 1fr}.gcrow .row-acts{grid-column:1/-1}}
+/* Shooting page */
+.spgrid{display:grid;gap:10px;margin-bottom:6px}
+.spcard{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised)}
+.spcard.past{opacity:.85}
+.sptime{min-width:52px;font-weight:700;font-size:15px;line-height:1.3}
+.spmain{flex:1;min-width:0;display:grid;gap:6px}
+.spprog{display:grid;gap:4px}
+.spchips{display:flex;gap:6px;flex-wrap:wrap}
+.spacts{flex-wrap:wrap;gap:6px}
+@media (max-width:560px){.spcard{flex-direction:column;gap:4px}.sptime{min-width:0}}

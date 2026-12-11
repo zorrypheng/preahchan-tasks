@@ -6,11 +6,12 @@ Runs on PocketBase 0.26.6 (`argonptg/pocketbase:0.26.6`) on the owner's ZimaOS N
 ## Layout
 - `src/prototype.html`: the approved screens (UI, styles, Khmer and English text). Edit screens here.
 - `src/live.js`: the PocketBase data layer added on top of the screens (loading, saving, realtime, login, uploads, PDF).
-- `src/workflow.js`, `rich.js`, `costs.js`, `pwa.js`, `taskedit.js`, `stages.js`, `board.js`, `profile.js`, `clients.js`, `audit.js`, `projects.js`, `customflow.js`, `calendar.js`, `workreport.js`, `shoots.js`, `reports.js`, `docshare.js`, `gear.js`, `storyboard.js`, `automate.js`, `guard.js` (+ `workflow.css`): later features, inserted by the build in that order. `stages.js` holds the stage plan, Finish, work logs, timesheet and the Assistant manager role.
+- `src/workflow.js`, `rich.js`, `costs.js`, `pwa.js`, `taskedit.js`, `stages.js`, `board.js`, `profile.js`, `clients.js`, `audit.js`, `projects.js`, `customflow.js`, `calendar.js`, `workreport.js`, `shoots.js`, `reports.js`, `docshare.js`, `gear.js`, `storyboard.js`, `automate.js`, `shootpage.js`, `guard.js` (+ `workflow.css`): later features, inserted by the build in that order. `stages.js` holds the stage plan, Finish, work logs, timesheet and the Assistant manager role.
 - Hours and KPI come from `work_logs` (one row per finished stage), not from `tasks.spent`. Finishing goes through `POST /api/pc/finish` (`pc.finishStage`).
 - `tools/build.py`: builds `pb_public/index.html` from the two files above. Always run `python3 tools/build.py` after editing `src/` and commit the built file.
 - Shot list and storyboard: `src/storyboard.js`, collections `shots` and `shot_templates`, task fields `sb_*`. Approval only through `POST /api/pc/sb`.
 - Automations: rules in the `automations` collection, run by `pb_hooks/lib/auto.js` from the task hooks (stage finished, created, done); `tasks.auto_src` stops loops and repeats. Backup page: Excel export in `src/automate.js`; PocketBase's weekly full backup is set by migration 1766700000.
+- Shooting page (`src/shootpage.js`): every scheduled shoot (mine or everyone's) with shot progress, equipment and storyboard status.
 - Shoot mode works offline: changes queue in localStorage (`pc_shotq`) and `pb_public/sw.js` keeps shot pictures.
 - `pb_hooks/lib/gear.js`: equipment for shoots (packing list, check-out/in, status, reminders). `tasks.gear` is written only by `POST /api/pc/gear`.
 - `pb_hooks/main.pb.js` + `pb_hooks/lib/pc.js`: server code (notifications, report numbers, repeating tasks, Telegram bot, 08:00 summary, note reminders). Each hook must `require()` the lib inside the handler.

@@ -205,7 +205,7 @@ function dGearKit(){const x=S.dlg.id?gearKits.find(z=>z.id===S.dlg.id):null;
 
 const gearErr=e=>{const el=document.getElementById("gl-err")||document.getElementById("eq-err");const m=(e&&e.response&&e.response.message)||(e&&e.message)||t("error");if(el){el.textContent=m;el.hidden=false}else toast(m)};
 async function gearPost(body){const r=await pb.send("/api/pc/gear",{method:"POST",body});await Promise.all([refresh(true),(async()=>{gearStat=null;await loadGear()})()]);return r}
-const gearBack=()=>{const from=S.dlg.from;S.dlg=from==="finish"?{type:"finish",id:S.dlg.id}:from==="equipment"?null:{type:"task",id:S.dlg.id}};
+const gearBack=()=>{const from=S.dlg.from;S.dlg=from==="finish"?{type:"finish",id:S.dlg.id}:from==="equipment"||from==="page"?null:{type:"task",id:S.dlg.id};if(from==="page"&&typeof spStats!=="undefined")spStats=null};
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
   if(!["gc-open","gc-add","gc-mv","gc-del","eq-photorm","gear-list","gear-out","gear-in","gear-back","gear-save","gear-outgo","gear-ingo","gx-add","gx-del","eq-tab","eq-open","eq-edit","eq-del","eq-do","kit-open","kit-save","kit-del","noop"].includes(a))return;
   e.preventDefault();e.stopImmediatePropagation();

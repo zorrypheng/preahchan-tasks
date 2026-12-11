@@ -213,7 +213,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     if(a==="sh-open"){S.dlg={type:"shots",id:k.id,tab:b.dataset.v||"list",from:b.dataset.from||"task"};loadShots(k.id,true).then(()=>{if(S.dlg&&S.dlg.tab==="shoot")shPrefetch(k.id)});render();return}
     if(a==="sh-tab"){S.dlg.tab=b.dataset.v;if(b.dataset.v==="shoot")shPrefetch(k.id);render();return}
     if(a==="sh-sync"){b.disabled=true;await shFlush(true);render();return}
-    if(a==="sh-back"){S.dlg=S.dlg.from==="finish"?{type:"finish",id:k.id}:{type:"task",id:k.id};render();return}
+    if(a==="sh-back"){const fr=S.dlg.from;S.dlg=fr==="finish"?{type:"finish",id:k.id}:fr==="page"?null:{type:"task",id:k.id};if(fr==="page"&&typeof spStats!=="undefined")spStats=null;render();return}
     if(a==="sh-toshots"){S.dlg={type:"shots",id:k.id,tab:S.dlg.tab||"list",from:S.dlg.from};render();return}
     if(a==="sh-edit"){S.dlg={type:"shot",id:k.id,sid:b.dataset.id||"",tab:S.dlg.tab,from:S.dlg.from};render();return}
     if(a==="sh-imgrm"){S.dlg.rmImg=true;rerenderKeep();return}
