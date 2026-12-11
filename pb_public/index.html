@@ -990,6 +990,9 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .spchips{display:flex;gap:6px;flex-wrap:wrap}
 .spacts{flex-wrap:wrap;gap:6px}
 @media (max-width:560px){.spcard{flex-direction:column;gap:4px}.sptime{min-width:0}}
+.shdesc{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0 10px;background:var(--surface-raised)}
+.shdesc summary{cursor:pointer;font-weight:600}
+.shdesc .rt-view{margin-top:6px;max-height:260px;overflow:auto}
 </style>
 
 </head>
@@ -5108,6 +5111,10 @@ function shShootRow(s,i){const b=(v,l)=>`<button type="button" class="btn ${s.st
     <span><b>${s.must?"★ ":""}${esc(s.scene||"")}</b> <span class="cap muted">${[s.size?t("sz_"+s.size):"",s.move?t("mv_"+s.move):"",s.dur?s.dur+" s":""].filter(Boolean).join(" · ")}</span>${s.action?`<br>${esc(s.action)}`:""}${s.audio?`<br><span class="cap muted"><i>“${esc(s.audio)}”</i></span>`:""}</span></div>
     <div class="shbtns">${b("shot","✓ "+t("ss_shot").replace(" ✓",""))}${b("retake","↺ "+t("ss_retake"))}${b("skip","⤼ "+t("ss_skip"))}</div>
     <div class="two"><input type="text" id="stk-${s.id}" data-stake="${s.id}" maxlength="20" value="${esc(s.take)}" placeholder="${t("shTake")}" aria-label="${t("shTake")}"><input type="text" id="stn-${s.id}" data-snote="${s.id}" maxlength="300" value="${esc(s.shotNote)}" placeholder="${t("shShotNote")}" aria-label="${t("shShotNote")}"></div></div>`}
+/* the task's description inside the shot list, folded open by default */
+function shDescBox(k){const html=k.body?cleanHTML(k.body):(k.desc?esc(k.desc).replace(/\n/g,"<br>"):"");
+  return `<details class="shdesc" data-shdesc ${S.dlg.descShut?"":"open"}><summary>📝 ${t("desc")}</summary>${html?`<div class="rt-view">${html}</div>`:`<p class="muted cap">${t("noDesc")}</p>`}</details>`}
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("[data-shdesc]")&&S.dlg)S.dlg.descShut=!d.open},true);
 function dShots(){const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button class="btn" data-act="close">${t("close")}</button>`;
   const list=shotsOf(k.id),tab=S.dlg.tab||"list",m=isTaskMgr(me());S.shRatioCss=shRatio(k).replace(":"," / ");
   const tb=(v,l)=>`<button data-act="sh-tab" data-v="${v}" aria-pressed="${tab===v}">${l}</button>`;
@@ -5121,6 +5128,7 @@ function dShots(){const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button c
   const ok=list.length?`<div class="shok">${shOkLine(k,list)}${m?(k.sbOkAt?`<button type="button" class="btn small" data-act="sh-sb" data-v="undo">${t("shUndo")}</button>`:`<button type="button" class="btn small primary" data-act="sh-sb" data-v="ok">${t("shApprove")}</button>`)
     :(k.sbOkAt?"":`<button type="button" class="btn small" data-act="sh-sb" data-v="ask">${t("shAsk")}</button>`)}<span class="cap muted">${t("shOkH")}</span></div>`:"";
   return `<div class="shotsdlg"><h2>${t("shT")}</h2><p><b>${esc(k.title)}</b>${k.client?` <span class="cap muted">· ${esc(C(k.client))}</span>`:""}</p>
+   ${shDescBox(k)}
    <div class="shset"><label class="f">${t("shTarget")}<select id="sh-target" data-shset="target"><option value="0">${t("shTargetNone")}</option>${[...new Set(SH_TARGETS.concat(k.sbTarget?[k.sbTarget]:[]))].sort((a,b)=>a-b).map(v=>`<option value="${v}" ${k.sbTarget===v?"selected":""}>${secs(v)}</option>`).join("")}</select></label>
     <label class="f">${t("shRatio")}<select id="sh-ratio" data-shset="ratio">${SH_RATIOS.map(v=>`<option value="${v}" ${shRatio(k)===v?"selected":""}>${v}</option>`).join("")}</select></label></div>
    ${list.length?`<p class="cap muted">${shSummary(k,list)}</p>`:""}${ok}
@@ -5190,8 +5198,10 @@ async function shotsPdf(k,kind,btn){if(shPdfBusy)return;shPdfBusy=true;btn.disab
     <div style="font-size:12px;color:#55607a">${[k.client?esc(C(k.client)):"",ratio,shSummary(k,list).replace(/<[^>]+>/g,"")].filter(Boolean).join(" · ")}</div></div><div style="font-size:11px;color:#55607a;text-align:right">${esc(fmt(TODAY))}<br>${fill(t("shPage"),p)}</div></div>`;
   const meta=s=>[s.size?t("sz_"+s.size):"",s.move?t("mv_"+s.move):"",s.dur?s.dur+" s":""].filter(Boolean).join(" · ");
   const pic=(s,h)=>s.image?`<img src="${esc(shImg(s,"800x0"))}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block">`:`<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#9aa1b2;font-size:12px">${esc(s.size?t("sz_"+s.size):"")}</div>`;
-  const pages=[];for(let i=0;i<list.length;i+=per)pages.push(list.slice(i,i+per).map((s,j)=>({s,n:i+j+1})));
-  const html=pages.map((pg,pi)=>`<div class="shpage" style="width:794px;height:1123px;padding:40px;box-sizing:border-box;background:#fff;color:#14213d;font-family:'Kantumruy Pro','Noto Sans Khmer',sans-serif;overflow:hidden">${head(pi+1)}
+  const dtext=kind==="list"?(k.desc||plainText(k.body||"")).trim():"",first=dtext?Math.max(per-3,1):per;
+  const pages=[];for(let i=0;i<list.length;){const n=pages.length?per:first;pages.push(list.slice(i,i+n).map((s,j)=>({s,n:i+j+1})));i+=n}if(!pages.length)pages.push([]);
+  const descH=`<div style="border:1px solid #cfc8b8;border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:12px;line-height:17px"><div style="font-weight:700;margin-bottom:4px">${esc(t("desc"))}</div><div style="max-height:220px;overflow:hidden;white-space:pre-wrap">${esc(dtext)}</div></div>`;
+  const html=pages.map((pg,pi)=>`<div class="shpage" style="width:794px;height:1123px;padding:40px;box-sizing:border-box;background:#fff;color:#14213d;font-family:'Kantumruy Pro','Noto Sans Khmer',sans-serif;overflow:hidden">${head(pi+1)}${pi===0&&dtext?descH:""}
    ${kind==="board"?`<div style="display:grid;grid-template-columns:repeat(${grid[0]},1fr);gap:14px">${pg.map(({s,n})=>`<div style="min-width:0"><div style="position:relative;aspect-ratio:${ratio.replace(":"," / ")};background:#f1ede4;border:1px solid #cfc8b8;border-radius:6px;overflow:hidden">${pic(s)}
       <span style="position:absolute;left:6px;top:6px;background:#14213d;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px">${n}${s.must?" ★":""}</span></div>
       <div style="font-size:12px;line-height:16px;margin-top:6px;max-height:96px;overflow:hidden"><b>${esc(s.scene)}</b> <span style="color:#55607a">${esc(meta(s))}</span>${s.action?`<br>${esc(s.action)}`:""}${s.audio?`<br><i style="color:#55607a">“${esc(s.audio)}”</i>`:""}</div></div>`).join("")}</div>`
