@@ -1032,6 +1032,42 @@ nav.nav .ngrp.open .ngitems{display:flex}
 @media (max-width:560px){.mdline{grid-template-columns:1fr}}
 @media (max-width:899px){.bbar{z-index:16}nav.nav .nfix{display:none}nav.nav .ngrp:first-of-type{margin-top:0;border-top:0;padding-top:0}
   .mdtiles{grid-template-columns:1fr 1fr!important;gap:10px}.mdtiles .mdtile{padding:12px}.mdtiles .big{font-size:26px;line-height:30px}}
+/* ---------- full-width desktop frame ---------- */
+nav.nav .sblogo,nav.nav .sbmini{display:none}
+@media (min-width:900px){
+  :root{--sbw:248px}
+  html.navmini{--sbw:76px}
+  .shell{max-width:none;margin:0;padding:0 0 48px var(--sbw);gap:20px;transition:padding .2s var(--ease)}
+  .body{display:block}
+  .top{padding:12px 32px;margin:0;border-bottom:1px solid var(--line-soft,var(--line))}
+  .top>img{display:none}
+  main{padding:4px 32px 0;max-width:1600px;box-sizing:border-box}
+  nav.nav{position:fixed!important;left:0;top:0;bottom:0;width:var(--sbw);box-sizing:border-box;border-radius:0;border:0;border-right:1px solid var(--line);box-shadow:none;padding:16px 12px;overflow-y:auto;overflow-x:hidden;z-index:11;transition:width .2s var(--ease)}
+  nav.nav .sblogo{display:flex;align-items:center;min-height:44px;padding:0 8px 12px;cursor:pointer}
+  nav.nav .sblogo .big{height:30px;width:auto}
+  nav.nav .sblogo .mini{display:none;width:36px;height:36px;border-radius:10px}
+  nav.nav .sbmini{display:flex;margin-top:auto;color:var(--ink-muted)}
+  nav.nav .sbmini .ni{fill:none;stroke:currentColor;stroke-width:2}
+  html.navmini nav.nav{padding:16px 10px}
+  html.navmini nav.nav .sblogo{justify-content:center;padding:0 0 12px}
+  html.navmini nav.nav .sblogo .big{display:none}
+  html.navmini nav.nav .sblogo .mini{display:block}
+  html.navmini nav.nav button{justify-content:center;padding:0;position:relative}
+  html.navmini nav.nav button>span:not(.ncount){display:none}
+  html.navmini nav.nav .ncount{position:absolute;top:2px;right:4px;min-width:16px;height:16px;font-size:10px;line-height:16px;padding:0 4px}
+  html.navmini nav.nav .nghead{min-height:10px;height:10px;pointer-events:none}
+  html.navmini nav.nav .nghead .chev{display:none}
+  html.navmini nav.nav .ngitems{display:flex}
+}
+@media (min-width:1600px){main{padding-inline:48px}.top{padding-inline:48px}}
+/* task / shot list as a side panel */
+@media (min-width:1000px){
+  .scrim.side{align-items:stretch;justify-content:flex-end;padding:0;background:rgba(20,33,61,.22)}
+  .scrim.side .dlg{max-width:min(640px,48vw);width:100%;max-height:none;height:100%;border-radius:var(--r-lg) 0 0 var(--r-lg)}
+  .scrim.side.enter .dlg{animation:slidein .26s var(--ease) both}
+}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:900px){html.navmini nav.nav .nghead .ncount{display:none}}
 </style>
 
 </head>
@@ -5584,6 +5620,13 @@ NI.myday='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.
 /* everyone except the admin lands on My day (the admin keeps the team dashboard) */
 for(const r of Object.keys(NAV)){if(r!=="admin"&&!NAV[r].includes("myday"))NAV[r].unshift("myday")}
 
+Object.assign(T.en,{nShrink:"Shrink menu",nExpand:"Show menu"});Object.assign(T.km,{nShrink:"បង្រួមម៉ឺនុយ",nExpand:"បង្ហាញម៉ឺនុយ"});
+const PANEL_DLG=["task","shots"];
+/* shrunk sidebar: the person's choice on this device, else automatic on laptop-size screens */
+const navMini=()=>{let v=null;try{v=localStorage.getItem("pc_navmini")}catch(e){}return v===null?(innerWidth>=900&&innerWidth<1200):v==="1"};
+addEventListener("resize",()=>{const m=navMini();if(m!==document.documentElement.classList.contains("navmini")){document.documentElement.classList.toggle("navmini",m)}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act=navmini]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  try{localStorage.setItem("pc_navmini",navMini()?"0":"1")}catch(x){}render()},true);
 const NAV_FIXED=["dash","myday","shooting","calendar","tasks"];
 const NAV_GROUPS=[["ctl",["projects","clients"]],["util",["notes","docs","equipment"]],["mgmt",["team","reports","time","costs","auto","board"]],["me",["report"]],["set",["users","audit","backup","settings"]]];
 let navOpen={};try{navOpen=JSON.parse(localStorage.getItem("pc_navgrp")||"{}")||{}}catch(e){}
@@ -5592,7 +5635,7 @@ function navBadge(v){
   if(v==="reports"&&typeof pendingFor==="function")return pendingFor()||0;
   if(v==="equipment")return tasks.filter(k=>k.gear&&typeof k.gear==="object"&&Object.values(k.gear).some(g=>g&&g.state==="out"&&g.out_by===S.me)).length;
   return 0}
-function navBtn(v){const n=navBadge(v);return `<button data-act="nav" data-v="${v}" ${navCur(v)?'aria-current="page"':""}><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${NI[v]||""}</svg><span>${t("n_"+v)}</span>${n?`<span class="ncount num">${n}</span>`:""}</button>`}
+function navBtn(v){const n=navBadge(v);return `<button data-act="nav" data-v="${v}" title="${esc(t("n_"+v))}" ${navCur(v)?'aria-current="page"':""}><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${NI[v]||""}</svg><span>${t("n_"+v)}</span>${n?`<span class="ncount num">${n}</span>`:""}</button>`}
 function navGroups(role){const have=NAV[role]||[],used=new Set();
   const fixed=NAV_FIXED.filter(v=>have.includes(v));fixed.forEach(v=>used.add(v));
   const groups=NAV_GROUPS.map(([g,l])=>[g,l.filter(v=>have.includes(v))]);
@@ -5611,7 +5654,11 @@ function bottomBar(role){const {fixed}=navGroups(role);
   return `<nav class="bbar" aria-label="${t("menu")}">${fixed.slice(0,4).map(v=>`<button data-act="nav" data-v="${v}" ${navCur(v)?'aria-current="page"':""}><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${NI[v]||""}</svg><span>${t("n_"+v)}</span></button>`).join("")}
    <button data-act="menu" aria-expanded="${!!S.menu}" aria-controls="mainnav"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>${t("nMore")}</span></button></nav>`}
 {const _render=render;render=function(){_render.apply(this,arguments);if(!S.me||S.doc)return;const m=me();if(!m)return;
-  const nav=document.getElementById("mainnav");if(nav)nav.innerHTML=navHTML(m.role);
+  const nav=document.getElementById("mainnav");if(nav)nav.innerHTML=`<a class="sblogo" data-act="nav" data-v="${NAV[m.role][0]}"><img class="big" src="${LOGO}" alt=""><img class="mini" src="icons/icon-192.png" alt=""></a>`+navHTML(m.role)
+    +`<button class="sbmini" data-act="navmini" title="${t(navMini()?"nExpand":"nShrink")}"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="${navMini()?"m9 18 6-6-6-6":"m15 18-6-6 6-6"}"/></svg><span>${t("nShrink")}</span></button>`;
+  document.documentElement.classList.toggle("navmini",navMini());
+  /* task and shot list open as a side panel on wide screens */
+  const sc=document.querySelector("#app .scrim");if(sc&&S.dlg&&PANEL_DLG.includes(S.dlg.type))sc.classList.add("side");
   const sh=document.querySelector("#app .shell");if(sh){sh.classList.add("hasbbar");sh.insertAdjacentHTML("beforeend",bottomBar(m.role))}}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act=navgrp]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
   const g=b.dataset.g,box=b.closest(".ngrp"),open=!box.classList.contains("open");box.classList.toggle("open",open);b.setAttribute("aria-expanded",open);

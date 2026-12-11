@@ -13,6 +13,13 @@ NI.myday='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.
 /* everyone except the admin lands on My day (the admin keeps the team dashboard) */
 for(const r of Object.keys(NAV)){if(r!=="admin"&&!NAV[r].includes("myday"))NAV[r].unshift("myday")}
 
+Object.assign(T.en,{nShrink:"Shrink menu",nExpand:"Show menu"});Object.assign(T.km,{nShrink:"បង្រួមម៉ឺនុយ",nExpand:"បង្ហាញម៉ឺនុយ"});
+const PANEL_DLG=["task","shots"];
+/* shrunk sidebar: the person's choice on this device, else automatic on laptop-size screens */
+const navMini=()=>{let v=null;try{v=localStorage.getItem("pc_navmini")}catch(e){}return v===null?(innerWidth>=900&&innerWidth<1200):v==="1"};
+addEventListener("resize",()=>{const m=navMini();if(m!==document.documentElement.classList.contains("navmini")){document.documentElement.classList.toggle("navmini",m)}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act=navmini]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  try{localStorage.setItem("pc_navmini",navMini()?"0":"1")}catch(x){}render()},true);
 const NAV_FIXED=["dash","myday","shooting","calendar","tasks"];
 const NAV_GROUPS=[["ctl",["projects","clients"]],["util",["notes","docs","equipment"]],["mgmt",["team","reports","time","costs","auto","board"]],["me",["report"]],["set",["users","audit","backup","settings"]]];
 let navOpen={};try{navOpen=JSON.parse(localStorage.getItem("pc_navgrp")||"{}")||{}}catch(e){}
@@ -21,7 +28,7 @@ function navBadge(v){
   if(v==="reports"&&typeof pendingFor==="function")return pendingFor()||0;
   if(v==="equipment")return tasks.filter(k=>k.gear&&typeof k.gear==="object"&&Object.values(k.gear).some(g=>g&&g.state==="out"&&g.out_by===S.me)).length;
   return 0}
-function navBtn(v){const n=navBadge(v);return `<button data-act="nav" data-v="${v}" ${navCur(v)?'aria-current="page"':""}><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${NI[v]||""}</svg><span>${t("n_"+v)}</span>${n?`<span class="ncount num">${n}</span>`:""}</button>`}
+function navBtn(v){const n=navBadge(v);return `<button data-act="nav" data-v="${v}" title="${esc(t("n_"+v))}" ${navCur(v)?'aria-current="page"':""}><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${NI[v]||""}</svg><span>${t("n_"+v)}</span>${n?`<span class="ncount num">${n}</span>`:""}</button>`}
 function navGroups(role){const have=NAV[role]||[],used=new Set();
   const fixed=NAV_FIXED.filter(v=>have.includes(v));fixed.forEach(v=>used.add(v));
   const groups=NAV_GROUPS.map(([g,l])=>[g,l.filter(v=>have.includes(v))]);
@@ -40,7 +47,11 @@ function bottomBar(role){const {fixed}=navGroups(role);
   return `<nav class="bbar" aria-label="${t("menu")}">${fixed.slice(0,4).map(v=>`<button data-act="nav" data-v="${v}" ${navCur(v)?'aria-current="page"':""}><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${NI[v]||""}</svg><span>${t("n_"+v)}</span></button>`).join("")}
    <button data-act="menu" aria-expanded="${!!S.menu}" aria-controls="mainnav"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>${t("nMore")}</span></button></nav>`}
 {const _render=render;render=function(){_render.apply(this,arguments);if(!S.me||S.doc)return;const m=me();if(!m)return;
-  const nav=document.getElementById("mainnav");if(nav)nav.innerHTML=navHTML(m.role);
+  const nav=document.getElementById("mainnav");if(nav)nav.innerHTML=`<a class="sblogo" data-act="nav" data-v="${NAV[m.role][0]}"><img class="big" src="${LOGO}" alt=""><img class="mini" src="icons/icon-192.png" alt=""></a>`+navHTML(m.role)
+    +`<button class="sbmini" data-act="navmini" title="${t(navMini()?"nExpand":"nShrink")}"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="${navMini()?"m9 18 6-6-6-6":"m15 18-6-6 6-6"}"/></svg><span>${t("nShrink")}</span></button>`;
+  document.documentElement.classList.toggle("navmini",navMini());
+  /* task and shot list open as a side panel on wide screens */
+  const sc=document.querySelector("#app .scrim");if(sc&&S.dlg&&PANEL_DLG.includes(S.dlg.type))sc.classList.add("side");
   const sh=document.querySelector("#app .shell");if(sh){sh.classList.add("hasbbar");sh.insertAdjacentHTML("beforeend",bottomBar(m.role))}}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act=navgrp]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
   const g=b.dataset.g,box=b.closest(".ngrp"),open=!box.classList.contains("open");box.classList.toggle("open",open);b.setAttribute("aria-expanded",open);
