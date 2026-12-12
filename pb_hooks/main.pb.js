@@ -592,8 +592,6 @@ onRecordUpdateRequest((e) => {
   e.next(); require(`${__hooks}/lib/pc.js`).shotChanged(e, content)
 }, "shots")
 
-// ---------- Backups ----------
-// Admins download a spreadsheet of the data in the app; the app remembers when, and reminds them weekly.
 // Handbook changed in a way everyone must read again: notify every active user (except the editor)
 routerAdd("POST", "/api/pc/handbook/notify", (e) => {
   const pc = require(`${__hooks}/lib/pc.js`)
@@ -604,6 +602,9 @@ routerAdd("POST", "/api/pc/handbook/notify", (e) => {
   pc.activeUsers(e.app).forEach((u) => { if (u.id === e.auth.id) return; try { pc.notify(e.app, u.id, "hbook", { by: e.auth.id, title: title }); n++ } catch (err) {} })
   return e.json(200, { sent: n })
 }, $apis.requireAuth("users"))
+
+// ---------- Backups ----------
+// Admins download a spreadsheet of the data in the app; the app remembers when, and reminds them weekly.
 routerAdd("POST", "/api/pc/backup/done", (e) => {
   const pc = require(`${__hooks}/lib/pc.js`)
   if (e.auth.getString("role") !== "admin") throw new ForbiddenError("Only admins can download backups.")
@@ -626,3 +627,63 @@ cronAdd("pc_backupdue", "0 * * * *", () => {
   if (last && last.at && last.at.slice(0, 10) >= pc.addDays(now.date, -6)) return
   $app.findRecordsByFilter("users", "active = true && role = 'admin'", "", 20, 0).forEach((u) => { try { pc.notify($app, u.id, "backupdue", { last: last ? last.at : "" }) } catch (err) {} })
 })
+
+// ---------- Creative hub ----------
+// Only admin/manager approve tutorials (ok), mark team picks (pick) and required-for positions (req_pos).
+// Inspiration cards are visible to everyone at once; a tutorial from anyone else waits for approval.
+onRecordCreateRequest((e) => {
+  const ed = e.auth && ["admin", "manager"].indexOf(e.auth.getString("role")) >= 0
+  if (!ed) { e.record.set("pick", false); e.record.set("req_pos", []); e.record.set("ok", e.record.getString("kind") === "inspo") }
+  e.next()
+}, "refs")
+onRecordUpdateRequest((e) => {
+  const ed = e.auth && ["admin", "manager"].indexOf(e.auth.getString("role")) >= 0
+  if (!ed) {
+    const o = e.record.original()
+    e.record.set("pick", o.getBool("pick")); e.record.set("req_pos", o.get("req_pos"))
+    const k = e.record.getString("kind")
+    e.record.set("ok", k === "inspo" ? true : (o.getString("kind") === "learn" ? o.getBool("ok") : false))
+  }
+  e.next()
+}, "refs")
+// Fetch a preview picture (and title) for a saved link from a few known public sites, and store it on the card.
+// Only these hosts are fetched, so the server never opens addresses inside the office network.
+routerAdd("POST", "/api/pc/refthumb", (e) => {
+  const body = e.requestInfo().body || {}
+  let r
+  try { r = e.app.findRecordById("refs", String(body.id || "")) } catch (x) { throw new NotFoundError("Not found.") }
+  const ed = ["admin", "manager"].indexOf(e.auth.getString("role")) >= 0
+  if (r.getString("by") !== e.auth.id && !ed) throw new ForbiddenError("Not yours.")
+  const url = r.getString("url")
+  const m = /^https:\/\/([^\/?#:]+)/i.exec(url)
+  if (!m) return e.json(200, { ok: false })
+  const host = m[1].toLowerCase().replace(/^www\./, "").replace(/^m\./, "")
+  const allowed = ["youtube.com", "youtu.be", "vimeo.com", "tiktok.com", "vt.tiktok.com", "behance.net", "dribbble.com", "pinterest.com", "pin.it", "canva.com", "facebook.com", "instagram.com"]
+  if (!allowed.some((h) => host === h || host.endsWith("." + h))) return e.json(200, { ok: false })
+  const get = (u) => { const res = $http.send({ url: u, method: "GET", timeout: 12, headers: { "User-Agent": "Mozilla/5.0 (compatible; PreahchanTasks/1.0)", "Accept-Language": "en" } }); return res.statusCode === 200 ? toString(res.body) : "" }
+  const unent = (s) => String(s || "").replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  let img = "", title = ""
+  try {
+    const yt = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/.exec(url)
+    if (yt) {
+      img = "https://i.ytimg.com/vi/" + yt[1] + "/hqdefault.jpg"
+      try { title = JSON.parse(get("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url)) || "{}").title || "" } catch (x) {}
+    } else if (host === "vimeo.com" || host.endsWith(".vimeo.com")) {
+      const j = JSON.parse(get("https://vimeo.com/api/oembed.json?url=" + encodeURIComponent(url)) || "{}"); img = j.thumbnail_url || ""; title = j.title || ""
+    } else if (host === "tiktok.com" || host.endsWith(".tiktok.com")) {
+      const j = JSON.parse(get("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url)) || "{}"); img = j.thumbnail_url || ""; title = j.title || ""
+    } else {
+      const html = get(url).slice(0, 400000)
+      const mi = /<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i.exec(html) || /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i.exec(html)
+      const mt = /<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i.exec(html) || /<title[^>]*>([^<]{1,200})<\/title>/i.exec(html)
+      img = mi ? unent(mi[1]) : ""; title = mt ? unent(mt[1]) : ""
+    }
+  } catch (x) { console.log("refthumb fetch failed: " + x) }
+  let changed = false
+  if (title && !r.getString("title")) { r.set("title", String(title).slice(0, 200)); changed = true }
+  if (img && /^https:\/\//i.test(img) && !/^https:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(img) && !r.getString("file")) {
+    try { const f = $filesystem.fileFromURL(img, 15); r.set("file", f); changed = true } catch (x) { console.log("refthumb image failed: " + x) }
+  }
+  if (changed) e.app.save(r)
+  return e.json(200, { ok: changed })
+}, $apis.requireAuth("users"))

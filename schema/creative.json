@@ -1,0 +1,7 @@
+{
+  "refs": {"id": "pc_refs00000001", "fields": ["kind inspo|learn", "type video|graphic|design|photo|copy|other", "title", "url", "thumb", "file (protected, thumbs 400x0 / 1000x0, images and short videos up to 100 MB)", "tags json", "client -> clients", "note", "pick", "ok", "skill", "level beginner|advanced", "req_pos json (position ids or \"all\")", "by -> users", "created", "updated"],
+    "rules": {"list/view": "logged in and (ok or own or admin/manager)", "create": "only as yourself", "update/delete": "own or admin/manager"},
+    "server": "ok, pick and req_pos are kept for admin/manager only; inspiration cards are ok at once, tutorials from others wait for approval"},
+  "ref_done": {"id": "pc_refdone00001", "fields": ["user -> users", "ref -> refs", "created"], "unique": "(user, ref)", "rules": {"list/view": "own or admin/manager", "create/delete": "own"}},
+  "task_refs": {"id": "pc_taskrefs0001", "fields": ["task -> tasks", "ref -> refs", "by -> users", "created"], "unique": "(task, ref)", "rules": {"list/view/delete": "people who can open the task", "create": "same, as yourself"}}
+}
