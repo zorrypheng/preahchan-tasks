@@ -594,6 +594,16 @@ onRecordUpdateRequest((e) => {
 
 // ---------- Backups ----------
 // Admins download a spreadsheet of the data in the app; the app remembers when, and reminds them weekly.
+// Handbook changed in a way everyone must read again: notify every active user (except the editor)
+routerAdd("POST", "/api/pc/handbook/notify", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  if (["admin", "manager", "assistant"].indexOf(e.auth.getString("role")) < 0) throw new ForbiddenError("Only managers can edit the handbook.")
+  const body = e.requestInfo().body || {}
+  const title = String(body.title || "").slice(0, 120)
+  let n = 0
+  pc.activeUsers(e.app).forEach((u) => { if (u.id === e.auth.id) return; try { pc.notify(e.app, u.id, "hbook", { by: e.auth.id, title: title }); n++ } catch (err) {} })
+  return e.json(200, { sent: n })
+}, $apis.requireAuth("users"))
 routerAdd("POST", "/api/pc/backup/done", (e) => {
   const pc = require(`${__hooks}/lib/pc.js`)
   if (e.auth.getString("role") !== "admin") throw new ForbiddenError("Only admins can download backups.")

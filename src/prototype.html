@@ -935,6 +935,7 @@ function nText(n){
    case "sbok":return fill(t("tSbOk"),by,tt);
    case "auto":return fill(t("tAuto"),esc(p.rule||""),tt||"<b>"+esc(p.text||"")+"</b>");
    case "backupdue":return t("tBackupDue");
+   case "hbook":return fill(t("tHbook"),by,"<b>"+esc(p.title||"")+"</b>");
    case "gearlate":return fill(t("tGearLate"),by,tt);
    case "repok":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRok"),by,r?wkLabel(r.wk):"")}
    case "repback":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRback"),by,r?wkLabel(r.wk):"")}
@@ -1158,6 +1159,7 @@ function extClick(a,b,id){
      if(n.p.task&&tasks.some(k=>k.id===n.p.task))S.dlg={type:"task",id:n.p.task};
      else if(n.p.rep){S.dlg=null;S.view="report";S.repId=n.p.rep}
      else if(n.kind==="backupdue"){S.dlg=null;S.view="backup"}
+     else if(n.kind==="hbook"){S.dlg=null;S.view="handbook";hbData=null}
      else if(n.kind==="repdue"){S.dlg=null;S.view="report";S.repId=null;S.repTab="week";S.repWk=n.p.week||LWK}
      else if(n.kind==="file"){S.dlg=null;S.view="docs";S.dTab="company"}
      else if(n.kind==="note"){S.view="notes";S.nTab="shared";S.dlg=null;openNote(n.p.note)}
