@@ -597,7 +597,7 @@ onRecordUpdateRequest((e) => {
 // Handbook changed in a way everyone must read again: notify every active user (except the editor)
 routerAdd("POST", "/api/pc/handbook/notify", (e) => {
   const pc = require(`${__hooks}/lib/pc.js`)
-  if (["admin", "manager", "assistant"].indexOf(e.auth.getString("role")) < 0) throw new ForbiddenError("Only managers can edit the handbook.")
+  if (["admin", "manager"].indexOf(e.auth.getString("role")) < 0) throw new ForbiddenError("Only admins and managers can edit the handbook.")
   const body = e.requestInfo().body || {}
   const title = String(body.title || "").slice(0, 120)
   let n = 0

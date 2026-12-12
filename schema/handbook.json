@@ -1,6 +1,6 @@
 {
   "handbook": {"id": "pc_handbook0001", "fields": ["title", "body (HTML)", "sort", "major_at (ISO, newest = handbook version)", "by -> users", "created", "updated"],
-    "rules": {"list/view": "any logged-in user", "create/update/delete": "admin, manager, assistant"}},
+    "rules": {"list/view": "any logged-in user", "create/update/delete": "admin, manager"}},
   "handbook_ack": {"id": "pc_hbookack0001", "fields": ["user -> users", "ver", "created"], "unique": "(user, ver)",
-    "rules": {"list/view": "own rows, or admin/manager/assistant", "create": "only for yourself", "update/delete": "nobody"}}
+    "rules": {"list/view": "own rows, or admin/manager", "create": "only for yourself", "update/delete": "nobody"}}
 }

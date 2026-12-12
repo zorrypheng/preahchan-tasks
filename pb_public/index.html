@@ -5862,7 +5862,7 @@ function dNotifs(){const all=notifs.filter(n=>n.to===S.me).sort((a,b)=>b.at.loca
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act=nf-tab]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();S.dlg.nf=b.dataset.v;render()},true);
 
 /* ---------- Company handbook: chapters, "I have read and agree", who has read ----------
-   Everyone reads; admin / manager / assistant edit. The handbook's version is the newest major_at of its chapters;
+   Everyone reads; admin and manager edit. The handbook's version is the newest major_at of its chapters;
    saving with "ask everyone to read again" sets a new major_at and notifies everyone (POST /api/pc/handbook/notify). */
 Object.assign(T.en,{n_handbook:"Handbook",hbT:"Company handbook",hbSearch:"Search the handbook…",hbAdd:"+ Chapter",hbReads:"Who has read",hbEdit:"Edit",
   hbUnread:"📘 Please read the handbook and confirm at the bottom of the page.",hbUnreadUpd:"📘 The handbook was updated. Please read it again and confirm at the bottom.",
@@ -5883,7 +5883,7 @@ for(const r of Object.keys(NAV)){if(!NAV[r].includes("handbook"))NAV[r].push("ha
 if(typeof NAV_GROUPS!=="undefined"){const g=NAV_GROUPS.find(x=>x[0]==="util");if(g&&!g[1].includes("handbook"))g[1].push("handbook")}
 
 let hbData=null,hbLoading=false;
-const hbMgr=()=>["admin","manager","assistant"].includes(me().role);
+const hbMgr=()=>["admin","manager"].includes(me().role);
 const hbVer=()=>hbData?hbData.ch.reduce((a,c)=>c.major_at>a?c.major_at:a,""):"";
 const hbMine=()=>hbData?hbData.acks.filter(a=>a.user===S.me).sort((a,b)=>b.ver.localeCompare(a.ver))[0]||null:null;
 /* read = an ack for the current version (or a newer one); nothing to read when there are no chapters */
