@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Proposal · Preahchan Digital</title>
+<link rel="icon" href="icons/favicon-32.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<!-- The proposal a client opens from /p.html#TOKEN. Data: GET /api/pc/prop/{token}; accept / ask: POST. Built by tools/build.py. -->
+<style>
+:root{--brand:#4a59a7;--ink:#2c3566;--text:#3a3f55;--muted:#7a7f95;--bg:#ececf1;--slide:#f8f8f9;--soft:#e6e9f6;--line:#dcdfea;--ok:#2f8a57;--warn:#b7791f;--bad:#b23b3b}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar img{height:30px}.bar .who{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar .sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:500;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:#3b4892}
+.btn:disabled{opacity:.6;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.pk:focus-within{outline:3px solid #9aa5e0;outline-offset:2px}
+.banner{max-width:1120px;margin:14px auto 0;padding:12px 16px;border-radius:12px;font-weight:500}
+.banner.ok{background:#e3f3e9;color:#1e6b40}.banner.warn{background:#fdf1dc;color:#7a4e0d}.banner.bad{background:#f8e3e3;color:#7d2323}
+main{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
+.slide{position:relative;background:var(--slide);border-radius:18px;margin:16px 0;padding:56px 64px;min-height:min(630px,62vw);box-shadow:0 1px 2px rgba(20,25,60,.06),0 8px 30px rgba(20,25,60,.06);overflow:hidden}
+.slide .mark{position:absolute;top:22px;right:28px;height:22px;opacity:.95}
+.slide h2{margin:0 0 6px;font-size:34px;line-height:1.2;color:var(--brand);font-weight:600;letter-spacing:-.01em}
+.slide h2 .sl{margin-right:8px}
+.slide .intro{margin:0 0 22px;color:var(--brand);font-style:italic;font-weight:500}
+.cover{display:flex;flex-direction:column;justify-content:center}
+.cover .date{position:absolute;top:26px;right:30px;color:var(--brand);font-weight:600;font-size:13px}
+.cover h1{margin:0;font-size:clamp(44px,7vw,84px);line-height:1.02;color:var(--brand);font-weight:600;display:flex;gap:22px}
+.cover h1 .sl{font-size:1.1em;line-height:.9}
+.cover .to{margin:30px 0 0 calc(clamp(44px,7vw,84px)*.55 + 22px);font-size:clamp(22px,3vw,32px);font-weight:600;color:var(--ink)}
+.cover .meta{margin:8px 0 0 calc(clamp(44px,7vw,84px)*.55 + 22px);color:var(--muted);font-size:14px}
+.cover .logo{position:absolute;left:56px;bottom:40px;height:46px}
+.cover .prep{position:absolute;right:36px;bottom:40px;font-size:14px;color:var(--ink)}.cover .prep b{color:var(--brand);margin-right:8px}
+.tx p{margin:0 0 10px}.tx ul{margin:4px 0 12px;padding-left:22px}.tx li{margin:3px 0}.tx b{color:var(--ink)}
+.items{display:grid;gap:22px}
+.it h3{margin:0 0 4px;font-size:18px;color:var(--ink);font-weight:600}
+.it .sub{color:var(--brand);font-size:13px;font-weight:500;margin:-2px 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px 40px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.gal img,.gal video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#e6e6ea;display:block}
+.gal.wide img{aspect-ratio:4/3}
+.price{display:inline-block;background:var(--soft);color:var(--ink);border-radius:999px;padding:2px 12px;font-weight:600;font-size:14px;margin-left:6px;vertical-align:middle}
+.menu{display:grid;gap:30px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;color:var(--ink);font-size:17px;border-bottom:none}
+tr.dep td{color:var(--brand);font-weight:600}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.month{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.month h3{margin:0;color:var(--brand);font-size:17px}.month .th{color:var(--ink);font-weight:600;font-style:italic;margin:2px 0 8px}
+.pkgs{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;align-items:stretch}
+.pk{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column}
+.pk.rec{border:2px solid var(--brand);box-shadow:0 10px 30px rgba(74,89,167,.15)}
+.pk .badge{position:absolute;top:-12px;left:20px;background:var(--brand);color:#fff;font-size:12px;font-weight:600;padding:3px 12px;border-radius:999px}
+.pk h3{margin:0;color:var(--ink);font-size:20px}
+.pk .amt{font-size:30px;font-weight:700;color:var(--brand);margin:6px 0 2px}.pk .amt small{font-size:14px;font-weight:500;color:var(--muted)}
+.pk ul{list-style:none;padding:0;margin:12px 0 0}.pk li{padding:5px 0 5px 26px;position:relative;border-top:1px dashed var(--line)}
+.pk li:before{content:"✓";position:absolute;left:4px;color:var(--brand);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.kpi{background:#fff;border-radius:14px;padding:20px;border-left:5px solid var(--brand)}
+.kpi h3{margin:0 0 4px;color:var(--brand);font-size:15px;text-transform:uppercase;letter-spacing:.04em}.kpi .tx{font-size:17px;color:var(--ink);font-weight:500}
+.terms{counter-reset:t;display:grid;gap:14px}
+.terms .it{counter-increment:t}.terms .it h3:before{content:counter(t) ". "}
+.port{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.port a,.port div{display:block;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.port img,.port video{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#e6e6ea}
+.port span{display:block;padding:8px 10px;font-size:13px;font-weight:500}
+.port .lk{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:var(--soft);font-weight:600;color:var(--brand);padding:10px;text-align:center}
+.thanks{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+.thanks h2{font-size:clamp(48px,8vw,90px);line-height:1}
+.cta{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.accd{margin-top:16px;padding:16px 18px;background:#e3f3e9;border-radius:12px;color:#1e6b40}
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(20,25,50,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.dlg .box{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:22px 22px 26px}
+@media(min-width:640px){.dlg{align-items:center;padding:20px}.dlg .box{border-radius:18px}}
+.dlg h2{margin:0 0 4px;color:var(--ink);font-size:22px}
+.f{display:block;margin:12px 0;font-weight:500;font-size:14px}
+.f input,.f textarea,.f select{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:400;font-size:16px}
+.c{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:14px}.c input{margin-top:4px;width:18px;height:18px;flex:none}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt input{width:18px;height:18px}.opt b{color:var(--ink)}.opt .sp{flex:1}
+.sigw{position:relative;border:1px dashed #9aa0b8;border-radius:12px;background:#fbfbfd;margin-top:4px}
+.sigw canvas{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
+.sigw .clr{position:absolute;top:6px;right:6px;padding:4px 10px;font-size:13px}
+.sigw .ph{position:absolute;left:14px;bottom:10px;color:#a0a5ba;font-size:13px;pointer-events:none}
+.err{color:var(--bad);font-weight:500;margin:8px 0 0}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.center{text-align:center;padding:80px 20px}
+.skel{height:420px;border-radius:18px;background:linear-gradient(90deg,#e4e4ea,#efeff3,#e4e4ea);background-size:200% 100%;animation:sk 1.2s infinite;margin:16px 0}
+@keyframes sk{to{background-position:-200% 0}}
+@media(max-width:760px){
+ .slide{padding:30px 20px 28px;min-height:0;border-radius:14px}
+ .slide .mark{display:none}
+ .slide h2{font-size:25px}
+ .cover{min-height:70vh}.cover .to,.cover .meta{margin-left:0}.cover h1{gap:10px}
+ .cover .logo{position:static;margin-top:40px;height:36px;align-self:flex-start}.cover .prep{position:static;margin-top:8px;font-size:12px}
+ .two{grid-template-columns:1fr}
+ .bar .btn .lbl{display:none}
+ .bar img{height:24px}
+ th,td{padding:8px 6px}
+}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ body{background:#fff;font-size:12px}
+ .bar,.banner,.dlg,.cta,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ .slide{box-shadow:none;border-radius:0;margin:0;min-height:180mm;break-after:page;page-break-after:always;padding:16mm 18mm;background:var(--slide);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .slide:last-child{break-after:auto;page-break-after:auto}
+ .pk,.month,.kpi,.it{break-inside:avoid}
+}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+</style>
+</head>
+<body>
+<div id="pp"><div class="bar"><img src="%%LOGO%%" alt="Preahchan Digital"></div><main><div class="skel"></div><div class="skel"></div></main></div>
+<script src="pocketbase.umd.js"></script>
+<script>
+(function(){
+"use strict";
+const LOGO="%%LOGO%%";
+const pb=new PocketBase(location.origin);
+const tok=(/^#([A-Za-z0-9]{24,64})$/.exec(location.hash||"")||[])[1]||"";
+const root=document.getElementById("pp");
+let P=null,dlg=null,busy=false;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fd=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||"");return m?(+m[3])+" "+MO[+m[2]-1]+" "+m[1]:""};
+const money=n=>{n=Math.round((+n||0)*100)/100;return "$"+n.toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
+const sub=s=>String(s==null?"":s).replace(/\{client\}/g,P.client||"").replace(/\{months\}/g,String(P.months||""));
+// plain text with **bold**, "- " bullets and blank-line paragraphs
+function tx(s){const L=sub(s).split(/\r?\n/);let h="",ul=false;
+  const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  for(const l of L){const m=/^\s*[-•]\s+(.*)$/.exec(l);
+    if(m){if(!ul){h+="<ul>";ul=true}h+="<li>"+inl(m[1])+"</li>";continue}
+    if(ul){h+="</ul>";ul=false}
+    if(l.trim())h+="<p>"+inl(l)+"</p>"}
+  if(ul)h+="</ul>";return h}
+const img=f=>"/api/pc/prop/"+tok+"/img?f="+encodeURIComponent(f);
+const isVid=f=>/\.(mp4|mov|webm)$/i.test(f||"");
+const gal=(a,wide)=>a&&a.length?`<div class="gal ${wide?"wide":""}">${a.map(f=>`<img src="${img(f)}" alt="" loading="lazy">`).join("")}</div>`:"";
+const H=(s,def)=>`<span class="sl">/</span>${esc(sub(s.title||def))}`;
+const slide=(cls,inner)=>`<section class="slide ${cls||""}"><img class="mark" src="${LOGO}" alt="">${inner}</section>`;
+const secs=()=>((P.data&&P.data.sections)||[]).filter(s=>s&&s.on!==false);
+const sec=k=>secs().find(s=>s.k===k);
+
+function totals(fee){const p=P.price||{},m=Math.max(1,+P.months||1),subT=(+fee||0)*m;
+  const d=p.discPct?subT*(+p.disc||0)/100:Math.min(subT,+p.disc||0),net=subT-d,vat=p.vat?net*.1:0,tot=net+vat,dep=tot*(+p.dep||0)/100;
+  return {m,subT,d,net,vat,tot,dep}}
+
+const R={
+ cover:s=>`<section class="slide cover"><span class="date">${esc(fd(P.date))}</span>
+   <h1><span class="sl">/</span><span>${esc(sub(s.title||"Project Proposal")).replace(/ /,"<br>")}</span></h1>
+   <div class="to">To: ${esc(P.client)}</div>
+   <div class="meta">${[P.contact?"Attn: "+esc(P.contact):"",P.number?esc(P.number):"",P.valid?"Valid until "+esc(fd(P.valid)):""].filter(Boolean).join(" · ")}</div>
+   <img class="logo" src="${LOGO}" alt="Preahchan Digital"><div class="prep"><b>prepared by</b>Preahchan Digital${P.by?" · "+esc(P.by):""}</div></section>`,
+ situation:s=>slide("",`<h2>${H(s,"Where you are now")}</h2>${s.intro?`<p class="intro">${esc(sub(s.intro))}</p>`:""}<div class="tx">${tx(s.body)}</div>${gal(s.imgs,true)}`),
+ objectives:s=>slide("",`<h2>${H(s,"Strategic Marketing Objectives")}</h2>${s.intro?`<p class="intro">${esc(sub(s.intro))}</p>`:""}
+   <div class="items">${(s.items||[]).map(i=>`<div class="it"><h3>${esc(sub(i.title))}</h3><div class="tx">${tx(i.body)}</div></div>`).join("")}</div>`),
+ services:s=>{const menu=P.type==="menu",show=menu||s.showPrice,list=s.items||[];
+   if(menu)return list.map((i,n)=>slide("",`<h2>${H(s,"What we can do for you")}</h2>
+     <div class="it"><h3 style="font-size:22px">${esc(sub(i.title))}${+i.price?`<span class="price">${esc(i.unit||"")} ${money(i.price)}</span>`:""}</h3><div class="tx">${tx(i.body)}</div>${gal(i.imgs)}</div>`)).join("");
+   // scope of services: about three per slide
+   const per=3,out=[];for(let a=0;a<list.length;a+=per)out.push(slide("",`<h2>${H(s,"Scope of Services")}${a?` <span class="muted" style="font-weight:400">(cont.)</span>`:""}</h2>${s.intro&&!a?`<p class="intro">${esc(sub(s.intro))}</p>`:""}
+     <div class="items">${list.slice(a,a+per).map((i,n)=>`<div class="it"><h3>${a+n+1}. ${esc(sub(i.title))}${show&&+i.price?`<span class="price">${esc(i.unit||"")} ${money(i.price)}</span>`:""}</h3>${i.grp?`<div class="sub">${esc(sub(i.grp))}</div>`:""}<div class="tx">${tx(i.body)}</div>${gal(i.imgs)}</div>`).join("")}</div>`));
+   return out.join("")},
+ deliverables:s=>{const m=+P.months||0;return slide("",`<h2>${H(s,"What we deliver")}</h2>${s.intro?`<p class="intro">${esc(sub(s.intro))}</p>`:""}
+   <table><thead><tr><th>Deliverable</th><th class="n">Per month</th>${m>1?`<th class="n">Whole contract (${m} months)</th>`:""}</tr></thead><tbody>
+   ${(s.items||[]).map(i=>`<tr><td>${esc(sub(i.title))}</td><td class="n">${i.per?esc(i.per+" "+(i.unit||"")):"✓"}</td>${m>1?`<td class="n">${i.per?esc(i.per*m+" "+(i.unit||"")):"✓"}</td>`:""}</tr>`).join("")}</tbody></table>
+   ${s.body?`<div class="tx" style="margin-top:14px">${tx(s.body)}</div>`:""}`)},
+ roadmap:s=>{const l=s.items||[],out=[];for(let a=0;a<l.length;a+=2)out.push(slide("",`<h2>${H(s,"Campaign Roadmap")}${a?` <span class="muted" style="font-weight:400">(cont.)</span>`:""}</h2>${s.intro&&!a?`<p class="intro">${esc(sub(s.intro))}</p>`:""}
+   <div class="months">${l.slice(a,a+2).map(i=>`<div class="month"><h3>${esc(sub(i.title))}</h3>${i.grp?`<div class="th">${esc(sub(i.grp))}</div>`:""}<div class="tx">${tx(i.body)}</div></div>`).join("")}</div>`));return out.join("")},
+ packages:s=>slide("",`<h2>${H(s,"Investment & Packages")}</h2>${s.intro?`<p class="intro">${esc(sub(s.intro))}</p>`:""}
+   <div class="pkgs">${(s.items||[]).map(i=>`<div class="pk ${i.rec?"rec":""}">${i.rec?`<span class="badge">Recommended</span>`:""}<h3>${esc(sub(i.title))}</h3>
+     ${+i.price?`<div class="amt">${money(i.price)} <small>${esc(i.unit||"")}</small></div>`:""}${i.body?`<div class="tx muted">${tx(i.body)}</div>`:""}
+     <ul>${(i.lines||[]).filter(Boolean).map(x=>`<li>${esc(sub(x))}</li>`).join("")}</ul></div>`).join("")}</div>
+   ${s.body?`<div class="tx" style="margin-top:16px">${tx(s.body)}</div>`:""}`),
+ results:s=>slide("",`<h2>${H(s,"Expected Results")}</h2>${s.intro?`<p class="intro">${esc(sub(s.intro))}</p>`:""}
+   <div class="kpis">${(s.items||[]).map(i=>`<div class="kpi"><h3>${esc(sub(i.title))}</h3><div class="tx">${tx(i.body)}</div></div>`).join("")}</div>`),
+ investment:s=>{const p=P.price||{},pk=sec("packages"),ex=(p.extras||[]).filter(x=>x&&x.title);
+   let rows="";
+   if(pk&&(pk.items||[]).length){const m=Math.max(1,+P.months||1);
+     rows=`<table><thead><tr><th>Package</th><th class="n">Per month</th>${m>1?`<th class="n">${m} months</th>`:""}</tr></thead><tbody>${pk.items.map(i=>{const t=totals(i.price);return `<tr><td>${esc(sub(i.title))}${i.rec?" <span class='price'>Recommended</span>":""}</td><td class="n">${money(i.price)}</td>${m>1?`<td class="n">${money(t.subT)}</td>`:""}</tr>`}).join("")}</tbody></table>
+     ${+p.disc?`<p class="muted">Discount: ${p.discPct?esc(p.disc)+"%":money(p.disc)} on the package total.${p.vat?" Prices plus 10% VAT.":""}</p>`:p.vat?`<p class="muted">Prices plus 10% VAT.</p>`:""}`}
+   else{const t=totals(p.fee);
+     rows=`<table><tbody>
+      <tr><td>${esc(sub(p.feeLabel||"Monthly fee"))}</td><td class="n">${money(p.fee)} × ${t.m} month${t.m>1?"s":""}</td><td class="n">${money(t.subT)}</td></tr>
+      ${t.d?`<tr><td>Discount${p.discPct?" ("+esc(p.disc)+"%)":""}</td><td></td><td class="n">− ${money(t.d)}</td></tr>`:""}
+      ${t.vat?`<tr><td>VAT 10%</td><td></td><td class="n">${money(t.vat)}</td></tr>`:""}
+      <tr class="tot"><td>Total</td><td></td><td class="n">${money(t.tot)}</td></tr>
+      ${t.dep?`<tr class="dep"><td>Deposit to start (${esc(p.dep)}%)</td><td></td><td class="n">${money(t.dep)}</td></tr>`:""}</tbody></table>`}
+   const pay={A:"Option A – Monthly retainer: paid every month.",B:"Option B – Milestones: paid in parts as the agreed work is completed.",AB:"Monthly retainer (Option A) or milestones (Option B), as agreed in the contract."}[p.pay]||"";
+   return slide("",`<h2>${H(s,"Investment")}</h2>${s.intro?`<p class="intro">${esc(sub(s.intro))}</p>`:""}${rows}
+    ${ex.length?`<h3 style="color:var(--ink);margin:22px 0 6px">Extra fees</h3><table><tbody>${ex.map(x=>`<tr><td>${esc(sub(x.title))}</td><td class="n">${+x.price?money(x.price)+" "+esc(x.unit||""):"on request"}</td></tr>`).join("")}</tbody></table>`:""}
+    <div class="tx" style="margin-top:14px">${pay?`<p><b>Payment:</b> ${esc(pay)}</p>`:""}${+p.ads?`<p><b>Ad budget:</b> up to ${money(p.ads)} / month, paid by ${esc(P.client)} and not included in the fee above.</p>`:""}${tx(p.note||"")}</div>`)},
+ resp:s=>{const us=(s.items||[]).filter(i=>i.grp!=="client"),cl=(s.items||[]).filter(i=>i.grp==="client");
+   const col=(h,l)=>l.length?`<div><h3 style="color:var(--brand);margin:0 0 10px">${h}</h3><div class="items">${l.map(i=>`<div class="it"><h3>${esc(sub(i.title))}</h3><div class="tx">${tx(i.body)}</div></div>`).join("")}</div></div>`:"";
+   return slide("",`<h2>${H(s,"Responsibilities")}</h2>${s.intro?`<p class="intro">${esc(sub(s.intro))}</p>`:""}<div class="two">${col("Preahchan Digital",us)}${col(esc(P.client),cl)}</div>`)},
+ terms:s=>slide("",`<h2>${H(s,"Terms of Service")}</h2>${s.intro?`<p class="intro">${esc(sub(s.intro))}</p>`:""}
+   <div class="terms two">${(s.items||[]).map(i=>`<div class="it"><h3>${esc(sub(i.title))}</h3><div class="tx">${tx(i.body)}</div></div>`).join("")}</div>`),
+ portfolio:s=>slide("",`<h2>${H(s,"Portfolio")}</h2>${s.intro?`<p class="intro">${esc(sub(s.intro))}</p>`:""}
+   <div class="port">${(s.items||[]).map(i=>{const cap=i.title?`<span>${esc(sub(i.title))}</span>`:"";
+     if(i.img)return `<${i.url?`a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer"`:"div"}>${isVid(i.file)?`<video src="${img(i.img)}#t=0.5" muted playsinline preload="metadata" controls></video>`:`<img src="${img(i.img)}" alt="" loading="lazy">`}${cap}</${i.url?"a":"div"}>`;
+     return i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer"><span class="lk">${esc(sub(i.title)||"Open ↗")}</span></a>`:""}).join("")}</div>
+   ${s.body?`<div class="tx" style="margin-top:14px">${tx(s.body)}</div>`:""}`),
+ next:s=>slide("",`<h2>${H(s,"Next Steps")}</h2><div class="tx">${tx(s.body)}</div>${P.valid?`<p class="muted">This proposal is valid until <b>${esc(fd(P.valid))}</b>.</p>`:""}${ctaHTML()}`)
+};
+function canAccept(){return (P.status==="sent"||P.status==="viewed")}
+function ctaHTML(){
+  if(P.accepted)return `<div class="accd">✓ Accepted by <b>${esc(P.accepted.name)}</b>${P.accepted.role?", "+esc(P.accepted.role):""} on ${esc(fd(P.accepted.at))}${P.accepted.pkg?` · ${esc(P.accepted.pkg)}`:""}${P.accepted.items&&P.accepted.items.length?` · ${esc(P.accepted.items.join(", "))}`:""}</div>`;
+  return canAccept()||P.preview?`<div class="cta"><button class="btn pri" data-a="accept">Accept proposal</button><button class="btn" data-a="ask">Ask a question</button></div>`:"";
+}
+function page(){
+  if(!P)return;
+  const st=P.status;
+  const banner=P.preview?`<div class="banner warn">Preview. The client can't open this until it is sent.</div>`
+    :st==="accepted"&&P.accepted?`<div class="banner ok">✓ Accepted by ${esc(P.accepted.name)} on ${esc(fd(P.accepted.at))}. Thank you, we'll be in touch to start.</div>`
+    :st==="expired"?`<div class="banner bad">This proposal expired on ${esc(fd(P.valid))}. Please contact us for an updated one.</div>`
+    :st==="lost"?`<div class="banner bad">This proposal is no longer active. Please contact us if you'd like a new one.</div>`:"";
+  let body="";
+  for(const s of secs()){const f=R[s.k];if(!f)continue;
+    if(Array.isArray(s.items)&&!s.items.length&&!["investment","next","situation","cover"].includes(s.k))continue;try{body+=f(s)}catch(e){console.error(s.k,e)}}
+  body+=slide("thanks",`<h2><span class="sl">/</span>Thank<br>You</h2>${!sec("next")?ctaHTML():""}`);
+  root.innerHTML=`<div class="bar"><img src="${LOGO}" alt="Preahchan Digital"><span class="who">${esc(P.client)}</span><span class="sp"></span>
+    <button class="btn" data-a="pdf" title="Download PDF">⬇<span class="lbl"> PDF</span></button>
+    ${canAccept()||P.preview?`<button class="btn" data-a="ask" title="Ask a question">💬<span class="lbl"> Ask</span></button><button class="btn pri" data-a="accept">Accept</button>`:""}</div>
+   ${banner}<main>${body}</main>${dlg?dlgHTML():""}`;
+  document.title=(P.title||"Proposal")+" · "+P.client;
+  if(dlg==="accept")sigInit();
+}
+function dlgHTML(){
+  if(dlg==="ask")return `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dh"><div class="box"><h2 id="dh">Ask a question</h2><p class="muted">We'll reply as soon as we can.</p>
+   <label class="f">Your name<input id="q-name" autocomplete="name" maxlength="100" value="${esc(rem())}"></label>
+   <label class="f">Your question or what you'd like changed<textarea id="q-msg" rows="5" maxlength="2000"></textarea></label>
+   <p class="err" id="q-err" role="alert" hidden></p>
+   <div class="acts"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="ask-send">Send</button></div></div></div>`;
+  if(dlg==="done-ask")return `<div class="dlg" role="dialog" aria-modal="true"><div class="box"><h2>Message sent</h2><p>Thank you. Our team will contact you soon.</p><div class="acts"><button class="btn pri" data-a="close">Close</button></div></div></div>`;
+  if(dlg==="accept"){const pk=sec("packages"),sv=P.type==="menu"?sec("services"):null;
+    const pkl=pk?(pk.items||[]):[],rec=Math.max(0,pkl.findIndex(i=>i.rec));
+    return `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dh"><div class="box"><h2 id="dh">Accept the proposal</h2><p class="muted">${esc(P.title||"")} · ${esc(P.number||"")}</p>
+     ${pkl.length?`<fieldset style="border:0;padding:0;margin:12px 0"><legend class="f" style="margin:0">Choose a package</legend>${pkl.map((i,n)=>`<label class="opt"><input type="radio" name="a-pkg" value="${n}" ${n===rec?"checked":""}><b>${esc(sub(i.title))}</b><span class="sp"></span>${+i.price?`<span>${money(i.price)} ${esc(i.unit||"")}</span>`:""}</label>`).join("")}</fieldset>`:""}
+     ${sv&&(sv.items||[]).length?`<fieldset style="border:0;padding:0;margin:12px 0"><legend class="f" style="margin:0">Services you'd like</legend>${sv.items.map((i,n)=>`<label class="opt"><input type="checkbox" name="a-it" value="${n}"><b>${esc(sub(i.title))}</b><span class="sp"></span>${+i.price?`<span class="muted">${esc(i.unit||"")} ${money(i.price)}</span>`:""}</label>`).join("")}</fieldset>`:""}
+     <label class="f">Full name<input id="a-name" autocomplete="name" maxlength="100" value="${esc(rem())}"></label>
+     <label class="f">Position<input id="a-role" autocomplete="organization-title" maxlength="100" placeholder="e.g. Owner, Marketing manager"></label>
+     <div class="f">Signature<div class="sigw"><canvas id="a-sig" aria-label="Sign here with your finger or mouse"></canvas><span class="ph" id="a-ph">Sign here</span><button type="button" class="btn clr" data-a="sig-clear">Clear</button></div></div>
+     <label class="f">Note (optional)<textarea id="a-note" rows="2" maxlength="2000" placeholder="Start date, contact person…"></textarea></label>
+     <label class="c"><input type="checkbox" id="a-agree"><span>I agree to this proposal, including the scope, price and terms of service, on behalf of <b>${esc(P.client)}</b>.</span></label>
+     <p class="err" id="a-err" role="alert" hidden></p>
+     <div class="acts"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="accept-send">${P.preview?"Accept (disabled in preview)":"Accept and sign"}</button></div></div></div>`}
+  return "";
+}
+function rem(){try{return localStorage.getItem("pp_name")||""}catch(e){return ""}}
+function keep(n){try{localStorage.setItem("pp_name",n)}catch(e){}}
+let drawn=false;
+function sigInit(){const c=document.getElementById("a-sig");if(!c)return;drawn=false;
+  const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;
+  const x=c.getContext("2d");x.scale(dpr,dpr);x.lineWidth=2.2;x.lineCap="round";x.lineJoin="round";x.strokeStyle="#1f2550";
+  let on=false;const pt=e=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  c.addEventListener("pointerdown",e=>{on=true;c.setPointerCapture(e.pointerId);const [a,b]=pt(e);x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b+.1);x.stroke();drawn=true;document.getElementById("a-ph").hidden=true});
+  c.addEventListener("pointermove",e=>{if(!on)return;const [a,b]=pt(e);x.lineTo(a,b);x.stroke()});
+  const up=()=>{on=false};c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
+}
+function say(id,m){const e=document.getElementById(id);if(e){e.textContent=m||"";e.hidden=!m}}
+const msgOf=e=>(e&&e.response&&e.response.message)||(e&&e.status===0?"No connection. Check your internet and try again.":"Something went wrong. Please try again.");
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="pdf"){window.print();return}
+  if(a==="close"){dlg=null;page();return}
+  if(a==="ask"||a==="accept"){dlg=a;page();const f=document.querySelector(".dlg input:not([type=radio]):not([type=checkbox]),.dlg textarea");if(f)f.focus();return}
+  if(a==="sig-clear"){sigInit();document.getElementById("a-ph").hidden=false;return}
+  if(busy)return;
+  if(a==="ask-send"){const name=document.getElementById("q-name").value.trim(),msg=document.getElementById("q-msg").value.trim();
+    if(!name||!msg)return say("q-err","Please type your name and message.");
+    if(P.preview)return say("q-err","This is a preview. Clients can send questions once the proposal is sent.");
+    busy=true;b.disabled=true;keep(name);
+    try{await pb.send("/api/pc/prop/"+tok+"/ask",{method:"POST",body:{name,msg}});dlg="done-ask";page()}catch(x){say("q-err",msgOf(x));b.disabled=false}finally{busy=false}return}
+  if(a==="accept-send"){const name=document.getElementById("a-name").value.trim(),role=document.getElementById("a-role").value.trim(),note=document.getElementById("a-note").value.trim();
+    const pkg=(document.querySelector('input[name="a-pkg"]:checked')||{}).value,items=[...document.querySelectorAll('input[name="a-it"]:checked')].map(i=>+i.value);
+    if(!name)return say("a-err","Please type your full name.");
+    if(document.querySelector('input[name="a-it"]')&&!items.length)return say("a-err","Please tick at least one service.");
+    if(!drawn)return say("a-err","Please sign in the box.");
+    if(!document.getElementById("a-agree").checked)return say("a-err","Please tick that you agree.");
+    if(P.preview)return say("a-err","This is a preview, so nothing is saved.");
+    busy=true;b.disabled=true;keep(name);
+    try{const blob=await new Promise(r=>document.getElementById("a-sig").toBlob(r,"image/png"));
+      const f=new FormData();f.append("name",name);f.append("role",role);f.append("note",note);f.append("agree","true");f.append("pick",JSON.stringify({pkg:pkg==null?"":+pkg,items}));f.append("sig",blob,"signature.png");
+      P=await pb.send("/api/pc/prop/"+tok+"/accept",{method:"POST",body:f});dlg=null;page();scrollTo({top:0,behavior:"smooth"})}
+    catch(x){say("a-err",msgOf(x));b.disabled=false}finally{busy=false}return}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&dlg){dlg=null;page()}});
+async function load(){
+  if(!tok){root.innerHTML=`<div class="bar"><img src="${LOGO}" alt="Preahchan Digital"></div><div class="center"><h2>This link is incomplete.</h2><p class="muted">Please open the full link you received.</p></div>`;return}
+  try{P=await pb.send("/api/pc/prop/"+tok,{method:"GET"});page()}
+  catch(e){root.innerHTML=`<div class="bar"><img src="${LOGO}" alt="Preahchan Digital"></div><div class="center"><h2>This proposal link isn't active.</h2><p class="muted">It may have been replaced by a newer version. Please contact us for the latest link.</p></div>`}
+}
+addEventListener("hashchange",()=>location.reload());
+load();
+})();
+</script>
+</body>
+</html>

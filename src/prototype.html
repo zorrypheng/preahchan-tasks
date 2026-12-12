@@ -936,6 +936,7 @@ function nText(n){
    case "auto":return fill(t("tAuto"),esc(p.rule||""),tt||"<b>"+esc(p.text||"")+"</b>");
    case "backupdue":return t("tBackupDue");
    case "hbook":return fill(t("tHbook"),by,"<b>"+esc(p.title||"")+"</b>");
+   case "prop":{const c="<b>"+esc(p.client||"")+"</b>",ev=p.ev||"view";return fill(t("tProp_"+ev),c,ev==="view"?String(p.n||""):ev==="accept"?esc(p.name||"")+(p.pkg?" · "+esc(p.pkg):""):esc(p.name||""),esc(p.msg||""))}
    case "gearlate":return fill(t("tGearLate"),by,tt);
    case "repok":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRok"),by,r?wkLabel(r.wk):"")}
    case "repback":{const r=reports.find(x=>x.id===p.rep);return fill(t("nRback"),by,r?wkLabel(r.wk):"")}
@@ -1160,6 +1161,7 @@ function extClick(a,b,id){
      else if(n.p.rep){S.dlg=null;S.view="report";S.repId=n.p.rep}
      else if(n.kind==="backupdue"){S.dlg=null;S.view="backup"}
      else if(n.kind==="hbook"){S.dlg=null;S.view="handbook";hbData=null}
+     else if(n.kind==="prop"&&typeof prLoad==="function"){S.dlg=null;S.view="proposals";S.pid=n.p.prop||null;PE=null;prData=null}
      else if(n.kind==="repdue"){S.dlg=null;S.view="report";S.repId=null;S.repTab="week";S.repWk=n.p.week||LWK}
      else if(n.kind==="file"){S.dlg=null;S.view="docs";S.dTab="company"}
      else if(n.kind==="note"){S.view="notes";S.nTab="shared";S.dlg=null;openNote(n.p.note)}

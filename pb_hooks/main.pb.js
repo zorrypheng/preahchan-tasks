@@ -687,3 +687,113 @@ routerAdd("POST", "/api/pc/refthumb", (e) => {
   if (changed) e.app.save(r)
   return e.json(200, { ok: changed })
 }, $apis.requireAuth("users"))
+
+// ---------- Proposals ----------
+// Admin and manager build proposals in the app; the client opens /p.html#TOKEN without login.
+// A draft opens only for a logged-in admin/manager (preview). App users opening a link are not counted as views.
+onRecordCreateRequest((e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const r = e.record, year = pc.ict().date.slice(0, 4)
+  let n = 0
+  try { const last = e.app.findRecordsByFilter("proposals", "number ~ {:p}", "-number", 1, 0, { p: "P-" + year + "-" }); if (last.length) n = parseInt(last[0].getString("number").split("-")[2], 10) || 0 } catch (err) {}
+  r.set("number", "P-" + year + "-" + String(n + 1).padStart(3, "0"))
+  if (!/^[A-Za-z0-9]{24,64}$/.test(r.getString("token"))) r.set("token", $security.randomString(32))
+  r.set("by", e.auth.id)
+  if (!r.getString("status")) r.set("status", "draft")
+  ;["views", "viewed_at", "last_view", "accepted_at", "accept", "sent_at"].forEach((f) => r.set(f, f === "views" ? 0 : (f === "accept" ? null : "")))
+  r.set("log", [{ ev: "created", at: pc.ict().stamp, by: e.auth.id }])
+  e.next()
+}, "proposals")
+onRecordUpdateRequest((e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const r = e.record, o = r.original()
+  // what the client did is kept as it happened
+  ;["number", "by", "views", "viewed_at", "last_view", "accepted_at", "accept", "sig"].forEach((f) => r.set(f, o.get(f)))
+  if (!/^[A-Za-z0-9]{24,64}$/.test(r.getString("token"))) r.set("token", o.getString("token"))
+  const st = r.getString("status")
+  if (st !== o.getString("status")) {
+    const l = require(`${__hooks}/lib/prop.js`).json(o, "log", [])
+    l.push({ ev: "status", to: st, at: pc.ict().stamp, by: e.auth.id })
+    if (st === "sent" && !o.getString("sent_at")) r.set("sent_at", pc.ict().stamp)
+    r.set("log", l.slice(-100))
+  } else r.set("log", o.get("log"))
+  e.next()
+}, "proposals")
+
+routerAdd("GET", "/api/pc/prop/{token}", (e) => {
+  const P = require(`${__hooks}/lib/prop.js`)
+  const r = P.find(e.app, e.request.pathValue("token"))
+  const ed = P.isEd(e.auth)
+  if (!r || (r.getString("status") === "draft" && !ed)) return e.json(404, { message: "This proposal link isn't active." })
+  if (!P.isUser(e.auth) && r.getString("status") !== "draft") { try { P.viewed(e.app, r) } catch (err) { console.log("proposal view: " + err) } }
+  e.response.header().set("Cache-Control", "no-store")
+  return e.json(200, P.publicData(e.app, r, r.getString("status") === "draft"))
+})
+routerAdd("GET", "/api/pc/prop/{token}/img", (e) => {
+  const P = require(`${__hooks}/lib/prop.js`)
+  const r = P.find(e.app, e.request.pathValue("token"))
+  // drafts too: an <img> can't send the login, and the 32-letter link is the secret either way
+  if (!r) throw new NotFoundError("Not found.")
+  return P.image(e, r, e.request.url.query().get("f"))
+})
+// The client accepts: name, position, chosen package or services, drawn signature (multipart "sig", PNG)
+routerAdd("POST", "/api/pc/prop/{token}/accept", (e) => {
+  const P = require(`${__hooks}/lib/prop.js`), pc = require(`${__hooks}/lib/pc.js`)
+  const token = e.request.pathValue("token"), r = P.find(e.app, token)
+  if (!r) throw new NotFoundError("This proposal link isn't active.")
+  const st = r.getString("status")
+  if (st === "accepted") throw new BadRequestError("This proposal is already accepted.")
+  if ((st !== "sent" && st !== "viewed") || P.expired(r)) throw new BadRequestError("This proposal can't be accepted any more. Please contact us for an updated one.")
+  const store = $app.store(), key = "propacc:" + token, now = Date.now()
+  if (now - (store.get(key) || 0) < 5000) throw new BadRequestError("Please wait a moment and try again.")
+  store.set(key, now)
+  const b = e.requestInfo().body || {}
+  const name = String(b.name || "").trim().slice(0, 100), role = String(b.role || "").trim().slice(0, 100), note = String(b.note || "").trim().slice(0, 2000)
+  if (!name) throw new BadRequestError("Please type your name.")
+  if (String(b.agree) !== "true" && b.agree !== true) throw new BadRequestError("Please tick that you agree.")
+  let pick = {}
+  try { pick = JSON.parse(String(b.pick || "{}")) || {} } catch (err) {}
+  const data = P.json(r, "data", {}), secs = (data.sections || []).filter((s) => s && s.on !== false)
+  const pk = secs.find((s) => s.k === "packages"), sv = secs.find((s) => s.k === "services")
+  let pkg = ""
+  if (pk && (pk.items || []).length) {
+    const it = (pk.items || [])[parseInt(pick.pkg, 10)]
+    if (!it) throw new BadRequestError("Please choose a package.")
+    pkg = String(it.title || "").slice(0, 200)
+  }
+  const items = r.getString("type") === "menu" && sv ? (Array.isArray(pick.items) ? pick.items : []).map((i) => (sv.items || [])[parseInt(i, 10)]).filter(Boolean).map((x) => String(x.title || "").slice(0, 200)).slice(0, 50) : []
+  if (r.getString("type") === "menu" && sv && (sv.items || []).length && !items.length) throw new BadRequestError("Please tick at least one service.")
+  const files = e.findUploadedFiles("sig") || []
+  if (!files.length) throw new BadRequestError("Please sign in the box.")
+  if (files[0].size > 1048576) throw new BadRequestError("The signature is too large.")
+  files[0].name = "signature.png"
+  r.set("sig", files[0])
+  r.set("accept", { name: name, role: role, note: note, pkg: pkg, items: items, ip: e.realIP() })
+  r.set("accepted_at", pc.ict().stamp)
+  r.set("status", "accepted")
+  P.addLog(r, "accept", { name: name, pkg: pkg })
+  e.app.save(r)
+  P.tell(e.app, r, "accept", { name: name, pkg: pkg || items.join(", ") }, true)
+  return e.json(200, P.publicData(e.app, r, false))
+})
+// The client asks a question or for changes
+routerAdd("POST", "/api/pc/prop/{token}/ask", (e) => {
+  const P = require(`${__hooks}/lib/prop.js`)
+  const token = e.request.pathValue("token"), r = P.find(e.app, token)
+  if (!r || r.getString("status") === "draft") throw new NotFoundError("This proposal link isn't active.")
+  const store = $app.store(), key = "propask:" + token, now = Date.now()
+  if (now - (store.get(key) || 0) < 30000) throw new BadRequestError("Message already sent. Please wait a moment before sending another.")
+  const b = e.requestInfo().body || {}
+  const name = String(b.name || "").trim().slice(0, 100), msg = String(b.msg || "").trim().slice(0, 2000)
+  if (!name || !msg) throw new BadRequestError("Please type your name and message.")
+  store.set(key, now)
+  P.addLog(r, "ask", { name: name, msg: msg })
+  e.app.saveNoValidate(r)
+  P.tell(e.app, r, "ask", { name: name, msg: msg.slice(0, 500) })
+  return e.json(200, { ok: true })
+})
+cronAdd("pc_props", "0 * * * *", () => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  if (pc.ict().hour !== 9) return
+  try { require(`${__hooks}/lib/prop.js`).daily($app) } catch (err) { console.log("proposals daily: " + err) }
+})

@@ -800,3 +800,50 @@ details.more>summary::-webkit-details-marker{display:none}
 .crminic span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crpbar{width:120px}
 @media (max-width:700px){.crchips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px}.crchips button{flex:none}.crbar #cr-q{max-width:none}}
+/* ---------- Proposals ---------- */
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.row3{grid-template-columns:1fr 1fr}.row3>:first-child{grid-column:1/-1}}
+.prtiles{margin-bottom:16px}
+.prrow{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto}
+@media (max-width:560px){.prrow{grid-template-columns:1fr auto}.prrow>span:nth-child(2){grid-column:1/-1;order:3}}
+.prlrow{grid-template-columns:minmax(0,1fr) auto auto}.prlrow.off{opacity:.6}
+.prlthumb{width:44px;height:44px;object-fit:cover;border-radius:6px;display:block}
+.prgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.prside{position:sticky;top:76px;display:flex;flex-direction:column;gap:12px}
+.prside .card{gap:8px;padding:16px}.prside .big{font-size:26px;font-weight:700}
+@media (max-width:1000px){.prgrid{grid-template-columns:1fr}.prside{position:static;order:-1}}
+.prhead .row-acts{flex-wrap:wrap}
+.prmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.prmain .eqcat{margin:12px 0 0}
+.prbasics h3{margin:0}
+.prsec{gap:10px}.prsec.off{opacity:.65;padding-top:10px;padding-bottom:10px}
+.prsech{display:flex;align-items:center;gap:6px}.prsech label.c{min-height:36px;font-size:15px}
+.pritems{display:flex;flex-direction:column;gap:10px}
+.pritem{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px 12px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.pritemh{display:flex;align-items:center;gap:6px}.pritctl{margin-left:auto;display:flex;gap:4px}
+.pritctl .btn,.prsech .btn{min-width:34px;padding-left:8px;padding-right:8px}
+.prinl{display:flex;gap:8px;align-items:center}.prinl input{min-width:0;flex:1}.prinl label.c{min-height:0}
+.prex{align-items:center;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) auto}
+@media (max-width:640px){.prex{grid-template-columns:1fr auto}.prex>:first-child{grid-column:1/-1}}
+.prtot{display:grid;grid-template-columns:1fr auto;gap:4px 16px;background:var(--surface);border-radius:var(--r-md);padding:12px 14px}
+.prtot .big{font-size:20px}
+.prthumbs{display:flex;flex-wrap:wrap;gap:8px}
+.prth{position:relative;width:84px;height:84px}.prth img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+.prth .btn{position:absolute;top:2px;right:2px;min-height:0;padding:0 6px;line-height:22px;font-size:12px}
+.prup{align-self:flex-start;cursor:pointer}
+.prport{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.prpc{position:relative;display:flex;flex-direction:column;gap:4px;border:2px solid transparent;border-radius:var(--r-md);padding:4px;cursor:pointer}
+.prpc.on{border-color:var(--brand)}.prpc input{position:absolute;top:8px;left:8px;width:18px;height:18px;accent-color:var(--brand)}
+.prpc img,.prpc .crph{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px}
+.prtypes{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.prtype{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;cursor:pointer}
+.prtype input{grid-row:span 2;margin-top:3px;accent-color:var(--brand);width:18px;height:18px}.prtype.on{border-color:var(--brand);background:var(--surface)}
+.prmonth{border:1px solid var(--line);border-radius:var(--r-md);padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.prmonth legend{font-weight:600;display:flex;gap:8px;align-items:center}
+.prok{border-color:var(--done)}.prok b{color:var(--done)}
+.prsig{max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+.prlog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:320px;overflow:auto}
+#pr-url{width:100%}
+.prsech .sp{flex:1}.prsech .btn:disabled{opacity:.35}
+.crbar #pr-q{flex:1 1 220px;max-width:340px;min-height:40px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface-raised);font:inherit}
+@media (max-width:700px){.crbar #pr-q{max-width:none}}
