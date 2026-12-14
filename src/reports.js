@@ -32,7 +32,7 @@ function dayHours(sn,wk){const out=[0,1,2,3,4,5,6].map(i=>({d:iso(addDays(new Da
 
 function reportBody(sn,wk){
   if(!isV2(sn))return reportBodyV1(sn);
-  const n=sn.items.length,h=sn.items.reduce((a,x)=>a+x.spent,0),r2=v=>Math.round(v*100)/100,dn=t("days");
+  const n=sn.items.filter(x=>!x.nokpi).length,h=sn.items.reduce((a,x)=>a+x.spent,0),r2=v=>Math.round(v*100)/100,dn=t("days");
   const by={};sn.items.forEach(x=>{by[x.client||""]=(by[x.client||""]||0)+x.spent});
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...rows.map(r=>r[1]));
   const tile=(l,big,rest,pct,cls)=>`<section class="kpi"><span class="lab muted">${l}</span><div class="row"><span class="big num">${big}</span><span>${rest}</span></div>${pct!=null?`<div class="bar ${cls||""}"><i style="width:${Math.min(100,pct)}%"></i></div>`:""}</section>`;
@@ -57,7 +57,7 @@ function pdfPage(uid,wk,r,sn){
 }
 
 const statusChip=r=>r?`<span class="chip ${chipOf(r.status)}">${stText(r.status)}</span>${repLate(r)?` <span class="chip overdue">${t("lateT")}</span>`:""}`:`<span class="chip">${t("notSent")}</span>`;
-const repSum=r=>fill(t("stagesH"),r.snap.items.length,fh(Math.round(r.snap.items.reduce((a,x)=>a+(x.spent||0),0)*100)/100));
+const repSum=r=>fill(t("stagesH"),r.snap.items.filter(x=>!x.nokpi).length,fh(Math.round(r.snap.items.reduce((a,x)=>a+(x.spent||0),0)*100)/100));
 
 function vReport(){
   let r=null,uid,wk;

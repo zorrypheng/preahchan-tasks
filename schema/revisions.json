@@ -1,0 +1,233 @@
+{
+  "id": "pc_revisions001",
+  "name": "revisions",
+  "type": "base",
+  "listRule": "task.assignee = @request.auth.id || task.plan ~ @request.auth.id || task.helpers.id ?= @request.auth.id || task.creator = @request.auth.id || (@request.auth.role = \"admin\" || @request.auth.role = \"manager\" || @request.auth.role = \"assistant\") || (@request.auth.role = \"supervisor\" && task.assignee.supervisors.id ?= @request.auth.id)",
+  "viewRule": "task.assignee = @request.auth.id || task.plan ~ @request.auth.id || task.helpers.id ?= @request.auth.id || task.creator = @request.auth.id || (@request.auth.role = \"admin\" || @request.auth.role = \"manager\" || @request.auth.role = \"assistant\") || (@request.auth.role = \"supervisor\" && task.assignee.supervisors.id ?= @request.auth.id)",
+  "createRule": null,
+  "updateRule": null,
+  "deleteRule": null,
+  "fields": [
+    {
+      "cascadeDelete": true,
+      "collectionId": "pc_tasks0000001",
+      "id": "relation1384045349",
+      "maxSelect": 1,
+      "minSelect": 0,
+      "name": "task",
+      "required": true,
+      "type": "relation"
+    },
+    {
+      "cascadeDelete": false,
+      "collectionId": "pc_clients00001",
+      "id": "relation3343123541",
+      "maxSelect": 1,
+      "minSelect": 0,
+      "name": "client",
+      "required": false,
+      "type": "relation"
+    },
+    {
+      "id": "number2013832146",
+      "max": null,
+      "min": 1,
+      "name": "n",
+      "onlyInt": false,
+      "required": false,
+      "type": "number"
+    },
+    {
+      "id": "number2768463556",
+      "max": null,
+      "min": 0,
+      "name": "cn",
+      "onlyInt": false,
+      "required": false,
+      "type": "number"
+    },
+    {
+      "id": "select1001949196",
+      "maxSelect": 1,
+      "name": "reason",
+      "required": true,
+      "type": "select",
+      "values": [
+        "client",
+        "ours"
+      ]
+    },
+    {
+      "autogeneratePattern": "",
+      "id": "text3485334036",
+      "max": 4000,
+      "min": 0,
+      "name": "note",
+      "pattern": "",
+      "required": false,
+      "type": "text"
+    },
+    {
+      "id": "file104153177",
+      "maxSelect": 6,
+      "maxSize": 26214400,
+      "mimeTypes": null,
+      "name": "files",
+      "protected": true,
+      "required": false,
+      "thumbs": [
+        "300x0"
+      ],
+      "type": "file"
+    },
+    {
+      "autogeneratePattern": "",
+      "id": "text4211783286",
+      "max": 20,
+      "min": 0,
+      "name": "from_stage",
+      "pattern": "",
+      "required": false,
+      "type": "text"
+    },
+    {
+      "autogeneratePattern": "",
+      "id": "text3376456281",
+      "max": 20,
+      "min": 0,
+      "name": "to_stage",
+      "pattern": "",
+      "required": false,
+      "type": "text"
+    },
+    {
+      "cascadeDelete": false,
+      "collectionId": "_pb_users_auth_",
+      "id": "relation1786627974",
+      "maxSelect": 1,
+      "minSelect": 0,
+      "name": "to_user",
+      "required": false,
+      "type": "relation"
+    },
+    {
+      "cascadeDelete": false,
+      "collectionId": "_pb_users_auth_",
+      "id": "relation1070322242",
+      "maxSelect": 1,
+      "minSelect": 0,
+      "name": "by",
+      "required": false,
+      "type": "relation"
+    },
+    {
+      "autogeneratePattern": "",
+      "id": "text3742343818",
+      "max": 10,
+      "min": 0,
+      "name": "due",
+      "pattern": "",
+      "required": false,
+      "type": "text"
+    },
+    {
+      "id": "number967845469",
+      "max": null,
+      "min": 0,
+      "name": "lim",
+      "onlyInt": false,
+      "required": false,
+      "type": "number"
+    },
+    {
+      "id": "bool3036455769",
+      "name": "over",
+      "required": false,
+      "type": "bool"
+    },
+    {
+      "id": "select2225913416",
+      "maxSelect": 1,
+      "name": "decision",
+      "required": false,
+      "type": "select",
+      "values": [
+        "charge",
+        "free"
+      ]
+    },
+    {
+      "id": "number3402113753",
+      "max": null,
+      "min": 0,
+      "name": "price",
+      "onlyInt": false,
+      "required": false,
+      "type": "number"
+    },
+    {
+      "autogeneratePattern": "",
+      "id": "text1702106782",
+      "max": 500,
+      "min": 0,
+      "name": "decide_note",
+      "pattern": "",
+      "required": false,
+      "type": "text"
+    },
+    {
+      "cascadeDelete": false,
+      "collectionId": "_pb_users_auth_",
+      "id": "relation37346028",
+      "maxSelect": 1,
+      "minSelect": 0,
+      "name": "decided_by",
+      "required": false,
+      "type": "relation"
+    },
+    {
+      "id": "bool45374098",
+      "name": "billed",
+      "required": false,
+      "type": "bool"
+    },
+    {
+      "autogeneratePattern": "",
+      "id": "text1561543039",
+      "max": 20,
+      "min": 0,
+      "name": "closed_at",
+      "pattern": "",
+      "required": false,
+      "type": "text"
+    },
+    {
+      "autogeneratePattern": "",
+      "id": "text1784151356",
+      "max": 20,
+      "min": 0,
+      "name": "at",
+      "pattern": "",
+      "required": false,
+      "type": "text"
+    },
+    {
+      "id": "autodate2990389176",
+      "name": "created",
+      "onCreate": true,
+      "onUpdate": false,
+      "type": "autodate"
+    },
+    {
+      "id": "autodate3332085495",
+      "name": "updated",
+      "onCreate": true,
+      "onUpdate": true,
+      "type": "autodate"
+    }
+  ],
+  "indexes": [
+    "CREATE INDEX idx_revisions_task ON revisions (task)",
+    "CREATE INDEX idx_revisions_client ON revisions (client)"
+  ]
+}

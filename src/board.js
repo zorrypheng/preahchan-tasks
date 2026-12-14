@@ -13,13 +13,14 @@ Object.assign(T.km,{lbHelp:"សប្តាហ៍នេះ តម្រៀបត
   stagesN:"{a} នៃ {b} ដំណាក់កាល",hoursN:"{a} ម៉ោង",lbHide:"លាក់ពីតារាងពិន្ទុ",lbHideH:"ម៉ោង និង KPI នៅតែរាប់នៅកន្លែងផ្សេងទៀត មានតែការតម្រៀបលំដាប់ទេដែលលាក់។",hiddenRank:"អ្នកត្រូវបានលាក់ពីតារាងពិន្ទុ។ លំដាប់របស់អ្នកនឹងជាលេខ {a} ({b}%)។",hiddenNoKpi:"អ្នកត្រូវបានលាក់ពីតារាងពិន្ទុ។",lbThis:"សប្តាហ៍នេះ",lbLast:"សប្តាហ៍មុន",lbHelpLast:"លទ្ធផលចុងក្រោយសម្រាប់ {a} តម្រៀបតាម % នៃ KPI ប្រចាំសប្តាហ៍ (ដំណាក់កាលបានបញ្ចប់ដែលមានម៉ោង)។",lbFinal:"អ្នកបានបញ្ចប់លេខ {a} ជាមួយ {b}%",lbFinalNo:"អ្នកមិនបានបញ្ចប់ដំណាក់កាលណាមួយក្នុងសប្តាហ៍នោះទេ។",lbWeekOf:"{a} – {b}"});
 
 const STICKERS={champ:"👑",star:"🌟",kpi:"🎯",streak:"🔥",fast:"⚡",hours:"💪",up:"📈"};
-function boardItems(uid){return board?(board[uid]||[]):wlogs.filter(l=>l.user===uid).map(l=>({d:l.day,h:l.hours,w:l.wait}))}
+function boardItems(uid){return board?(board[uid]||[]):wlogs.filter(l=>l.user===uid).map(l=>({d:l.day,h:l.hours,w:l.wait,k:!l.nokpi}))}
 // off = 0 this week, -1 last week
 const lbWeek=off=>{const s=addDays(wk0,7*off);return {a:iso(s),b:iso(addDays(s,6)),pa:iso(addDays(s,-7)),pb:iso(addDays(s,-1))}};
 function lbStats(u,off){off=off||0;
   const it=boardItems(u.id),W=lbWeek(off),lw0=W.pa,lw6=W.pb,WK0=W.a,WK6=W.b,end=off?W.b:TODAY;
-  const wk=it.filter(x=>x.d>=WK0&&x.d<=WK6&&x.h>0),last=it.filter(x=>x.d>=lw0&&x.d<=lw6&&x.h>0).length;
-  const n=wk.length,kpi=u.kpi||0,pct=kpi?Math.round(n/kpi*100):0,lpct=kpi?Math.round(last/kpi*100):0,hrs=wk.reduce((a,x)=>a+x.h,0);
+  // rework for our own mistake (k false) adds hours but no KPI stage
+  const wkAll=it.filter(x=>x.d>=WK0&&x.d<=WK6&&x.h>0),wk=wkAll.filter(x=>x.k!==false),last=it.filter(x=>x.d>=lw0&&x.d<=lw6&&x.h>0&&x.k!==false).length;
+  const n=wk.length,kpi=u.kpi||0,pct=kpi?Math.round(n/kpi*100):0,lpct=kpi?Math.round(last/kpi*100):0,hrs=wkAll.reduce((a,x)=>a+x.h,0);
   // streak: working days (Monday to Saturday) in a row with a finished stage, counting back from today
   const days=new Set(it.filter(x=>x.h>0&&x.d<=end).map(x=>x.d));let streak=0,d=new Date(end+"T00:00:00");if(!days.has(end))d=addDays(d,-1);
   for(let i=0;i<60;i++){if(d.getDay()===0){d=addDays(d,-1);continue}if(days.has(iso(d))){streak++;d=addDays(d,-1)}else break}

@@ -80,6 +80,15 @@
       "max": 30
     },
     {
+      "name": "rev",
+      "type": "number",
+      "min": 0
+    },
+    {
+      "name": "nokpi",
+      "type": "bool"
+    },
+    {
       "name": "created",
       "type": "autodate",
       "onCreate": true,

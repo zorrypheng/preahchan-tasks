@@ -64,14 +64,14 @@ async function loadStageData(){
     pb.collection("work_logs").getFullList({filter:`day >= "${since}"`,sort:"day,at",batch:1000}).catch(()=>[]),
     pb.collection("crews").getFullList({sort:"name"}).catch(()=>[]),
     pb.send("/api/pc/board",{query:{from:iso(addDays(wk0,-35)),to:WK6}}).catch(()=>null)]);
-  wlogs.length=0;l.forEach(r=>wlogs.push({id:r.id,task:r.task_id||r.task||"",stage:r.stage,user:r.user||"",by:r.by||"",hours:r.hours||0,note:r.note||"",day:r.day,at:r.at||"",wait:r.wait_h||0,title:r.title||"",client:r.client||"",type:r.type||""}));
+  wlogs.length=0;l.forEach(r=>wlogs.push({id:r.id,task:r.task_id||r.task||"",stage:r.stage,user:r.user||"",by:r.by||"",hours:r.hours||0,note:r.note||"",day:r.day,at:r.at||"",wait:r.wait_h||0,title:r.title||"",client:r.client||"",type:r.type||"",rev:r.rev||0,nokpi:!!r.nokpi}));
   crews.length=0;c.forEach(r=>crews.push({id:r.id,name:r.name,type:r.type||"",plan:r.plan||{},owner:r.owner}));
   board=b&&typeof b==="object"?b:null;
 }
 /* finished stages with hours this week, as the old "done tasks" list (doneAt, spent) */
 function weekItems(uid){
-  if(board)return (board[uid]||[]).filter(x=>x.h>0&&x.d>=WK0&&x.d<=WK6).map(x=>({doneAt:x.d,spent:x.h}));
-  return wlogs.filter(l=>l.user===uid&&l.hours>0&&l.day>=WK0&&l.day<=WK6).map(l=>({doneAt:l.day,spent:l.hours}));
+  if(board)return (board[uid]||[]).filter(x=>x.h>0&&x.d>=WK0&&x.d<=WK6).map(x=>({doneAt:x.d,spent:x.h,k:x.k!==false}));
+  return wlogs.filter(l=>l.user===uid&&l.hours>0&&l.day>=WK0&&l.day<=WK6).map(l=>({doneAt:l.day,spent:l.hours,k:!l.nokpi}));
 }
 /* workload shown next to names: hours this week, open tasks */
 function loadLabel(u){const h=weekItems(u.id).reduce((a,x)=>a+x.spent,0),n=tasks.filter(k=>isOn(k,u.id)&&k.status!=="done").length;
@@ -151,7 +151,7 @@ function stageBlock(k){
   const rows=f.map((s,i)=>{
     const mine=logs.filter(l=>l.stage===s.id),cur=!done&&s.id===k.stage,past=done||(ci>=0&&i<ci);
     const mode=hoursMode(s,k.type);
-    const logLines=mine.map(l=>`<li><b>${esc((U(l.user)||{name:"?"}).name)}</b> · ${mode==="none"&&!l.hours?t("recordOnly").toLowerCase():fmtH(l.hours)} · <span class="muted">${esc(fmtAt(l.at||l.day+"T00:00"))}</span>${l.note?` · ${esc(l.note)}`:""}
+    const logLines=mine.map(l=>`<li><b>${esc((U(l.user)||{name:"?"}).name)}</b> · ${mode==="none"&&!l.hours?t("recordOnly").toLowerCase():fmtH(l.hours)} · <span class="muted">${esc(fmtAt(l.at||l.day+"T00:00"))}</span>${l.rev?` <span class="rtag${l.nokpi?" ours":""}" title="${esc(l.nokpi?t("revOursTip"):t("revTag"))}">R${l.rev}</span>`:""}${l.note?` · ${esc(l.note)}`:""}
       ${canEditLog(l)?`<button type="button" class="linkbtn" data-act="log-edit" data-id="${l.id}">${t("editLog")}</button>`:""}</li>`).join("");
     let who="";
     if(cur){const tm=k.timer&&k.timer.s===s.id&&k.timer.at?k.timer:null;
@@ -166,7 +166,8 @@ function stageBlock(k){
   const s=ST(k.stage);
   return `<section class="stagebox"><div class="sbhead"><span class="lab">${t("stages")}</span><span class="cap muted num">${t("total")} ${fmtH(total)}</span></div>
     <ol class="timeline">${rows}</ol>
-    ${canFinish(k)&&s?`<button class="btn primary finishbtn" data-act="finish-open" data-id="${k.id}">${fill(t("finishBtn"),esc(nm(s)))} →</button>`:""}</section>`;
+    ${canFinish(k)&&s?(s.review&&ci>0?`<div class="revbtns"><button class="btn primary finishbtn" data-act="finish-open" data-id="${k.id}">✅ ${t("revApproved")} →</button><button class="btn revbtn" data-act="rev-open" data-id="${k.id}">🔁 ${t("revWants")}</button></div>`
+      :`<button class="btn primary finishbtn" data-act="finish-open" data-id="${k.id}">${fill(t("finishBtn"),esc(nm(s)))} →</button>`):""}</section>`;
 }
 
 /* finishing a team stage: one row per person with their hours */
@@ -224,10 +225,10 @@ async function doFinish(){
   const day=val("fin-day")||TODAY;if(day>TODAY||day<minWorkDay()){er(fill(t("finDayBad"),isTaskMgr(me())?60:7));return}
   if(nx&&!nx.done&&!(isTeam(nx)?toList.length:to)){er(t("nextNeed"));return}
   const btn=document.querySelector('[data-form="finish"] .primary');if(btn)btn.disabled=true;
-  const u=me(),before=weekItems(S.me).length,back=S.dlg.back;
+  const u=me(),before=doneWeek(S.me).length,back=S.dlg.back;
   try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},people?{people}:{})});
     S.dlg=back&&!r.done&&r.to===S.me?{type:"task",id:k.id}:null;await loadAll();
-    const after=weekItems(S.me).length,hit=k.to===S.me&&r.hours>0&&before<u.kpi&&after>=u.kpi;
+    const after=doneWeek(S.me).length,hit=k.to===S.me&&r.hours>0&&before<u.kpi&&after>=u.kpi;
     S.bump=k.to===S.me&&r.hours>0;S.celebrate=hit;render();
     toast(hit?fill(t("kpiYay"),fh(r.hours)):people&&people.length>1?fill(t("finishedTeam"),r.fromName,people.length):r.hours>0?fill(t("finishedT"),r.fromName,fh(r.hours)):fill(t("finishedR"),r.fromName));
   }catch(e){if(btn)btn.disabled=false;er((e&&e.response&&e.response.message)||(e&&e.message)||t("error"))}

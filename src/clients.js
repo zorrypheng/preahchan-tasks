@@ -175,6 +175,7 @@ function dClient(){
     <label class="f">${t("cStatus")}<select data-cd="status">${["active","paused","ended"].map(s=>`<option value="${s}" ${d.status===s?"selected":""}>${t("st_"+s)}</option>`).join("")}</select></label></div>
    <div class="two"><label class="f">${t("accMgr")}<select data-cd="owner"><option value="">—</option>${mgrs.map(u=>`<option value="${u.id}" ${d.owner===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select></label>
     <label class="f">${t("logoT")}<input type="file" id="cd-logo" accept="image/jpeg,image/png,image/webp,image/svg+xml"></label></div>
+   <label class="f">${t("revLimitT")}<select data-cd="revLimit"><option value="0">${t("revLimitDef")}</option>${[1,2,3,4,5,6,8,10].map(n=>`<option value="${n}" ${+d.revLimit===n?"selected":""}>${n}</option>`).join("")}<option value="99" ${+d.revLimit===99?"selected":""}>${t("revLimitNo")}</option></select><span class="cap muted">${t("revLimitHelp")}</span></label>
    <label class="f">${t("addrT")}<input type="text" data-cd="address" value="${esc(d.address)}" maxlength="300"></label>
    <label class="f">${t("notesT")}<textarea data-cd="notes" rows="2" maxlength="2000">${esc(d.notes)}</textarea></label>
    <div class="stack" style="gap:6px"><span class="lab">${t("contactsT")}</span>${d.contacts.map((x,i)=>row(d.contacts,i,[["name","name"],["role","cRole"],["phone","cPhone","tel"],["tg","cTg"],["email","cEmail","email"]],"cc")).join("")}<button type="button" class="btn small" data-act="cd-add" data-k="contacts" style="align-self:flex-start">${t("addContact")}</button></div>
@@ -237,7 +238,7 @@ async function afterTaskCreated(task){const fm=S.fromMeeting;S.fromMeeting=null;
   const actions=m.actions.map((a,i)=>i===fm.i?Object.assign({},a,{task:task.id}):a);try{await pb.collection("meetings").update(m.id,{actions})}catch(e){}}
 
 /* ---------- events ---------- */
-const draftClient=c=>({id:c?c.id:null,name:c?c.name:"",status:c?(c.status||"active"):"active",owner:c?(c.owner||""):"",address:c?(c.address||""):"",notes:c?(c.notes||""):"",
+const draftClient=c=>({id:c?c.id:null,name:c?c.name:"",status:c?(c.status||"active"):"active",owner:c?(c.owner||""):"",address:c?(c.address||""):"",notes:c?(c.notes||""):"",revLimit:c?(c.revLimit||0):0,
   contacts:JSON.parse(JSON.stringify(c&&c.contacts||[])),package:JSON.parse(JSON.stringify(c&&c.package||[]))});
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
@@ -258,7 +259,7 @@ document.addEventListener("click",async e=>{
     case "cd-rm":S.dlg.draft[b.dataset.k].splice(+b.dataset.i,1);render();return;
     case "cd-save":{const d=S.dlg.draft,er=document.getElementById("cd-err");if(!d.name.trim()){er.textContent=t("clientNameReq");er.hidden=false;return}
       if(!d.id&&clients.some(x=>x.name.toLowerCase()===d.name.trim().toLowerCase())){er.textContent=t("clientDup");er.hidden=false;return}
-      const fd=new FormData();fd.append("name",d.name.trim());fd.append("status",d.status);fd.append("owner",d.owner);fd.append("address",d.address);fd.append("notes",d.notes);
+      const fd=new FormData();fd.append("name",d.name.trim());fd.append("status",d.status);fd.append("owner",d.owner);fd.append("address",d.address);fd.append("notes",d.notes);fd.append("rev_limit",String(+d.revLimit||0));
       fd.append("contacts",JSON.stringify(d.contacts.filter(x=>x.name||x.phone||x.email||x.tg)));fd.append("package",JSON.stringify(d.package.filter(x=>x.label).map(x=>({label:x.label,type:x.type,qty:+x.qty||0}))));
       const lf=document.getElementById("cd-logo").files[0];if(lf)fd.append("logo",await shrinkPhoto(lf).catch(()=>lf));
       if(!d.id)fd.append("created_by",S.me);

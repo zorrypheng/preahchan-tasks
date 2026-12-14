@@ -61,6 +61,8 @@ onRecordUpdateRequest((e) => {
   if (["sb_ok_by", "sb_ok_at"].some((f) => String(e.record.get(f)) !== String(o0.get(f))) && e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Only a manager can approve the storyboard.")
   // the equipment list of a shoot changes only through POST /api/pc/gear
   if (String(e.record.get("gear")) !== String(o0.get("gear")) && e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Use the Equipment buttons to change the equipment list.")
+  // revision rounds change only through POST /api/pc/revise
+  if (String(e.record.get("rev")) !== String(o0.get("rev")) && e.auth && e.auth.collection().name === "users") e.record.set("rev", pc.jsonOf(o0, "rev"))
   // asking to delete a task, or answering such a request
   const after = pc.delRequestCheck(e.app, e.record, e.auth)
   e.next()
@@ -106,7 +108,9 @@ onRecordAfterUpdateSuccess((e) => {
     }
     // the task moved to the next stage and its person: "your turn"; otherwise a plain reassignment
     if (r.getString("assignee") !== o.getString("assignee")) {
-      if (r.getString("stage") !== o.getString("stage") && o.getString("assignee")) {
+      if ($app.store().has("revquiet:" + r.id)) {
+        // a revision round sends its own message (POST /api/pc/revise)
+      } else if (r.getString("stage") !== o.getString("stage") && o.getString("assignee")) {
         pc.notify(e.app, r.getString("assignee"), "turn", { by: o.getString("assignee"), task: r.id, prev: o.getString("stage") })
       } else if (r.getString("assignee") !== r.getString("creator")) {
         pc.notify(e.app, r.getString("assignee"), "assigned", { by: r.getString("creator"), task: r.id })
@@ -187,10 +191,36 @@ onRecordUpdateRequest((e) => {
     const d = e.record.getString("day"), today = pc.ict().date
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today || d < pc.addDays(today, -pc.backDays(user))) throw new BadRequestError("Pick a day from the last " + pc.backDays(user) + " days, not in the future.")
   }
+  // the round and the KPI flag are set by the server
+  if (role !== "admin") { e.record.set("rev", o.getInt("rev")); e.record.set("nokpi", o.getBool("nokpi")) }
   const h = e.record.getFloat("hours")
   if (h < 0 || h > 24) throw new BadRequestError("Hours must be between 0 and 24.")
   e.next()
 }, "work_logs")
+
+// ---------- Revision rounds ----------
+// A review stage sends the task back (multipart: task, note, reason, to_stage, to_user, due, decision, price, dnote, files)
+routerAdd("POST", "/api/pc/revise", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const rev = require(`${__hooks}/lib/rev.js`)
+  const b = e.requestInfo().body || {}
+  const actor = e.app.findRecordById("users", e.auth.id)
+  let task
+  try { task = e.app.findRecordById("tasks", String(b.task || "")) } catch (err) { throw new NotFoundError("Task not found.") }
+  let files = []
+  try { files = e.findUploadedFiles("files") || [] } catch (err) {}
+  pc.setActor(actor.id)
+  try {
+    return e.json(200, rev.revise(e.app, actor, task, { note: b.note, reason: b.reason, to_stage: b.to_stage, to_user: b.to_user, due: b.due, decision: b.decision, price: b.price, dnote: b.dnote, files: files }))
+  } finally { pc.setActor("") }
+}, $apis.requireAuth("users"))
+// Admin or manager: charge or free for a round over the limit, or mark it billed
+routerAdd("POST", "/api/pc/revise/decide", (e) => {
+  const rev = require(`${__hooks}/lib/rev.js`)
+  const b = e.requestInfo().body || {}
+  const actor = e.app.findRecordById("users", e.auth.id)
+  return e.json(200, rev.decide(e.app, actor, b.id, { decision: b.decision, price: b.price, dnote: b.dnote, billed: b.billed }))
+}, $apis.requireAuth("users"))
 
 // Finish the current stage: log the work and pass the task to the next person
 routerAdd("POST", "/api/pc/finish", (e) => {
