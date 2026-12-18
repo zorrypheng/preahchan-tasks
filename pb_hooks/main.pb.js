@@ -573,9 +573,41 @@ routerAdd("POST", "/api/pc/gear", (e) => {
     if (a === "out") return e.json(200, { gear: gear.checkout(e.app, user, body) })
     if (a === "in") return e.json(200, { gear: gear.checkin(e.app, user, body) })
     if (a === "item") return e.json(200, gear.item(e.app, user, body))
+    if (a === "ask") return e.json(200, gear.ask(e.app, user, body))
+    if (a === "approve") return e.json(200, gear.decide(e.app, user, body, true))
+    if (a === "reject") return e.json(200, gear.decide(e.app, user, body, false))
     throw new BadRequestError("Unknown action.")
   } finally { pc.setActor("") }
 }, $apis.requireAuth("users"))
+// Equipment list: admins and managers add and change items straight away. A supervisor or assistant manager
+// adds an item that waits for approval (pending), and a change of the number owned becomes a request (req_qty).
+onRecordCreateRequest((e) => {
+  const gear = require(`${__hooks}/lib/gear.js`)
+  const user = e.auth && e.auth.collection().name === "users" ? e.auth : null
+  const r = e.record
+  r.set("req_qty", 0)
+  if (user && !gear.canApprove(user)) { r.set("pending", true); r.set("req_by", user.id); r.set("repair", 0); r.set("lost", 0) }
+  else { r.set("pending", false); r.set("req_by", ""); r.set("req_note", "") }
+  e.next()
+  if (user && !gear.canApprove(user)) { try { gear.askNotice(e.app, r, user.id) } catch (err) { console.log("gear request notice: " + err) } }
+  else if (user) { try { gear.log(e.app, r.id, null, user.id, "added", r.getInt("qty"), "") } catch (err) {} }
+}, "equipment")
+onRecordUpdateRequest((e) => {
+  const gear = require(`${__hooks}/lib/gear.js`)
+  const user = e.auth && e.auth.collection().name === "users" ? e.auth : null
+  if (!user || gear.canApprove(user)) {
+    // approving goes through POST /api/pc/gear; a manager's own edit keeps the open request as it is
+    const o = e.record.original(); ["pending", "req_qty", "req_by", "req_note"].forEach((f) => e.record.set(f, o.get(f)))
+    return e.next()
+  }
+  const r = e.record, o = r.original()
+  ;["pending", "req_qty", "req_by", "req_note", "repair", "lost"].forEach((f) => r.set(f, o.get(f)))
+  let asked = 0
+  // a waiting item can still be changed by the person who asked; an approved item's number becomes a request
+  if (!o.getBool("pending") && r.getInt("qty") !== o.getInt("qty")) { asked = r.getInt("qty"); r.set("qty", o.getInt("qty")); r.set("req_qty", asked); r.set("req_by", user.id); r.set("req_note", "") }
+  e.next()
+  if (asked) { try { gear.askNotice(e.app, r, user.id) } catch (err) { console.log("gear request notice: " + err) } }
+}, "equipment")
 // who has what now, and the shoots it is booked for
 routerAdd("GET", "/api/pc/gear/status", (e) => {
   return e.json(200, require(`${__hooks}/lib/gear.js`).status(e.app))

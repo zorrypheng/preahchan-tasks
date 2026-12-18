@@ -13,6 +13,57 @@ module.exports = {
     return app.findRecordsByFilter("users", "active = true && (role = 'manager' || role = 'assistant' || role = 'admin')", "", 100, 0)
       .map((u) => u.id).filter((id) => id !== except)
   },
+  // who approves equipment requests
+  approvers(app, except) {
+    return app.findRecordsByFilter("users", "active = true && (role = 'manager' || role = 'admin')", "", 100, 0)
+      .map((u) => u.id).filter((id) => id !== except)
+  },
+  canApprove(user) { const r = user ? user.getString("role") : ""; return r === "admin" || r === "manager" },
+  canAsk(user) { const r = user ? user.getString("role") : ""; return r === "assistant" || r === "supervisor" },
+  // tell the approvers about a new item or a request for more
+  askNotice(app, eq, by) {
+    const d = { by: by, eq: eq.id, name: eq.getString("name").substring(0, 80), qty: eq.getBool("pending") ? eq.getInt("qty") : eq.getInt("req_qty"),
+      from: eq.getBool("pending") ? 0 : eq.getInt("qty"), more: !eq.getBool("pending"), note: eq.getString("req_note").substring(0, 200) }
+    this.approvers(app, by).forEach((id) => { try { pc.notify(app, id, "gearreq", d) } catch (e) {} })
+  },
+  // supervisor / assistant manager: ask for a new total of an approved item
+  ask(app, user, body) {
+    const lang = pc.lang(user)
+    if (!this.canAsk(user) && !this.canApprove(user)) throw new ForbiddenError(pc.t(lang, "notAllowed"))
+    const eq = this.findEq(app, body.eq); if (!eq) throw new NotFoundError("Not found.")
+    if (eq.getBool("pending")) throw new BadRequestError(pc.t(lang, "gearReqWait"))
+    const qty = int(body.qty, 1, 999)
+    if (qty === eq.getInt("qty")) throw new BadRequestError(pc.t(lang, "gearReqSame"))
+    if (this.canApprove(user)) { const from = eq.getInt("qty"); eq.set("qty", qty); eq.set("req_qty", 0); app.save(eq); this.log(app, eq.id, null, user.id, "more", qty, from + " → " + qty); return { qty: qty } }
+    eq.set("req_qty", qty); eq.set("req_by", user.id); eq.set("req_note", str(body.note, 300))
+    app.saveNoValidate(eq)
+    this.askNotice(app, eq, user.id)
+    return { req_qty: qty }
+  },
+  // admin / manager: approve or reject a new item or a request for more
+  decide(app, user, body, ok) {
+    const lang = pc.lang(user)
+    if (!this.canApprove(user)) throw new ForbiddenError(pc.t(lang, "notAllowed"))
+    const eq = this.findEq(app, body.eq); if (!eq) throw new NotFoundError("Not found.")
+    const isNew = eq.getBool("pending"), want = eq.getInt("req_qty"), by = eq.getString("req_by"), name = eq.getString("name")
+    if (!isNew && !want) throw new BadRequestError(pc.t(lang, "gearReqNone"))
+    const note = str(body.note, 200)
+    let qty = isNew ? eq.getInt("qty") : want
+    if (ok) {
+      if (body.qty != null && body.qty !== "") qty = int(body.qty, 1, 999)
+      const from = eq.getInt("qty")
+      eq.set("pending", false); eq.set("qty", qty)
+      eq.set("req_qty", 0); eq.set("req_note", "")
+      app.saveNoValidate(eq)
+      this.log(app, eq.id, null, user.id, isNew ? "added" : "more", qty, isNew ? note : (from + " → " + qty + (note ? " · " + note : "")))
+    } else if (isNew) {
+      app.delete(eq)
+    } else {
+      eq.set("req_qty", 0); eq.set("req_note", ""); app.saveNoValidate(eq)
+    }
+    if (by && by !== user.id) { try { pc.notify(app, by, ok ? "gearok" : "gearno", { by: user.id, eq: ok || !isNew ? eq.id : "", name: name.substring(0, 80), qty: qty, more: !isNew, note: note }) } catch (e) {} }
+    return { ok: !!ok, qty: qty }
+  },
   log(app, eq, task, user, action, qty, note) {
     try {
       const r = new Record(app.findCollectionByNameOrId("gear_log"))
@@ -39,6 +90,7 @@ module.exports = {
     ;(Array.isArray(list) ? list : []).slice(0, 80).forEach((x) => {
       const eq = this.findEq(app, x && x.eq)
       if (!eq) throw new BadRequestError(pc.t(lang, "gearBadItem"))
+      if (eq.getBool("pending")) throw new BadRequestError(pc.t(lang, "gearPendingItem"))
       if (out.some((y) => y.eq === eq.id)) return
       out.push({ eq: eq.id, name: eq.getString("name"), qty: int(x.qty, 1, eq.getInt("qty")) })
     })

@@ -1161,6 +1161,7 @@ function extClick(a,b,id){
      else if(n.p.rep){S.dlg=null;S.view="report";S.repId=n.p.rep}
      else if(n.kind==="backupdue"){S.dlg=null;S.view="backup"}
      else if(n.kind==="hbook"){S.dlg=null;S.view="handbook";hbData=null}
+     else if((n.kind==="gearreq"||n.kind==="gearok"||n.kind==="gearno")&&typeof loadGear==="function"){S.dlg=null;S.view="equipment";S.eqTab="all";gearStat=null}
      else if(n.kind==="prop"&&typeof prLoad==="function"){S.dlg=null;S.view="proposals";S.pid=n.p.prop||null;PE=null;prData=null}
      else if(n.kind==="repdue"){S.dlg=null;S.view="report";S.repId=null;S.repTab="week";S.repWk=n.p.week||LWK}
      else if(n.kind==="file"){S.dlg=null;S.view="docs";S.dTab="company"}

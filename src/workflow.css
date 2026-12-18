@@ -872,3 +872,8 @@ details.more>summary::-webkit-details-marker{display:none}
 .rvinfo{background:var(--done-soft);border-radius:var(--r-md);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .rvinfo.over{background:var(--overdue-soft)}.rvinfo.over>b{color:var(--overdue)}
 .revsec .tiles{margin-bottom:8px}
+
+/* ---------- Equipment requests ---------- */
+.eqwait{background:var(--moon-soft);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.eqwait .rows{gap:6px}.eqwait .rrow{background:var(--surface-raised);flex-wrap:wrap;gap:8px}
+.eqwname{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;flex:1 1 220px;text-decoration:none;color:inherit}
