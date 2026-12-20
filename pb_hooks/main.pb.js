@@ -198,6 +198,51 @@ onRecordUpdateRequest((e) => {
   e.next()
 }, "work_logs")
 
+// ---------- Client approval links ----------
+// The team makes a link on a review stage (body: task, items = attachment ids, msg)
+routerAdd("POST", "/api/pc/ap", (e) => {
+  const ap = require(`${__hooks}/lib/ap.js`)
+  const b = e.requestInfo().body || {}
+  const user = e.app.findRecordById("users", e.auth.id)
+  let task
+  try { task = e.app.findRecordById("tasks", String(b.task || "")) } catch (err) { throw new NotFoundError("Task not found.") }
+  return e.json(200, ap.create(e.app, user, task, b))
+}, $apis.requireAuth("users"))
+// stop a link
+routerAdd("POST", "/api/pc/ap/close", (e) => {
+  const ap = require(`${__hooks}/lib/ap.js`)
+  const b = e.requestInfo().body || {}
+  return e.json(200, ap.close(e.app, e.app.findRecordById("users", e.auth.id), b.id))
+}, $apis.requireAuth("users"))
+// the client's page (no login): what to look at and whether it is still waiting
+routerAdd("GET", "/api/pc/ap/{token}", (e) => {
+  const ap = require(`${__hooks}/lib/ap.js`)
+  const r = ap.find(e.app, e.request.pathValue("token"))
+  if (!r) return e.json(404, { message: "This link isn't active." })
+  const team = e.auth && e.auth.collection().name === "users"
+  if (!team && r.getString("status") === "open") { try { ap.viewed(e.app, r) } catch (err) { console.log("approval view: " + err) } }
+  e.response.header().set("Cache-Control", "no-store")
+  return e.json(200, ap.publicData(e.app, r))
+})
+routerAdd("GET", "/api/pc/ap/{token}/f/{id}", (e) => {
+  const ap = require(`${__hooks}/lib/ap.js`)
+  const r = ap.find(e.app, e.request.pathValue("token"))
+  if (!r) throw new NotFoundError("Not found.")
+  return ap.file(e, r, e.request.pathValue("id"))
+})
+// the client answers (multipart: action approve | changes, name, comment, files)
+routerAdd("POST", "/api/pc/ap/{token}/answer", (e) => {
+  const ap = require(`${__hooks}/lib/ap.js`)
+  const token = e.request.pathValue("token"), r = ap.find(e.app, token)
+  if (!r) throw new NotFoundError("This link isn't active.")
+  const store = $app.store(), key = "apans:" + token, now = Date.now()
+  if (now - (store.get(key) || 0) < 5000) throw new BadRequestError("Please wait a moment and try again.")
+  store.set(key, now)
+  let files = []
+  try { files = e.findUploadedFiles("files") || [] } catch (err) {}
+  return e.json(200, ap.answer(e.app, r, e.requestInfo().body || {}, files))
+})
+
 // ---------- Revision rounds ----------
 // A review stage sends the task back (multipart: task, note, reason, to_stage, to_user, due, decision, price, dnote, files)
 routerAdd("POST", "/api/pc/revise", (e) => {

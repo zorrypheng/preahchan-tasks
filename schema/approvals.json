@@ -1,0 +1,85 @@
+{
+  "id": "pc_approvals001",
+  "name": "approvals",
+  "type": "base",
+  "listRule": "@request.auth.id != \"\" && (task.assignee = @request.auth.id || task.plan ~ @request.auth.id || task.helpers.id ?= @request.auth.id || task.creator = @request.auth.id || (@request.auth.role = \"admin\" || @request.auth.role = \"manager\" || @request.auth.role = \"assistant\") || (@request.auth.role = \"supervisor\" && task.assignee.supervisors.id ?= @request.auth.id))",
+  "viewRule": "@request.auth.id != \"\" && (task.assignee = @request.auth.id || task.plan ~ @request.auth.id || task.helpers.id ?= @request.auth.id || task.creator = @request.auth.id || (@request.auth.role = \"admin\" || @request.auth.role = \"manager\" || @request.auth.role = \"assistant\") || (@request.auth.role = \"supervisor\" && task.assignee.supervisors.id ?= @request.auth.id))",
+  "createRule": null,
+  "updateRule": null,
+  "deleteRule": null,
+  "note": "Client approval links (/a.html#TOKEN). Written only by the server (pb_hooks/lib/ap.js). Rules include the logged-in guard from migration 1767500100.",
+  "fields": [
+    {
+      "name": "approvals",
+      "type": "base"
+    },
+    {
+      "name": "task",
+      "type": "relation"
+    },
+    {
+      "name": "token",
+      "type": "text"
+    },
+    {
+      "name": "stage",
+      "type": "text"
+    },
+    {
+      "name": "items",
+      "type": "json"
+    },
+    {
+      "name": "msg",
+      "type": "text"
+    },
+    {
+      "name": "by",
+      "type": "relation"
+    },
+    {
+      "name": "status",
+      "type": "select"
+    },
+    {
+      "name": "name",
+      "type": "text"
+    },
+    {
+      "name": "comment",
+      "type": "text"
+    },
+    {
+      "name": "files",
+      "type": "file"
+    },
+    {
+      "name": "answered_at",
+      "type": "text"
+    },
+    {
+      "name": "result",
+      "type": "text"
+    },
+    {
+      "name": "rev",
+      "type": "text"
+    },
+    {
+      "name": "views",
+      "type": "number"
+    },
+    {
+      "name": "viewed_at",
+      "type": "text"
+    },
+    {
+      "name": "created",
+      "type": "autodate"
+    },
+    {
+      "name": "updated",
+      "type": "autodate"
+    }
+  ]
+}

@@ -877,3 +877,9 @@ details.more>summary::-webkit-details-marker{display:none}
 .eqwait{background:var(--moon-soft);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .eqwait .rows{gap:6px}.eqwait .rrow{background:var(--surface-raised);flex-wrap:wrap;gap:8px}
 .eqwname{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;flex:1 1 220px;text-decoration:none;color:inherit}
+/* client approval links */
+.apbox{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}
+.apopen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:var(--r-md,10px);background:#eef6f0;border:1px solid #cfe5d6}
+.apopen .row-acts{display:flex;flex-wrap:wrap;gap:6px}
+.apres{padding:10px 12px;border-radius:var(--r-md,10px);background:#fbf3e4;border:1px solid #ecd9b4}.apres p{margin:4px 0 0}
+.aplink input{width:100%;font-size:14px;padding:10px;border-radius:8px;border:1px solid #d8d2c4;background:#faf8f3}
