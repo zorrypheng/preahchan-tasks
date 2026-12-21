@@ -2085,8 +2085,34 @@ pb.autoCancellation(false);
 function notify(){}                       /* notifications are created on the server */
 const locStamp=s=>{if(!s)return "";const d=new Date(String(s).replace(" ","T"));if(isNaN(d))return String(s).slice(0,16);return iso(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
 const docGroups={};
+/* Big lists (tasks, comments, files, work logs) are kept between loads: after the first full load only the
+   records changed since then are fetched, plus a count to notice deletions (a wrong count means a full load).
+   A full load still happens every 10 minutes and after signing in. */
+const LC={};
+const pbTime=ms=>new Date(ms).toISOString().replace("T"," ");
+const recTime=r=>{const v=r&&(r.updated||r.created);const ms=v?Date.parse(String(v).replace(" ","T")):NaN;return isNaN(ms)?0:ms};
+function sortRecs(l,sort){const keys=String(sort||"").split(",").filter(Boolean).map(k=>k[0]==="-"?[k.slice(1),-1]:[k,1]);
+  return l.sort((a,b)=>{for(const [k,d] of keys){const x=a[k]??"",y=b[k]??"";if(x<y)return -d;if(x>y)return d}return 0})}
+async function cachedList(c,o){o=Object.assign({},o||{});const key=c+"|"+(o.filter||"")+"|"+(o.sort||""),e=LC[key];
+  const full=async()=>{const l=await pb.collection(c).getFullList(Object.assign({batch:1000},o));
+    LC[key]={map:new Map(l.map(r=>[r.id,r])),max:l.reduce((m,r)=>Math.max(m,recTime(r)),0),at:Date.now()};return l};
+  if(!e||!e.max||Date.now()-e.at>600000)return full();
+  const since=pbTime(e.max-15000),f=(o.filter?"("+o.filter+") && ":"")+`updated >= "${since}"`;
+  /* deletions normally arrive through realtime (dropFromCache); the count is a safety net every 2 minutes */
+  const doCount=Date.now()-(e.cntAt||e.at)>120000;
+  const [chg,cnt]=await Promise.all([pb.collection(c).getFullList({filter:f,batch:500}),doCount?pb.collection(c).getList(1,1,{filter:o.filter||"",fields:"id"}):null]);
+  chg.forEach(r=>{e.map.set(r.id,r);e.max=Math.max(e.max,recTime(r))});
+  if(doCount)e.cntAt=Date.now();
+  if(cnt&&cnt.totalItems!==e.map.size){
+    /* something was deleted (or hidden): fetch only the ids and drop what's gone; anything still unknown means a full load */
+    const ids=new Set((await pb.collection(c).getFullList({filter:o.filter||"",fields:"id",batch:1000})).map(r=>r.id));
+    for(const id of [...e.map.keys()])if(!ids.has(id))e.map.delete(id);
+    if(ids.size!==e.map.size)return full()}
+  return sortRecs([...e.map.values()],o.sort)}
+function clearListCache(){for(const k in LC)delete LC[k]}
+function dropFromCache(c,id){for(const k in LC)if(k.startsWith(c+"|"))LC[k].map.delete(id)}
 async function loadAll(){
-  const g=(c,o)=>pb.collection(c).getFullList(Object.assign({batch:500},o||{}));
+  const g=(c,o)=>(c==="tasks"||c==="comments"||c==="attachments"?cachedList:(c2,o2)=>pb.collection(c2).getFullList(Object.assign({batch:500},o2||{})))(c,o);
   const [us,cl,ts,cm,dc,nt,nf,rp,sts,tts,pos,att]=await Promise.all([g("users",{sort:"name"}),g("clients",{sort:"name"}),g("tasks",{sort:"due"}),g("comments",{sort:"created"}),
     g("documents",{sort:"-created"}),g("notes",{sort:"-updated"}),pb.collection("notifications").getList(1,100,{sort:"-created"}).then(r=>r.items),g("reports",{sort:"created"}),
     g("statuses",{sort:"sort"}).catch(()=>[]),g("task_types",{sort:"name"}).catch(()=>[]),g("positions",{sort:"name"}).catch(()=>[]),
@@ -2115,13 +2141,16 @@ async function loadAll(){
 }
 const BLOCKING=["new","user","note","log"];
 let stale=false;
+/* someone is in the middle of something: a form window, typing, or a window they changed (see sync.js) */
+function busyNow(){if(S.dlg&&(BLOCKING.includes(S.dlg.type)||S.dlg.editing||S.dlg.busy))return true;return typeof userBusy==="function"&&userBusy()}
 async function refresh(force){
   if(!S.me)return;
-  if(!force&&S.dlg&&(BLOCKING.includes(S.dlg.type)||S.dlg.editing||S.dlg.busy)){stale=true;return}
+  if(!force&&busyNow()){stale=true;return}
   try{await loadAll();stale=false}catch(e){if(e&&e.status===401){signOut();return}console.error(e);if(!e||!e.status)toast(t("offline"))}
-  render();
+  if(!force&&busyNow()){stale=true;return}
+  (typeof keepRender==="function"?keepRender:render)();
 }
-setInterval(()=>{if(stale&&!(S.dlg&&(BLOCKING.includes(S.dlg.type)||S.dlg.editing||S.dlg.busy)))refresh()},1500);
+setInterval(()=>{if(stale&&!busyNow())refresh()},1500);
 function fail(e){
   console.error(e);let m=(e&&e.response&&e.response.message)||(e&&e.message)||"Error";
   const d=e&&e.response&&e.response.data;if(d&&typeof d==="object"){const k=Object.keys(d)[0];if(k&&d[k]&&d[k].message)m=k+": "+d[k].message}
@@ -2133,16 +2162,21 @@ async function run(fn,okMsg){try{await fn();await refresh(true);if(okMsg)toast(o
 let subscribed=false,rtTimer=null;
 function subscribeAll(){
   if(subscribed)return;subscribed=true;
-  ["tasks","comments","notes","notifications","reports","documents","clients","users"].forEach(c=>pb.collection(c).subscribe("*",()=>{clearTimeout(rtTimer);rtTimer=setTimeout(()=>refresh(),350)}).catch(()=>{}));
+  /* other people's changes: wait 1 s for more to come, then reload once (sync.js skips our own changes
+     and changes that a reload which started later has already picked up) */
+  ["tasks","comments","notes","notifications","reports","documents","clients","users","attachments","work_logs"].forEach(c=>pb.collection(c).subscribe("*",ev=>{
+    if(ev&&ev.action==="delete"&&ev.record)dropFromCache(c,ev.record.id);
+    if(typeof rtSeen==="function"&&!rtSeen(ev))return;clearTimeout(rtTimer);rtTimer=setTimeout(()=>{if(typeof rtFresh==="function"&&rtFresh())return;refresh()},1000)}).catch(()=>{}));
 }
 async function afterAuth(){
+  clearListCache();
   const r=pb.authStore.record;S.me=r.id;
   let stored=null;try{stored=localStorage.getItem("pc-lang")}catch(e){}
   if(!stored&&(r.lang==="km"||r.lang==="en"))S.lang=r.lang;
   S.view="";S.expand=null;S.err="";S.dlg=null;
   await loadAll();render();subscribeAll();
 }
-function signOut(){pb.authStore.clear();try{pb.realtime.unsubscribe()}catch(e){}subscribed=false;S.me=null;S.dlg=null;S.menu=false;S.fn=false;render()}
+function signOut(){clearListCache();pb.authStore.clear();try{pb.realtime.unsubscribe()}catch(e){}subscribed=false;S.me=null;S.dlg=null;S.menu=false;S.fn=false;render()}
 async function doLogin(){
   const u=val("li-user").toLowerCase(),p=document.getElementById("li-pw").value;S.lastUser=u;
   if(!u||!p){S.err=t("loginReq");render();return}
@@ -3339,7 +3373,7 @@ const canPlan=k=>!!k&&(isTaskMgr(me())||k.by===S.me||supervises(S.me,k.to));
 async function loadStageData(){
   const since=iso(addDays(new Date(),-200));
   const [l,c,b]=await Promise.all([
-    pb.collection("work_logs").getFullList({filter:`day >= "${since}"`,sort:"day,at",batch:1000}).catch(()=>[]),
+    cachedList("work_logs",{filter:`day >= "${since}"`,sort:"day,at"}).catch(()=>[]),
     pb.collection("crews").getFullList({sort:"name"}).catch(()=>[]),
     pb.send("/api/pc/board",{query:{from:iso(addDays(wk0,-35)),to:WK6}}).catch(()=>null)]);
   wlogs.length=0;l.forEach(r=>wlogs.push({id:r.id,task:r.task_id||r.task||"",stage:r.stage,user:r.user||"",by:r.by||"",hours:r.hours||0,note:r.note||"",day:r.day,at:r.at||"",wait:r.wait_h||0,title:r.title||"",client:r.client||"",type:r.type||"",rev:r.rev||0,nokpi:!!r.nokpi}));
@@ -6994,6 +7028,51 @@ window.addEventListener("keydown",e=>{if(e.key!=="Escape"||!S.dlg)return;if(!ask
 const _renderBase=render;render=function(){if(!S.dlg){dlgKey="";dlgDirty=false}return _renderBase.apply(this,arguments)};
 /* leaving or reloading the page with unsaved typing */
 window.addEventListener("beforeunload",e=>{if(S.dlg){trackDlg();if(dlgDirty){e.preventDefault();e.returnValue=""}}});
+
+/* ---------- Working together without getting in each other's way ----------
+   1. One reload at a time: if a reload is asked for while one is running, one more runs after it (shared by
+      everyone who asked), instead of many reloads running at once and slowing the NAS down.
+   2. Our own changes: the app reloads right after them already, so the realtime echo of the same record is skipped,
+      and so is any realtime change that a reload started after it has already picked up.
+   3. Not while you work: while you type, or have changed something in an open window, other people's changes wait
+      until you stop (2 s without typing) or close the window. When the screen does update, the scroll position,
+      the cursor and anything typed stay where they were. */
+let loadRun=null,loadNext=null,loadStartAt=0,rtLastAt=0,typedAt=0;
+const myWrites=new Map();
+{const _la=loadAll;
+  const once=()=>{loadStartAt=Date.now();loadRun=Promise.resolve().then(()=>_la()).finally(()=>{loadRun=null});return loadRun};
+  loadAll=function(){if(!loadRun)return once();
+    if(!loadNext)loadNext=loadRun.catch(()=>{}).then(()=>{loadNext=null;return loadRun||once()});
+    return loadNext}}
+/* remember records this browser just changed */
+const writeUrls=new Set();
+pb.beforeSend=function(url,options){try{const m=String(options&&options.method||"GET").toUpperCase();if(m!=="GET"&&/\/api\/collections\/[^/]+\/records/.test(url))writeUrls.add(url.split("?")[0])}catch(e){}return {url,options}};
+pb.afterSend=function(res,data){try{const u=res&&res.url?res.url.split("?")[0]:"";if(u&&writeUrls.has(u)){writeUrls.delete(u);if(data&&data.id)myWrites.set(data.id,Date.now())}}catch(e){}return data};
+function rtSeen(ev){const now=Date.now(),r=ev&&ev.record;
+  for(const [id,at] of myWrites)if(now-at>4000)myWrites.delete(id);
+  if(r&&myWrites.has(r.id)&&ev.action!=="delete")return false;
+  rtLastAt=now;return true}
+/* a reload that started after the last realtime change already has it */
+function rtFresh(){return loadStartAt>rtLastAt&&!stale}
+/* typing anywhere in the app */
+["input","keydown"].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target;if(el&&el.matches&&el.matches("input,textarea,select,[contenteditable]"))typedAt=Date.now()},true));
+const textField=el=>!!el&&el.matches&&(el.matches("textarea,[contenteditable],[contenteditable] *")||(el.matches("input")&&!/^(checkbox|radio|button|submit|file|range|color)$/.test(el.type)));
+function userBusy(){
+  if(Date.now()-typedAt<2000)return true;
+  if(S.dlg&&typeof trackDlg==="function"){trackDlg();if(dlgDirty)return true}
+  const a=document.activeElement;return textField(a)&&!!(a.value||a.isContentEditable)&&Date.now()-typedAt<60000}
+/* redraw without losing your place */
+function keepRender(){
+  const a=document.activeElement,fid=a&&a.id&&textField(a)?a.id:"";let sel=null;try{if(fid&&a.selectionStart!=null)sel=[a.selectionStart,a.selectionEnd]}catch(e){}
+  const typed={};document.querySelectorAll("#app input[id],#app textarea[id]").forEach(el=>{if(el.type!=="file"&&el.value!==el.defaultValue&&textField(el))typed[el.id]=el.value});
+  const sx=window.scrollX,sy=window.scrollY,d=document.querySelector(".dlg"),ds=d?d.scrollTop:0;
+  const boxes=[...document.querySelectorAll(".kboard,.main,[data-keepscroll]")].map(el=>[el.className,el.scrollLeft,el.scrollTop]);
+  render();
+  for(const id in typed){const el=document.getElementById(id);if(el&&el.type!=="file")el.value=typed[id]}
+  window.scrollTo(sx,sy);const d2=document.querySelector(".dlg");if(d2)d2.scrollTop=ds;
+  boxes.forEach(([c,l,tp])=>{const el=[...document.querySelectorAll(".kboard,.main,[data-keepscroll]")].find(x=>x.className===c);if(el){el.scrollLeft=l;el.scrollTop=tp}});
+  if(fid){const el=document.getElementById(fid);if(el){try{el.focus({preventScroll:true});if(sel&&el.setSelectionRange)el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
+}
 
 /* Start */
 setTimeout(()=>{DL=dlObj();},0);

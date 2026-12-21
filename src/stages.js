@@ -61,7 +61,7 @@ const canPlan=k=>!!k&&(isTaskMgr(me())||k.by===S.me||supervises(S.me,k.to));
 async function loadStageData(){
   const since=iso(addDays(new Date(),-200));
   const [l,c,b]=await Promise.all([
-    pb.collection("work_logs").getFullList({filter:`day >= "${since}"`,sort:"day,at",batch:1000}).catch(()=>[]),
+    cachedList("work_logs",{filter:`day >= "${since}"`,sort:"day,at"}).catch(()=>[]),
     pb.collection("crews").getFullList({sort:"name"}).catch(()=>[]),
     pb.send("/api/pc/board",{query:{from:iso(addDays(wk0,-35)),to:WK6}}).catch(()=>null)]);
   wlogs.length=0;l.forEach(r=>wlogs.push({id:r.id,task:r.task_id||r.task||"",stage:r.stage,user:r.user||"",by:r.by||"",hours:r.hours||0,note:r.note||"",day:r.day,at:r.at||"",wait:r.wait_h||0,title:r.title||"",client:r.client||"",type:r.type||"",rev:r.rev||0,nokpi:!!r.nokpi}));

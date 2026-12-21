@@ -184,6 +184,12 @@
         "400x0"
       ],
       "type": "file"
+    },
+    {
+      "name": "updated",
+      "type": "autodate",
+      "onCreate": true,
+      "onUpdate": true
     }
   ],
   "indexes": [

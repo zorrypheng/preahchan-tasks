@@ -13,8 +13,34 @@ pb.autoCancellation(false);
 function notify(){}                       /* notifications are created on the server */
 const locStamp=s=>{if(!s)return "";const d=new Date(String(s).replace(" ","T"));if(isNaN(d))return String(s).slice(0,16);return iso(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
 const docGroups={};
+/* Big lists (tasks, comments, files, work logs) are kept between loads: after the first full load only the
+   records changed since then are fetched, plus a count to notice deletions (a wrong count means a full load).
+   A full load still happens every 10 minutes and after signing in. */
+const LC={};
+const pbTime=ms=>new Date(ms).toISOString().replace("T"," ");
+const recTime=r=>{const v=r&&(r.updated||r.created);const ms=v?Date.parse(String(v).replace(" ","T")):NaN;return isNaN(ms)?0:ms};
+function sortRecs(l,sort){const keys=String(sort||"").split(",").filter(Boolean).map(k=>k[0]==="-"?[k.slice(1),-1]:[k,1]);
+  return l.sort((a,b)=>{for(const [k,d] of keys){const x=a[k]??"",y=b[k]??"";if(x<y)return -d;if(x>y)return d}return 0})}
+async function cachedList(c,o){o=Object.assign({},o||{});const key=c+"|"+(o.filter||"")+"|"+(o.sort||""),e=LC[key];
+  const full=async()=>{const l=await pb.collection(c).getFullList(Object.assign({batch:1000},o));
+    LC[key]={map:new Map(l.map(r=>[r.id,r])),max:l.reduce((m,r)=>Math.max(m,recTime(r)),0),at:Date.now()};return l};
+  if(!e||!e.max||Date.now()-e.at>600000)return full();
+  const since=pbTime(e.max-15000),f=(o.filter?"("+o.filter+") && ":"")+`updated >= "${since}"`;
+  /* deletions normally arrive through realtime (dropFromCache); the count is a safety net every 2 minutes */
+  const doCount=Date.now()-(e.cntAt||e.at)>120000;
+  const [chg,cnt]=await Promise.all([pb.collection(c).getFullList({filter:f,batch:500}),doCount?pb.collection(c).getList(1,1,{filter:o.filter||"",fields:"id"}):null]);
+  chg.forEach(r=>{e.map.set(r.id,r);e.max=Math.max(e.max,recTime(r))});
+  if(doCount)e.cntAt=Date.now();
+  if(cnt&&cnt.totalItems!==e.map.size){
+    /* something was deleted (or hidden): fetch only the ids and drop what's gone; anything still unknown means a full load */
+    const ids=new Set((await pb.collection(c).getFullList({filter:o.filter||"",fields:"id",batch:1000})).map(r=>r.id));
+    for(const id of [...e.map.keys()])if(!ids.has(id))e.map.delete(id);
+    if(ids.size!==e.map.size)return full()}
+  return sortRecs([...e.map.values()],o.sort)}
+function clearListCache(){for(const k in LC)delete LC[k]}
+function dropFromCache(c,id){for(const k in LC)if(k.startsWith(c+"|"))LC[k].map.delete(id)}
 async function loadAll(){
-  const g=(c,o)=>pb.collection(c).getFullList(Object.assign({batch:500},o||{}));
+  const g=(c,o)=>(c==="tasks"||c==="comments"||c==="attachments"?cachedList:(c2,o2)=>pb.collection(c2).getFullList(Object.assign({batch:500},o2||{})))(c,o);
   const [us,cl,ts,cm,dc,nt,nf,rp,sts,tts,pos,att]=await Promise.all([g("users",{sort:"name"}),g("clients",{sort:"name"}),g("tasks",{sort:"due"}),g("comments",{sort:"created"}),
     g("documents",{sort:"-created"}),g("notes",{sort:"-updated"}),pb.collection("notifications").getList(1,100,{sort:"-created"}).then(r=>r.items),g("reports",{sort:"created"}),
     g("statuses",{sort:"sort"}).catch(()=>[]),g("task_types",{sort:"name"}).catch(()=>[]),g("positions",{sort:"name"}).catch(()=>[]),
@@ -43,13 +69,16 @@ async function loadAll(){
 }
 const BLOCKING=["new","user","note","log"];
 let stale=false;
+/* someone is in the middle of something: a form window, typing, or a window they changed (see sync.js) */
+function busyNow(){if(S.dlg&&(BLOCKING.includes(S.dlg.type)||S.dlg.editing||S.dlg.busy))return true;return typeof userBusy==="function"&&userBusy()}
 async function refresh(force){
   if(!S.me)return;
-  if(!force&&S.dlg&&(BLOCKING.includes(S.dlg.type)||S.dlg.editing||S.dlg.busy)){stale=true;return}
+  if(!force&&busyNow()){stale=true;return}
   try{await loadAll();stale=false}catch(e){if(e&&e.status===401){signOut();return}console.error(e);if(!e||!e.status)toast(t("offline"))}
-  render();
+  if(!force&&busyNow()){stale=true;return}
+  (typeof keepRender==="function"?keepRender:render)();
 }
-setInterval(()=>{if(stale&&!(S.dlg&&(BLOCKING.includes(S.dlg.type)||S.dlg.editing||S.dlg.busy)))refresh()},1500);
+setInterval(()=>{if(stale&&!busyNow())refresh()},1500);
 function fail(e){
   console.error(e);let m=(e&&e.response&&e.response.message)||(e&&e.message)||"Error";
   const d=e&&e.response&&e.response.data;if(d&&typeof d==="object"){const k=Object.keys(d)[0];if(k&&d[k]&&d[k].message)m=k+": "+d[k].message}
@@ -61,16 +90,21 @@ async function run(fn,okMsg){try{await fn();await refresh(true);if(okMsg)toast(o
 let subscribed=false,rtTimer=null;
 function subscribeAll(){
   if(subscribed)return;subscribed=true;
-  ["tasks","comments","notes","notifications","reports","documents","clients","users"].forEach(c=>pb.collection(c).subscribe("*",()=>{clearTimeout(rtTimer);rtTimer=setTimeout(()=>refresh(),350)}).catch(()=>{}));
+  /* other people's changes: wait 1 s for more to come, then reload once (sync.js skips our own changes
+     and changes that a reload which started later has already picked up) */
+  ["tasks","comments","notes","notifications","reports","documents","clients","users","attachments","work_logs"].forEach(c=>pb.collection(c).subscribe("*",ev=>{
+    if(ev&&ev.action==="delete"&&ev.record)dropFromCache(c,ev.record.id);
+    if(typeof rtSeen==="function"&&!rtSeen(ev))return;clearTimeout(rtTimer);rtTimer=setTimeout(()=>{if(typeof rtFresh==="function"&&rtFresh())return;refresh()},1000)}).catch(()=>{}));
 }
 async function afterAuth(){
+  clearListCache();
   const r=pb.authStore.record;S.me=r.id;
   let stored=null;try{stored=localStorage.getItem("pc-lang")}catch(e){}
   if(!stored&&(r.lang==="km"||r.lang==="en"))S.lang=r.lang;
   S.view="";S.expand=null;S.err="";S.dlg=null;
   await loadAll();render();subscribeAll();
 }
-function signOut(){pb.authStore.clear();try{pb.realtime.unsubscribe()}catch(e){}subscribed=false;S.me=null;S.dlg=null;S.menu=false;S.fn=false;render()}
+function signOut(){clearListCache();pb.authStore.clear();try{pb.realtime.unsubscribe()}catch(e){}subscribed=false;S.me=null;S.dlg=null;S.menu=false;S.fn=false;render()}
 async function doLogin(){
   const u=val("li-user").toLowerCase(),p=document.getElementById("li-pw").value;S.lastUser=u;
   if(!u||!p){S.err=t("loginReq");render();return}
