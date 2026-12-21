@@ -1,7 +1,7 @@
 /* ===== Workflow: statuses, task types, positions, Kanban, hand-off, Settings ===== */
 Object.assign(T.en,{hoursSet:"Hours when finishing",hoursAuto:"Automatic",hours_required:"Hours required",hours_optional:"Hours optional",hours_none:"Record only (no hours)",defPos:"Suggested position",workersT:"Who works on this stage",workersHelp:"Tick the positions. Only people with these positions are offered for this stage in the stage plan. None ticked = everyone.",editTeam:"Edit team",teamOfT:"Team",teamSaved:"Team saved",noTeam:"No team yet",teamHelpSup:"Tick the staff this supervisor looks after. The supervisor can see and assign their tasks.",supBy:"Supervisor",pickOne:"Choose…",fillIn:"Please fill in: {a}.",listV:"List",kanbanV:"Kanban",mine:"Mine",teamV:"Team",type:"Type",anyType:"Any type",noType:"No type",
  otherStages:"Other stages",otherHelp:"These cards are in statuses your position doesn't handle. You can open them but not move them.",
- moveTo:"Move to…",nextStep:"Move to next status",movedTo:"Moved to {a}",cantMove:"Your position can't move tasks to {a}.",lastStep:"This task is already at its last status.",
+ moveTo:"Move to…",nextStep:"Move to next status",movedTo:"Moved to {a}",cantMove:"Your position can't move tasks to {a}.",cantMoveHow:"Use Finish to pass it on, or ask an admin to add this stage to your position (Settings → Positions).",lastStep:"This task is already at its last status.",
  handoffT:"Hand off to someone who handles {a}?",handoffHelp:"{a}'s position doesn't cover {b}. Choose who takes it next. They will be notified.",
  keepWith:"Keep it with {a}",noHandoff:"Nobody has a position that handles {a} yet. Add one in Settings → Positions.",handedTo:"Handed off to {a}",
  n_settings:"Settings",settings:"Settings",statusesT:"Statuses",typesT:"Task types",positionsT:"Positions",
@@ -15,7 +15,7 @@ Object.assign(T.en,{hoursSet:"Hours when finishing",hoursAuto:"Automatic",hours_
  inUse:"Tasks still use this. Move them to another status or type first.",finishedTag:"Finished",stepsN:"{a} statuses",typesN:"{a} types"});
 Object.assign(T.km,{hoursSet:"ម៉ោងពេលបញ្ចប់",hoursAuto:"ស្វ័យប្រវត្តិ",hours_required:"ត្រូវការម៉ោង",hours_optional:"ម៉ោងស្រេចចិត្ត",hours_none:"កត់ត្រាតែប៉ុណ្ណោះ (គ្មានម៉ោង)",defPos:"តួនាទីណែនាំ",workersT:"អ្នកធ្វើដំណាក់កាលនេះ",workersHelp:"ធីកតួនាទី។ មានតែអ្នកមានតួនាទីទាំងនេះប៉ុណ្ណោះ ដែលត្រូវបានផ្តល់ជូនក្នុងផែនការដំណាក់កាល។ មិនធីក = ទាំងអស់គ្នា។",editTeam:"កែក្រុម",teamOfT:"ក្រុម",teamSaved:"បានរក្សាទុកក្រុម",noTeam:"មិនទាន់មានក្រុម",teamHelpSup:"ធីកបុគ្គលិកដែលអ្នកត្រួតពិនិត្យនេះមើលការខុសត្រូវ។ អ្នកត្រួតពិនិត្យអាចមើល និងចាត់តាំងការងាររបស់ពួកគេ។",supBy:"អ្នកត្រួតពិនិត្យ",pickOne:"សូមជ្រើសរើស…",fillIn:"សូមបំពេញ៖ {a}។",listV:"បញ្ជី",kanbanV:"Kanban",mine:"របស់ខ្ញុំ",teamV:"ក្រុម",type:"ប្រភេទ",anyType:"គ្រប់ប្រភេទ",noType:"គ្មានប្រភេទ",
  otherStages:"ដំណាក់កាលផ្សេងទៀត",otherHelp:"កាតទាំងនេះស្ថិតក្នុងស្ថានភាពដែលតួនាទីរបស់អ្នកមិនទទួលខុសត្រូវ។ អ្នកអាចបើកមើលបាន ប៉ុន្តែមិនអាចផ្លាស់ទីបានទេ។",
- moveTo:"ផ្លាស់ទៅ…",nextStep:"ផ្លាស់ទៅស្ថានភាពបន្ទាប់",movedTo:"បានផ្លាស់ទៅ {a}",cantMove:"តួនាទីរបស់អ្នកមិនអាចផ្លាស់ភារកិច្ចទៅ {a} បានទេ។",lastStep:"ភារកិច្ចនេះនៅស្ថានភាពចុងក្រោយហើយ។",
+ moveTo:"ផ្លាស់ទៅ…",nextStep:"ផ្លាស់ទៅស្ថានភាពបន្ទាប់",movedTo:"បានផ្លាស់ទៅ {a}",cantMove:"តួនាទីរបស់អ្នកមិនអាចផ្លាស់ភារកិច្ចទៅ {a} បានទេ។",cantMoveHow:"ប្រើ បញ្ចប់ ដើម្បីបញ្ជូនបន្ត ឬសុំអ្នកគ្រប់គ្រងបន្ថែមដំណាក់កាលនេះទៅតួនាទីរបស់អ្នក (ការកំណត់ → តួនាទី)។",lastStep:"ភារកិច្ចនេះនៅស្ថានភាពចុងក្រោយហើយ។",
  handoffT:"ប្រគល់ទៅអ្នកទទួលខុសត្រូវ {a}?",handoffHelp:"តួនាទីរបស់ {a} មិនគ្របដណ្តប់ {b} ទេ។ សូមជ្រើសរើសអ្នកបន្ត។ ពួកគេនឹងទទួលដំណឹង។",
  keepWith:"ទុកនៅជាមួយ {a}",noHandoff:"មិនទាន់មាននរណាម្នាក់មានតួនាទីសម្រាប់ {a} ទេ។ សូមបន្ថែមក្នុង ការកំណត់ → តួនាទី។",handedTo:"បានប្រគល់ទៅ {a}",
  n_settings:"ការកំណត់",settings:"ការកំណត់",statusesT:"ស្ថានភាព",typesT:"ប្រភេទភារកិច្ច",positionsT:"តួនាទី",
@@ -129,7 +129,7 @@ function dTask(){
   return `${taskTitle(k,s==="done"?`<span class="chip done">${t("done")}</span>`:stageChip(k))}${delBanner(k)}
    <p class="meta"><span class="${s==="overdue"?"late":""}">${dueText(k)}</span><span>${k.by===k.to?t("own"):t("from")+" "+esc(U(k.by).name)}</span><span>${esc(U(k.to).name)}</span><span class="pr ${k.prio}">${t("prio")}: ${t(k.prio)}</span>${timeMeta(k)}${k.repeat?`<span>🔁 ${esc(repeatLabel(k))}</span>`:""}</p>
    ${stageBlock(k)}${editStagesBlock(k)}${schedBlockTask(k)}
-   <div class="two">${canMoveAny(k)?`<label class="f">${t("moveStage")}<select id="tk-stage" data-x="stage">${flow.map(x=>`<option value="${x.id}" ${x.id===k.stage?"selected":""}>${esc(nm(x))}</option>`).join("")}${!ST(k.stage)?`<option value="" selected>${t(stat(k))}</option>`:""}</select></label>`:""}
+   <div class="two">${canMoveAny(k)?`<label class="f">${t("moveStage")}<select id="tk-stage" data-x="stage">${flow.filter(x=>x.id===k.stage||canMoveTo(k,x.id)).map(x=>`<option value="${x.id}" ${x.id===k.stage?"selected":""}>${esc(nm(x))}</option>`).join("")}${!ST(k.stage)?`<option value="" selected>${t(stat(k))}</option>`:""}</select></label>`:""}
     <label class="f">${t("type")}<select id="tk-type" data-x="ttype"><option value="">${t("noType")}</option>${types.map(x=>`<option value="${x.id}" ${x.id===k.type?"selected":""}>${esc(nm(x))}</option>`).join("")}</select></label></div>
    ${m.role!=="staff"?`<label class="f">${t("reassign")}<select id="re-to" data-ch="reassign">${(isTaskMgr(m)?people():[m,...teamOf(m.id),U(k.to)].filter((u,i,a)=>u&&a.indexOf(u)===i)).map(u=>`<option value="${u.id}" ${u.id===k.to?"selected":""}>${esc(u.name)}</option>`).join("")}</select></label>`:""}
    ${canPlan(k)?repeatField("tk",k.repeat,k.repeatRule):""}
@@ -252,11 +252,14 @@ function dPoEdit(){const d=S.dlg.draft;return `<h2>${d.id?t("editT"):t("addPosit
 
 /* ---------- actions ---------- */
 function canMoveAny(k){return !!k&&(isTaskMgr(me())||supervises(S.me,k.to))}
+/* the next stage goes through Finish (no position limit); any other stage needs a position that covers it (same check as the server) */
+function canMoveTo(k,sid){if(!k||!sid||sid===k.stage)return false;const nx=nextStageOf(k);if(nx&&nx.id===sid&&canFinish(k))return true;return canMoveAny(k)&&seesStage(sid)}
 async function moveTo(k,stageId){
   const s=ST(stageId);if(!k||!s||stageId===k.stage)return;
   const nx=nextStageOf(k);
   if(nx&&nx.id===stageId&&canFinish(k)){S.dlg={type:"finish",id:k.id,back:!!(S.dlg&&S.dlg.type==="task")};render();return}
   if(!canMoveAny(k)){toast(t("useFinish"));render();return}
+  if(!seesStage(stageId)){toast(fill(t("cantMove"),nm(s))+" "+t("cantMoveHow"));render();return}
   try{await pb.collection("tasks").update(k.id,{stage:stageId});await loadAll();
     if(!seesStage(stageId,k.to)){S.dlg={type:"handoff",id:k.id,stage:stageId}}
     render();toast(fill(t("movedTo"),nm(s)))}catch(e){fail(e);refresh(true)}
@@ -332,7 +335,7 @@ let dragId=null;
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".kcard[draggable=true]");if(!c)return;dragId=c.dataset.id;c.classList.add("dragging");try{e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"}catch(x){}});
 document.addEventListener("dragend",()=>{dragId=null;document.querySelectorAll(".dragging,.dropok").forEach(x=>x.classList.remove("dragging","dropok"))});
 document.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closest(".kcol[data-stage]");if(!col||!dragId)return;
-  const k=tasks.find(x=>x.id===dragId),sid=col.dataset.stage;if(!k||sid===k.stage||!taskFlowOf(k).some(s=>s.id===sid))return;
+  const k=tasks.find(x=>x.id===dragId),sid=col.dataset.stage;if(!k||sid===k.stage||!taskFlowOf(k).some(s=>s.id===sid)||!canMoveTo(k,sid))return;
   e.preventDefault();document.querySelectorAll(".dropok").forEach(x=>x!==col&&x.classList.remove("dropok"));col.classList.add("dropok")});
 document.addEventListener("dragleave",e=>{const col=e.target.closest&&e.target.closest(".kcol");if(col&&!col.contains(e.relatedTarget))col.classList.remove("dropok")});
 document.addEventListener("drop",e=>{const col=e.target.closest&&e.target.closest(".kcol[data-stage]");if(!col||!dragId)return;e.preventDefault();

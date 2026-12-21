@@ -240,7 +240,7 @@ module.exports = {
       const d = this.taskFlow(app, r).find((s) => s.getBool("done"))
       if (d) target = d.id
     }
-    if (target && !this.userSees(app, auth, target)) throw new ForbiddenError("Your position can't move tasks to " + this.stageName(app, target, "en") + ".")
+    if (target && !this.userSees(app, auth, target)) throw new ForbiddenError("Your position can't move tasks to " + this.stageName(app, target, "en") + ". Use Finish to pass it on, or ask an admin to add this stage to your position (Settings → Positions).")
   },
   nextButton(app, task, lang) {
     if (task.getString("status") === "done") return null
