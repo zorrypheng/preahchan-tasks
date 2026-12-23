@@ -57,7 +57,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 
 /* ---- notifications: tabs and day groups ---- */
 const NF_GROUPS={work:["assigned","handoff","turn","comment","status","cdone","reopen","overdue","dueTom","post","docedit","file","note","meet","teamlog","auto"],
-  ok:["delreq","delok","delno","rep","repback","repdue","repok","repwk","sbask","sbok","kpi","backupdue"],shoot:["shoot","gearback","gearlate","gearmiss"]};
+  ok:["delreq","delok","delno","rep","repback","repdue","repok","repwk","sbask","sbok","cpask","cpok","kpi","backupdue"],shoot:["shoot","gearback","gearlate","gearmiss"]};
 function dNotifs(){const all=notifs.filter(n=>n.to===S.me).sort((a,b)=>b.at.localeCompare(a.at)),f=S.dlg.nf||"all";
   const unread=all.filter(n=>!n.read).length;
   const inG=(n,g)=>g==="work"?!NF_GROUPS.ok.includes(n.kind)&&!NF_GROUPS.shoot.includes(n.kind):NF_GROUPS[g].includes(n.kind);

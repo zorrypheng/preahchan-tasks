@@ -894,3 +894,8 @@ details.more>summary::-webkit-details-marker{display:none}
 .lvdecide .f{flex:1 1 220px}
 .ev-off{background:#dcefe9;color:#0f5c4b}.dot.ev-off{color:#0f7a63}.kchip.ev-leave{background:#dcefe9;color:#0f5c4b}
 .hero .note-hint{color:var(--on-brand-muted)}
+/* captions and scripts */
+.cpcard{border:1px solid var(--line);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cptext{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.cptext>div{white-space:pre-wrap;overflow-wrap:anywhere;width:100%}
+.cptags{overflow-wrap:anywhere;margin:0}

@@ -87,7 +87,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
 /* ---------- Backup (admins) ---------- */
 let bkStat=null,bkBusy=false;
 const BK_SHEETS=[["Tasks","tasks"],["Work logs","work_logs"],["Clients","clients"],["Projects","projects"],["People","users"],["Weekly reports","reports"],["Costs","task_costs"],["Meetings","meetings"],
-  ["Equipment categories","gear_cats"],["Equipment","equipment"],["Equipment history","gear_log"],["Shots","shots"],["Automations","automations"],["Holidays","holidays"],["Stages","statuses"],["Task types","task_types"]];
+  ["Equipment categories","gear_cats"],["Equipment","equipment"],["Equipment history","gear_log"],["Shots","shots"],["Captions and scripts","copies"],["Automations","automations"],["Holidays","holidays"],["Stages","statuses"],["Task types","task_types"]];
 const BK_DROP=new Set(["collectionId","collectionName","expand","email","emailVisibility","verified","tokenKey","tg_chat","tg_code","share_token","password","category"]);
 function vBackup(){if(me().role!=="admin")return `<p class="muted">—</p>`;
   if(!bkStat){bkStat={};pb.send("/api/pc/backup/status",{method:"GET"}).then(r=>{bkStat=r||{};render()},()=>{bkStat={err:1};render()})}

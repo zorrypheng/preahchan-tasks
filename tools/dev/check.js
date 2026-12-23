@@ -1,7 +1,7 @@
 // Browser checks on the local test copy (tools/dev/dev.sh check). Run dev.sh start + seed first.
 // 1 people who are not logged in see nothing  2 every screen opens without errors, per role
 // 3 Finish takes a task through every stage   4 two people at once: typing kept, changes and deletes arrive
-// 5 position limit   6 leave and the fairer KPI   7 creative standards
+// 5 position limit   6 leave and the fairer KPI   7 creative standards   8 captions: who sees them, approval
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
@@ -85,4 +85,16 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   await U.click('[data-act="hb-agree"]');await U.waitForTimeout(2500);
   ok(await U.evaluate(co=>hbReadB("creative")&&hbReadB("")===co,co),'confirming creative standards leaves the company handbook as it was');
   ok(!A.errs.length&&!U.errs.length,'no errors on the handbook '+[...A.errs,...U.errs].slice(0,2).join(' | '));await A.close();await U.close()}
+ // 8 captions and scripts: only people on the task, only a manager approves, a team edit needs approval again
+ {const A=await login(br,'staffa'),M=await login(br,'mgr1'),O=await login(br,'staffb');
+  const x=await A.evaluate(async()=>{const k=await pb.collection("tasks").create({title:"Check captions",assignee:S.me,creator:S.me,status:"todo",due:TODAY,priority:"normal"});
+    const c=await pb.collection("copies").create({task:k.id,kind:"caption",en:"one",by:S.me,ok_at:"2000-01-01"});let self=false;try{await pb.send("/api/pc/copy",{method:"POST",body:{action:"ok",id:c.id}});self=true}catch(e){}return {task:k.id,id:c.id,born:c.ok_at,self}});
+  await M.evaluate(async id=>{await pb.send("/api/pc/copy",{method:"POST",body:{action:"ok",id}})},x.id);
+  const y=await A.evaluate(async id=>{const a=(await pb.collection("copies").getOne(id)).ok_at;const b=(await pb.collection("copies").update(id,{en:"two"})).ok_at;return {a,b}},x.id);
+  ok(!x.born&&!x.self&&!!y.a&&!y.b,'caption approval: only a manager, and a team edit needs approval again');
+  ok(await O.evaluate(async id=>(await pb.collection("copies").getFullList({filter:`task="${id}"`})).length===0,x.task),'captions are hidden from someone not on the task');
+  const anon=await (await fetch(B+'/api/collections/copies/records')).json();ok((anon.totalItems||0)===0,'not logged in: captions hidden');
+  await A.evaluate(async x=>{await loadAll();S.dlg={type:"task",id:x};render()},x.task);await A.waitForTimeout(1500);await A.click('[data-act="cp-open"]');await A.waitForTimeout(500);
+  ok(await A.locator('.cpcard').count()===1&&!A.errs.length,'captions open from the task '+A.errs.slice(0,2).join(' | '));
+  await M.evaluate(async id=>{await pb.collection("tasks").delete(id)},x.task);for(const p of [A,M,O])await p.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

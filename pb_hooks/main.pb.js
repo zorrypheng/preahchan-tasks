@@ -718,6 +718,51 @@ onRecordUpdateRequest((e) => {
   e.next(); require(`${__hooks}/lib/pc.js`).shotChanged(e, content)
 }, "shots")
 
+// ---------- Captions and scripts ----------
+// action: ask (ask managers to approve a task's texts), ok (managers approve one text), undo (managers take it back)
+routerAdd("POST", "/api/pc/copy", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const body = e.requestInfo().body || {}
+  const user = e.app.findRecordById("users", e.auth.id), lang = pc.lang(user)
+  const a = String(body.action || "")
+  let item = null, task
+  try {
+    if (a !== "ask") item = e.app.findRecordById("copies", String(body.id || ""))
+    task = e.app.findRecordById("tasks", item ? item.getString("task") : String(body.task || ""))
+  } catch (err) { throw new NotFoundError("Not found.") }
+  if (!pc.taskFull(e.app, user, task)) throw new ForbiddenError(pc.t(lang, "notYours"))
+  if (a === "ask") {
+    e.app.findRecordsByFilter("users", "active = true && (role = 'manager' || role = 'assistant' || role = 'admin')", "", 100, 0)
+      .forEach((u) => { if (u.id !== user.id) { try { pc.notify(e.app, u.id, "cpask", { by: user.id, task: task.id }) } catch (err) {} } })
+    return e.json(200, { asked: true })
+  }
+  if (!pc.isMgrRole(user)) throw new ForbiddenError(pc.t(lang, "notAllowed"))
+  if (a === "ok") {
+    item.set("ok_by", user.id); item.set("ok_at", pc.ict().stamp); e.app.save(item)
+    const who = []
+    ;[task.getString("assignee"), item.getString("by"), item.getString("edited_by")].forEach((u) => { if (u && u !== user.id && who.indexOf(u) < 0) who.push(u) })
+    who.forEach((u) => { try { pc.notify(e.app, u, "cpok", { by: user.id, task: task.id }) } catch (err) {} })
+  } else if (a === "undo") { item.set("ok_by", ""); item.set("ok_at", ""); e.app.save(item) }
+  else throw new BadRequestError("Unknown action.")
+  return e.json(200, { by: item.getString("ok_by"), at: item.getString("ok_at") })
+}, $apis.requireAuth("users"))
+onRecordCreateRequest((e) => {
+  if (e.auth && e.auth.collection().name === "users") { e.record.set("ok_by", ""); e.record.set("ok_at", ""); e.record.set("edited_by", e.auth.id) }
+  e.next()
+}, "copies")
+onRecordUpdateRequest((e) => {
+  if (e.auth && e.auth.collection().name === "users") {
+    const o = e.record.original()
+    const changed = (f) => String(e.record.get(f)) !== String(o.get(f))
+    if (["ok_by", "ok_at"].some(changed)) throw new ForbiddenError("Only a manager can approve.")
+    if (["kind", "platform", "km", "en", "tags"].some(changed)) {
+      e.record.set("edited_by", e.auth.id)
+      if (!require(`${__hooks}/lib/pc.js`).isMgrRole(e.auth)) { e.record.set("ok_by", ""); e.record.set("ok_at", "") }
+    }
+  }
+  e.next()
+}, "copies")
+
 // Handbook changed in a way everyone must read again: notify every active user (except the editor)
 routerAdd("POST", "/api/pc/handbook/notify", (e) => {
   const pc = require(`${__hooks}/lib/pc.js`)

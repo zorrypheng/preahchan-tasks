@@ -1,0 +1,6 @@
+{
+  "collection": "copies",
+  "note": "Captions and scripts per task, Khmer and English. ok_by / ok_at are written only by POST /api/pc/copy.",
+  "rules": "logged in and can open the task (same people as the shot list)",
+  "fields": ["task", "kind (caption|script)", "label", "platform", "km", "en", "tags", "by", "edited_by", "ok_by", "ok_at", "created", "updated"]
+}
