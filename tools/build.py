@@ -56,4 +56,8 @@ open('pb_public/p.html','w',encoding='utf-8').write(pp.replace('%%LOGO%%',logo))
 ap=open('src/approvepage.html',encoding='utf-8').read()
 assert ap.count('%%LOGO%%')==1
 open('pb_public/a.html','w',encoding='utf-8').write(ap.replace('%%LOGO%%',logo))
+# the client's monthly report (/r.html#TOKEN)
+mr=open('src/reportpage.html',encoding='utf-8').read()
+assert mr.count('%%LOGO%%')==1
+open('pb_public/r.html','w',encoding='utf-8').write(mr.replace('%%LOGO%%',logo))
 print('built pb_public/index.html',len(s),'bytes')

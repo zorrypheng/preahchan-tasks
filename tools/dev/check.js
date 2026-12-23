@@ -3,6 +3,7 @@
 // 3 Finish takes a task through every stage   4 two people at once: typing kept, changes and deletes arrive
 // 5 position limit   6 leave and the fairer KPI   7 creative standards   8 captions: who sees them, approval
 // 9 Ready to post can't be left without the post link (server, Finish, move/drag, task window)
+// 10 monthly report client link: who can make or read it, what the client sees, update and stop
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
@@ -12,7 +13,7 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   await p.waitForFunction(()=>typeof S!=="undefined"&&S.me,null,{timeout:30000});await p.waitForTimeout(4000);return p}
 (async()=>{const br=await chromium.launch();
  // 1
- for(const c of ['tasks','work_logs','attachments','comments','approvals']){const r=await (await fetch(B+`/api/collections/${c}/records?perPage=1`)).json();ok((r.totalItems||0)===0,`not logged in: ${c} hidden`)}
+ for(const c of ['tasks','work_logs','attachments','comments','approvals','monthly_links']){const r=await (await fetch(B+`/api/collections/${c}/records?perPage=1`)).json();ok((r.totalItems||0)===0,`not logged in: ${c} hidden`)}
  // 2
  for(const u of ['adm1','mgr1','asst1','sup1','staffa']){const p=await login(br,u);const v=await p.evaluate(()=>NAV[me().role]);
    for(const x of v){await p.evaluate(x=>{S.view=x;render()},x);await p.waitForTimeout(150)}ok(!p.errs.length,`${u}: ${v.length} screens without errors ${p.errs.slice(0,2).join(' | ')}`);await p.close()}
@@ -129,4 +130,26 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
     ok((await M.evaluate(async id=>(await pb.collection("tasks").getOne(id)).post_link,d.ids[2]))==="https://example.com/p/4",'the link can be corrected in the task window');
     await M.evaluate(()=>{S.dlg=null;render()});await M.evaluate(async d=>{for(const id of d.ids)await pb.collection("tasks").delete(id)},d)}
   ok(!M.errs.length&&!P.errs.length,'no errors with the post link '+[...M.errs,...P.errs].slice(0,2).join(' | '));await M.close();await P.close()}
+ // 10 monthly report client link
+ {const M=await login(br,'mgr1'),P=await login(br,'staffa');
+  const cid=await M.evaluate(async()=>{const c=clients.find(x=>x.name==="Test Cafe");S.view="client";S.cid=c.id;S.ctab="report";render();await mrLoad();render();
+    const l=mrLink(c,mrMonth());if(l){await pb.send("/api/pc/mr/stop",{method:"POST",body:{id:l.id}});await mrLoad();render()}return c.id});
+  await M.fill('#mr-note','Hello <b>client</b>');await M.click('[data-act="mr-link"]');await M.waitForSelector('[data-act="mr-copy"]');
+  const l=await M.evaluate(cid=>{const x=mrLink(CL(cid),mrMonth());return {id:x.id,token:x.token,month:x.month}},cid);
+  const C=await br.newPage({viewport:{width:390,height:844}});const cerr=[];C.on('pageerror',e=>cerr.push(e.message));
+  await C.goto(B+'/r.html#'+l.token);await C.waitForSelector('.sheet');
+  const seen=await C.evaluate(()=>({note:(document.querySelector('.note')||{}).textContent,bold:!!document.querySelector('.note b'),who:document.querySelector('.for').textContent,wide:document.documentElement.scrollWidth>innerWidth}));
+  ok(seen.note==='Hello <b>client</b>'&&!seen.bold&&seen.who.includes('Test Cafe')&&!seen.wide,'the client opens the report without logging in, on a phone');
+  const staff=await P.evaluate(async([cid,m,id])=>{const no=p=>p.then(()=>false,()=>true);return [await no(pb.send("/api/pc/mr",{method:"POST",body:{client:cid,month:m,data:{title:"x"}}})),await no(pb.send("/api/pc/mr/stop",{method:"POST",body:{id}})),(await pb.collection("monthly_links").getList(1,5)).items.length===0]},[cid,l.month,l.id]);
+  ok(staff.every(Boolean),'staff cannot make, stop or read report links');
+  await M.fill('#mr-note','Second message');await M.click('[data-act="mr-link"]');await M.waitForTimeout(1500);
+  await C.reload();await C.waitForSelector('.sheet');
+  ok(await C.evaluate(()=>document.querySelector('.note').textContent==='Second message'),'Update link changes what the same link shows');
+  const views=await M.evaluate(async id=>(await pb.collection("monthly_links").getOne(id)).views,l.id);
+  await C.goto(B+'/r.html?preview=1#'+l.token);await C.waitForSelector('.sheet');
+  ok(views===2&&views===await M.evaluate(async id=>(await pb.collection("monthly_links").getOne(id)).views,l.id),'opens are counted, the team preview is not');
+  M.on('dialog',d=>d.accept());await M.click('[data-act="mr-stop"]');await M.waitForSelector('[data-act="mr-link"].primary');
+  await C.reload();await C.waitForSelector('.center');await C.waitForTimeout(800);
+  ok(!(await C.$('.sheet'))&&!cerr.length&&!M.errs.length,'a stopped link shows nothing '+[...cerr,...M.errs].slice(0,2).join(' | '));
+  await C.close();await M.close();await P.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

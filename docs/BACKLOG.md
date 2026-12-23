@@ -18,11 +18,12 @@ Nothing waiting.
 - After every push: run the NAS update, then ask staff to reload the app once.
 
 ## Done (recent)
+- Monthly report client link: admin or manager sends a link instead of the PDF; the client reads it without logging in (phone friendly, print / save as PDF). It is a copy from the moment it was made; "Update link" refreshes the same link, "Stop link" closes it. Shows how many times it was opened; links don't expire.
 - Published post link: a task can't leave "Ready to post" (or skip past it) until it has a link; asked by Finish, board drag and Move to; server enforced, admins and managers included. Switch per stage in Settings → Stages. Possible next step if wanted: show the links in the monthly client report.
 - Creative standards: second tab in the Handbook with 11 starter chapters, a draft until an admin or manager presses "Publish to staff"; its own "I have read and agree".
 - Captions & script per task, Khmer and English: hashtags from the client wiki, platform limits, speaking time, fill from the shot list, manager approval, add to the client approval message. No AI service.
 - Leave: ask and approve (managers for staff, admin for managers), half days, calendar. Weekly KPI and hours shrink by one day in six (Monday to Saturday) for each approved day off or public holiday. No yearly quota; Costs page unchanged.
-- Monthly client report: tab on each client (admin and manager), preview + PDF the team sends itself, English or Khmer. Owner chose no hours: completed, package, waiting for client, on hold (new task button with a reason), coming up. Possible next step if wanted: a client link like the approval links.
+- Monthly client report: tab on each client (admin and manager), preview + PDF the team sends itself, English or Khmer. Owner chose no hours: completed, package, waiting for client, on hold (new task button with a reason), coming up.
 - Managers (not assistant managers) move tasks to any stage, like admins; their board shows every stage column.
 - 6048f96 Faster syncing; nobody is interrupted while typing.
 - e815405 Move to stage only offers allowed stages; planned people see task files.

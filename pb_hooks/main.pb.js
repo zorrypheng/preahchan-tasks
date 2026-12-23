@@ -247,6 +247,26 @@ routerAdd("POST", "/api/pc/ap/{token}/answer", (e) => {
   return e.json(200, ap.answer(e.app, r, e.requestInfo().body || {}, files))
 })
 
+// ---------- Monthly report client links ----------
+// Admin or manager makes or updates the link (body: client, month, lang, data = the report as built by the app)
+routerAdd("POST", "/api/pc/mr", (e) => {
+  const mr = require(`${__hooks}/lib/mr.js`)
+  return e.json(200, mr.share(e.app, e.app.findRecordById("users", e.auth.id), e.requestInfo().body || {}))
+}, $apis.requireAuth("users"))
+routerAdd("POST", "/api/pc/mr/stop", (e) => {
+  const mr = require(`${__hooks}/lib/mr.js`)
+  return e.json(200, mr.stop(e.app, e.app.findRecordById("users", e.auth.id), (e.requestInfo().body || {}).id))
+}, $apis.requireAuth("users"))
+// the client's page (no login); ?preview=1 is the team looking, so it isn't counted
+routerAdd("GET", "/api/pc/mr/{token}", (e) => {
+  const mr = require(`${__hooks}/lib/mr.js`), pc = require(`${__hooks}/lib/pc.js`)
+  const r = mr.find(e.app, e.request.pathValue("token"))
+  if (!r) return e.json(404, { message: "This link isn't active." })
+  if (e.request.url.query().get("preview") !== "1") { try { mr.viewed(e.app, r) } catch (err) { console.log("report view: " + err) } }
+  e.response.header().set("Cache-Control", "no-store")
+  return e.json(200, { lang: r.getString("lang"), report: pc.jsonOf(r, "data") })
+})
+
 // ---------- Revision rounds ----------
 // A review stage sends the task back (multipart: task, note, reason, to_stage, to_user, due, decision, price, dnote, files)
 routerAdd("POST", "/api/pc/revise", (e) => {
