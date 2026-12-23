@@ -17,7 +17,7 @@ Nothing waiting.
 - After every push: run the NAS update, then ask staff to reload the app once.
 
 ## Done (recent)
-- Monthly client report: tab on each client (admin and manager), preview + PDF the team sends itself, English or Khmer, hours can be hidden. Possible next step if wanted: a client link like the approval links.
+- Monthly client report: tab on each client (admin and manager), preview + PDF the team sends itself, English or Khmer. Owner chose no hours: completed, package, waiting for client, on hold (new task button with a reason), coming up. Possible next step if wanted: a client link like the approval links.
 - Managers (not assistant managers) move tasks to any stage, like admins; their board shows every stage column.
 - 6048f96 Faster syncing; nobody is interrupted while typing.
 - e815405 Move to stage only offers allowed stages; planned people see task files.

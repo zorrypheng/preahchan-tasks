@@ -75,6 +75,9 @@ onRecordCreate((e) => {
 }, "tasks")
 onRecordUpdate((e) => {
   try { require(`${__hooks}/lib/pc.js`).syncStage(e.app, e.record, false) } catch (err) { console.log("stage sync (update): " + err) }
+  // a task that moves on or is finished is no longer on hold
+  const o = e.record.original()
+  if (e.record.getString("stage") !== o.getString("stage") || e.record.getString("status") === "done") { e.record.set("hold_note", ""); e.record.set("hold_at", "") }
   e.next()
 }, "tasks")
 
