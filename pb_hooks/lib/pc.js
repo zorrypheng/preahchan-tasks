@@ -187,7 +187,7 @@ module.exports = {
     return list.filter((x) => !x.getBool("done")).concat(doneOne.slice(0, 1))
   },
   userSees(app, user, stageId) {
-    if (!user || user.getString("role") === "admin") return true
+    if (!user || user.getString("role") === "admin" || user.getString("role") === "manager") return true
     const pids = user.getStringSlice("positions")
     if (!pids.length) return true
     return app.findRecordsByIds("positions", pids).some((p) => p.getStringSlice("statuses").indexOf(stageId) >= 0)
@@ -230,9 +230,9 @@ module.exports = {
       if (o && o.getString("status") === "done") { r.set("done_at", ""); r.set("spent", 0) }
     }
   },
-  // Only people whose position covers the new status may move a task there
+  // Only admins, managers and people whose position covers the new status may move a task there
   checkMove(app, r, auth) {
-    if (!auth || auth.collection().name !== "users" || auth.getString("role") === "admin") return
+    if (!auth || auth.collection().name !== "users") return
     const o = r.original()
     let target = ""
     if (r.getString("stage") && r.getString("stage") !== o.getString("stage")) target = r.getString("stage")

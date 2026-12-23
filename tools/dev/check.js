@@ -36,4 +36,16 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   await A.waitForTimeout(3500);const seen=await A.evaluate(id=>tasks.some(x=>x.id===id),del);await M.evaluate(async id=>{await pb.collection("tasks").delete(id)},del);await A.waitForTimeout(3500);
   ok(seen&&!(await A.evaluate(id=>tasks.some(x=>x.id===id),del)),'a new task appears and a deleted one disappears');
   ok(!A.errs.length&&!M.errs.length,'no errors while two people work');}
+ // 5 position limit: managers (and admins) move a task to any stage, assistant managers don't
+ {const A=await login(br,'adm1');const d=await A.evaluate(async()=>{const tt=ttypes.find(x=>(x.statuses||[]).length>=5),f=tt.statuses;
+    const po=await pb.collection("positions").create({name:"Check limit "+Date.now(),statuses:[f[0]],types:[tt.id]});
+    const us=users.filter(u=>["mgr1","asst1"].includes(u.name)).map(u=>({id:u.id,positions:u.positions||[]}));
+    for(const u of us)await pb.collection("users").update(u.id,{positions:[po.id]});
+    const ids=[];for(const u of us){const r=await pb.collection("tasks").create({title:"Check limit "+Date.now(),assignee:u.id,creator:S.me,type:tt.id,stage:f[0],status:"todo",due:TODAY,priority:"normal"});ids.push(r.id)}
+    return {po:po.id,us,ids,far:f[3]}});
+  for(const [u,may] of [['mgr1',true],['asst1',false]]){const p=await login(br,u);
+    const r=await p.evaluate(async({ids,far})=>{const k=tasks.find(x=>x.assignee===S.me&&ids.includes(x.id))||tasks.find(x=>x.to===S.me&&ids.includes(x.id));
+      const ui=canMoveTo(k,far),col=myStages().some(s=>s.id===far);let srv=true;try{await pb.collection("tasks").update(k.id,{stage:far})}catch(e){srv=false}return {ui,col,srv}},d);
+    ok(r.ui===may&&r.col===may&&r.srv===may,`${u}: ${may?'can':'cannot'} move past the position limit ${JSON.stringify(r)}`);await p.close()}
+  await A.evaluate(async({po,us,ids})=>{for(const id of ids)await pb.collection("tasks").delete(id);for(const u of us)await pb.collection("users").update(u.id,{positions:u.positions});await pb.collection("positions").delete(po)},d);await A.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

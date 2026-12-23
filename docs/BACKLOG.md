@@ -4,9 +4,7 @@ Ideas discussed with the owner but not built yet, and reminders. Public repo: no
 Newest decisions first. When one is built, move it to "Done" with the commit.
 
 ## Waiting for a decision
-- **Managers move tasks to any stage.** Today only admins skip the position limit for "Move to stage" and board drag
-  (`pc.checkMove` / `userSees` on the server, `seesStage` / `canMoveTo` in `src/workflow.js`). Finish has no limit.
-  Ask: managers only, or assistant managers too? Saved for later by the owner.
+Nothing waiting.
 
 ## Ideas offered, not chosen yet
 - **Proposals phase 3**: more on top of `src/proposals.js` (owner to say which parts matter most).
@@ -20,6 +18,7 @@ Newest decisions first. When one is built, move it to "Done" with the commit.
 - After every push: run the NAS update, then ask staff to reload the app once.
 
 ## Done (recent)
+- Managers (not assistant managers) move tasks to any stage, like admins; their board shows every stage column.
 - 6048f96 Faster syncing; nobody is interrupted while typing.
 - e815405 Move to stage only offers allowed stages; planned people see task files.
 - 21bd216 Client approval links; login required in every collection rule (security fix).
