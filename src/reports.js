@@ -24,7 +24,7 @@ function buildReport(uid,wk){
   const end=wkEnd(wk),u=U(uid),open=tasks.filter(k=>isOn(k,uid)&&k.status!=="done");
   const items=wlogs.filter(l=>l.user===uid&&l.hours>0&&l.day>=wk&&l.day<=end).sort((a,b)=>(a.day+a.at).localeCompare(b.day+b.at))
     .map(l=>({title:l.title||"",stage:nm(ST(l.stage))||"",client:l.client||"",est:0,spent:l.hours,doneAt:l.day,note:l.note||""}));
-  return {v:2,items,kpi:u?u.kpi:0,cap:u?u.cap:44,open:open.length,overdue:open.filter(k=>k.due&&k.due<TODAY).length};
+  return {v:2,items,kpi:u?kpiOf(u,wk):0,cap:u?capOf(u,wk):44,off:u?offDays(uid,wk):0,open:open.length,overdue:open.filter(k=>k.due&&k.due<TODAY).length};
 }
 const isV2=sn=>!!sn&&(sn.v===2||(sn.items||[]).some(x=>"stage" in x));
 function dayHours(sn,wk){const out=[0,1,2,3,4,5,6].map(i=>({d:iso(addDays(new Date(wk+"T00:00:00"),i)),h:0}));
@@ -38,7 +38,7 @@ function reportBody(sn,wk){
   const tile=(l,big,rest,pct,cls)=>`<section class="kpi"><span class="lab muted">${l}</span><div class="row"><span class="big num">${big}</span><span>${rest}</span></div>${pct!=null?`<div class="bar ${cls||""}"><i style="width:${Math.min(100,pct)}%"></i></div>`:""}</section>`;
   const days=wk?dayHours(sn,wk).filter((x,i)=>i<6||x.h>0):[],dmax=Math.max(1,...days.map(x=>x.h));
   const cn=c=>c?(clients.some(x=>x.id===c)?C(c):c):"";
-  return `<div class="tiles">${tile(t("repStages"),n,`${t("of")} ${sn.kpi}`,sn.kpi?n/sn.kpi*100:0)}${tile(t("rHours"),r2(h),`${t("of")} ${fh(sn.cap)}`,h/sn.cap*100,h>sn.cap?"hbar over":"hbar")}</div>
+  return `<div class="tiles">${tile(t("repStages"),n,`${t("of")} ${sn.kpi}`,sn.kpi?n/sn.kpi*100:0)}${tile(t("rHours"),r2(h),`${t("of")} ${fh(sn.cap)}`,h/sn.cap*100,h>sn.cap?"hbar over":"hbar")}</div>${sn.off?`<p class="note-hint">🌴 ${fill(t("lvAdj"),sn.off)}</p>`:""}
    ${days.length?`<section class="card"><h2>${t("byDay")}</h2><div class="rpdays">${days.map(x=>{const i=(new Date(x.d+"T00:00:00").getDay()+6)%7;
      return `<div class="rpday ${x.h?"":"zero"}"><span class="rpbar"><i style="height:${x.h/dmax*100}%"></i></span><b class="num">${r2(x.h)}</b><span class="cap muted">${dn[i]} ${+x.d.slice(8)}</span></div>`}).join("")}</div></section>`:""}
    <section class="card"><h2>${t("byClient")}</h2>${rows.length?rows.map(([c,v])=>`<div class="crow"><span>${esc(cn(c)||t("noClientLbl"))}</span><span class="bar hbar"><i style="width:${v/max*100}%"></i></span><span class="num">${fh(v)}</span></div>`).join(""):`<p class="muted">${t("noStagesWk")}</p>`}</section>

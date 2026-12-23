@@ -75,7 +75,7 @@ function weekItems(uid){
 }
 /* workload shown next to names: hours this week, open tasks */
 function loadLabel(u){const h=weekItems(u.id).reduce((a,x)=>a+x.spent,0),n=tasks.filter(k=>isOn(k,u.id)&&k.status!=="done").length;
-  return `${u.name} · ${Math.round(h*10)/10}/${u.cap||44} h · ${n} ${t("open")}`}
+  const off=offText(u.id);return `${u.name} · ${Math.round(h*10)/10}/${capOf(u)} h · ${n} ${t("open")}${off?" · 🌴 "+off:""}`}
 /* people for a stage: those whose position is the stage's default position or who work on that stage first */
 /* people for a stage: only those whose position is ticked for it in Settings (everyone if none is ticked) */
 function stageWorkers(s){const w=(s.workers&&s.workers.length)?s.workers:(s.pos?[s.pos]:[]);return w}
@@ -228,7 +228,7 @@ async function doFinish(){
   const u=me(),before=doneWeek(S.me).length,back=S.dlg.back;
   try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},people?{people}:{})});
     S.dlg=back&&!r.done&&r.to===S.me?{type:"task",id:k.id}:null;await loadAll();
-    const after=doneWeek(S.me).length,hit=k.to===S.me&&r.hours>0&&before<u.kpi&&after>=u.kpi;
+    const after=doneWeek(S.me).length,hit=k.to===S.me&&r.hours>0&&before<kpiOf(u)&&after>=kpiOf(u);
     S.bump=k.to===S.me&&r.hours>0;S.celebrate=hit;render();
     toast(hit?fill(t("kpiYay"),fh(r.hours)):people&&people.length>1?fill(t("finishedTeam"),r.fromName,people.length):r.hours>0?fill(t("finishedT"),r.fromName,fh(r.hours)):fill(t("finishedR"),r.fromName));
   }catch(e){if(btn)btn.disabled=false;er((e&&e.response&&e.response.message)||(e&&e.message)||t("error"))}
@@ -257,9 +257,9 @@ function vSheet(){
   const hrs=(u,d)=>wlogs.filter(l=>l.user===u&&l.day===d).reduce((a,l)=>a+l.hours,0);
   const dn=t("days");
   const rows=ppl.map(u=>{const vals=days.map(d=>hrs(u.id,d)),tot=vals.reduce((a,b)=>a+b,0),past=days.filter(d=>d<=TODAY&&new Date(d+"T00:00:00").getDay()!==0).length;
-    const expect=(u.cap||44)*past/6,under=past>0&&tot<expect*0.8;
-    return `<tr><th scope="row">${esc(u.name)}<br><span class="cap muted">${t(u.role)}</span></th>${vals.map((v,i)=>`<td class="num">${v?`<button class="linkbtn num" data-act="ts-cell" data-u="${u.id}" data-d="${days[i]}">${Math.round(v*100)/100}</button>`:`<span class="muted">·</span>`}</td>`).join("")}
-      <td class="num ${under?"under":""}" title="${under?esc(fill(t("tsUnder"),80)):""}"><b>${Math.round(tot*100)/100}</b> / ${u.cap||44}</td></tr>`}).join("");
+    const cap=capOf(u,w0),expect=(u.cap||44)*days.filter(d=>d<=TODAY&&new Date(d+"T00:00:00").getDay()!==0).reduce((a,d)=>a+1-offOn(u.id,d),0)/6,under=past>0&&tot<expect*0.8;
+    return `<tr><th scope="row">${esc(u.name)}<br><span class="cap muted">${t(u.role)}</span></th>${vals.map((v,i)=>`<td class="num">${v?`<button class="linkbtn num" data-act="ts-cell" data-u="${u.id}" data-d="${days[i]}">${Math.round(v*100)/100}</button>`:`<span class="muted">${leaveOn(u.id,days[i])?"🌴":"·"}</span>`}</td>`).join("")}
+      <td class="num ${under?"under":""}" title="${under?esc(fill(t("tsUnder"),80)):""}"><b>${Math.round(tot*100)/100}</b> / ${cap}</td></tr>`}).join("");
   return `<p class="muted">${t("tsHelp")}</p>
    <div class="wknav"><button class="btn small" data-act="ts-wk" data-d="-7" aria-label="${t("prevWeek")}">‹</button><b>${fill(t("weekOf"),esc(fmtDay(w0)))}</b><button class="btn small" data-act="ts-wk" data-d="7" aria-label="${t("nextWeek")}" ${w0>=WK0?"disabled":""}>›</button></div>
    <div class="ctable-wrap"><table class="ctable tsheet"><thead><tr><th scope="col">${t("name")}</th>${days.map((d,i)=>`<th scope="col" class="num ${d===TODAY?"today":""}">${dn[i]}<br><span class="cap muted">${d.slice(8)}</span></th>`).join("")}<th scope="col" class="num">${t("tsTotal")}</th></tr></thead><tbody>${rows}</tbody></table></div>`;

@@ -493,19 +493,19 @@ function timeMeta(k){
   return k.est?`<span class="num">${t("estShort")} ${fh(k.est)}</span>`:"";
 }
 function kpiTile(u){
-  const d=doneWeek(u.id),n=d.length,pct=u.kpi?Math.min(1,n/u.kpi):0,CIRC=2*Math.PI*48;
+  const goal=kpiOf(u),capw=capOf(u),d=doneWeek(u.id),n=d.length,pct=goal?Math.min(1,n/goal):0,CIRC=2*Math.PI*48;
   const days=t("days").map((l,i)=>{const day=iso(addDays(wk0,i));const on=d.some(k=>k.doneAt===day);
     return `<div><b class="${day===TODAY?"today":on?"on":""}"></b>${l}</div>`}).join("");
-  const h=hoursWeek(u.id),pl=plannedWeek(u.id),over=h+pl>u.cap;
+  const h=hoursWeek(u.id),pl=plannedWeek(u.id),over=h+pl>capw;
   const sparks=S.celebrate?Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return `<i class="spark" style="--x:${Math.round(Math.cos(a)*64)}px;--y:${Math.round(Math.sin(a)*64)}px;animation-delay:${i*20}ms"></i>`}).join(""):"";
   return `<section class="hero ${S.celebrate?"celebrate":""}" aria-label="${t("weeklyKpi")}">
    <div class="hero-top"><div class="ringwrap"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="48"/><circle class="prg" cx="60" cy="60" r="48" style="--c:${CIRC.toFixed(1)};--off:${(CIRC*(1-pct)).toFixed(1)}"/></svg>
-     <div class="ring-num"><span class="big num ${S.bump?"bump":""}">${n}</span><span class="cap num">${t("of")} ${u.kpi}</span></div>${sparks}</div>
-    <div class="hero-txt"><span class="lab">${t("weeklyKpi")}</span><p class="hero-line">${n} ${t("of")} ${u.kpi} ${t("ofWeek")}</p>
-     ${n>=u.kpi?`<span class="badge">${t("reached")}</span>`:`<span class="togo">${u.kpi-n} ${t("toGo")}</span>`}</div></div>
+     <div class="ring-num"><span class="big num ${S.bump?"bump":""}">${n}</span><span class="cap num">${t("of")} ${goal}</span></div>${sparks}</div>
+    <div class="hero-txt"><span class="lab">${t("weeklyKpi")}</span><p class="hero-line">${n} ${t("of")} ${goal} ${t("ofWeek")}</p>
+     ${!goal&&u.kpi?`<span class="togo">🌴 ${t("lvWeekOff")}</span>`:n>=goal?`<span class="badge">${t("reached")}</span>`:`<span class="togo">${goal-n} ${t("toGo")}</span>`}${offAdjLine(u.id)}</div></div>
    <div class="dots">${days}</div>
-   <div class="hrow"><span class="lab">${t("hoursLogged")}</span><span class="num"><b>${fh(h)}</b> ${t("of")} ${fh(u.cap)}</span></div>
-   <div class="bar hbar ${over?"over":""}" role="img" aria-label="${fh(h)} ${t("of")} ${fh(u.cap)}"><i style="width:${Math.min(100,h/u.cap*100)}%"></i></div>
+   <div class="hrow"><span class="lab">${t("hoursLogged")}</span><span class="num"><b>${fh(h)}</b> ${t("of")} ${fh(capw)}</span></div>
+   <div class="bar hbar ${over?"over":""}" role="img" aria-label="${fh(h)} ${t("of")} ${fh(capw)}"><i style="width:${capw?Math.min(100,h/capw*100):0}%"></i></div>
    <p class="cap hint ${over?"over":""}">${t("plannedH")}: ${fh(pl)}${over?". "+t("overCap"):""}</p></section>`;
 }
 function greetLine(){const hr=new Date().getHours(),g=hr<12?"gMorning":hr<17?"gAfternoon":"gEvening";
@@ -525,9 +525,9 @@ function vTasks(){
 }
 function personRow(u,i,clickable){
   const n=doneWeek(u.id).length,op=openOf(u.id),late=op.filter(k=>k.due<TODAY).length;
-  const inner=`<span class="nm">${i!=null?`<span class="rank ${i===0?"first":""} num">${i+1}</span>`:`<span class="av">${avIn(u)}</span>`}<span><b>${esc(u.name)}</b>${clickable||i==null?`<br><span class="cap muted">${op.length} ${t("open")}${late?` · <span class="late">${late} ${t("overdue").toLowerCase()}</span>`:""}${clickable?` · <span class="num">${fh(hoursWeek(u.id))} ${t("of")} ${fh(u.cap)}</span>`:""}${clickable?` · <span class="${kpiConf[u.id]?"conf":""}">${kpiConf[u.id]?t("kpiConfirmed"):t("kpiNotConfirmed")}</span>`:""}</span>`:""}</span></span>
-   <span class="bar" role="img" aria-label="${n} ${t("of")} ${u.kpi}"><i style="width:${u.kpi?Math.min(100,n/u.kpi*100):0}%"></i></span>
-   <span class="cnt num"><b>${n}</b> ${t("of")} ${u.kpi}</span>`;
+  const inner=`<span class="nm">${i!=null?`<span class="rank ${i===0?"first":""} num">${i+1}</span>`:`<span class="av">${avIn(u)}</span>`}<span><b>${esc(u.name)}</b>${clickable||i==null?`<br><span class="cap muted">${op.length} ${t("open")}${late?` · <span class="late">${late} ${t("overdue").toLowerCase()}</span>`:""}${clickable?` · <span class="num">${fh(hoursWeek(u.id))} ${t("of")} ${fh(capOf(u))}</span>${offChip(u.id)}`:""}${clickable?` · <span class="${kpiConf[u.id]?"conf":""}">${kpiConf[u.id]?t("kpiConfirmed"):t("kpiNotConfirmed")}</span>`:""}</span>`:""}</span></span>
+   <span class="bar" role="img" aria-label="${n} ${t("of")} ${kpiOf(u)}"><i style="width:${kpiOf(u)?Math.min(100,n/kpiOf(u)*100):0}%"></i></span>
+   <span class="cnt num"><b>${n}</b> ${t("of")} ${kpiOf(u)}</span>`;
   return clickable?`<button class="prow" data-act="expand" data-id="${u.id}" aria-expanded="${S.expand===u.id}">${inner}</button>`:`<div class="prow ${u.id===S.me&&i!=null?"me":""}">${inner}</div>`;
 }
 function vTeam(){
@@ -546,11 +546,11 @@ function vBoard(){
   return `<div class="head"><h1>${t("board")}</h1></div><p class="muted">${t("boardHelp")}</p><div class="rows">${r.map((u,i)=>personRow(u,i,false)).join("")}</div>`;
 }
 function vDash(){
-  const p=people(),sum=p.reduce((a,u)=>a+doneWeek(u.id).length,0),tar=p.reduce((a,u)=>a+u.kpi,0);
-  const hit=p.filter(u=>doneWeek(u.id).length>=u.kpi).length,late=tasks.filter(k=>stat(k)==="overdue"&&U(k.to).active).length;
+  const p=people(),sum=p.reduce((a,u)=>a+doneWeek(u.id).length,0),tar=p.reduce((a,u)=>a+kpiOf(u),0);
+  const working=p.filter(u=>kpiOf(u)||!u.kpi),hit=working.filter(u=>doneWeek(u.id).length>=kpiOf(u)).length,late=tasks.filter(k=>stat(k)==="overdue"&&U(k.to).active).length;
   const tile=(l,big,rest)=>`<section class="kpi"><span class="lab muted">${l}</span><div class="row"><span class="big num">${big}</span><span>${rest}</span></div></section>`;
   return `<div class="head"><h1>${t("dash")}</h1><span class="muted lab">${t("thisWeek")}</span></div>
-   <div class="tiles">${tile(t("teamKpi"),sum,`${t("of")} ${tar} ${t("completed")}`)}${tile(t("reachedN"),hit,`${t("of")} ${p.length}`)}${tile(t("overdueN"),late,"")}${tile(t("hoursTile"),Math.round(p.reduce((a,u)=>a+hoursWeek(u.id),0)),`${t("of")} ${fh(p.reduce((a,u)=>a+u.cap,0))}`)}</div>
+   <div class="tiles">${tile(t("teamKpi"),sum,`${t("of")} ${tar} ${t("completed")}`)}${tile(t("reachedN"),hit,`${t("of")} ${working.length}`)}${tile(t("overdueN"),late,"")}${tile(t("hoursTile"),Math.round(p.reduce((a,u)=>a+hoursWeek(u.id),0)),`${t("of")} ${fh(p.reduce((a,u)=>a+capOf(u),0))}`)}</div>
    <div class="rows">${p.map(u=>personRow(u,null,false)).join("")}</div>`;
 }
 function vUsers(){
@@ -1157,7 +1157,8 @@ function extClick(a,b,id){
    case "setlang":S.lang=b.dataset.v;try{localStorage.setItem("pc-lang",S.lang)}catch(x){}break;
    case "markall":notifs.forEach(n=>{if(n.to===S.me)n.read=true});break;
    case "nopen":{const n=notifs.find(x=>x.id===id);n.read=true;
-     if(n.p.task&&tasks.some(k=>k.id===n.p.task))S.dlg={type:"task",id:n.p.task};
+     if(/^leave/.test(n.kind)){S.dlg=null;S.view="leave"}
+     else if(n.p.task&&tasks.some(k=>k.id===n.p.task))S.dlg={type:"task",id:n.p.task};
      else if(n.p.rep){S.dlg=null;S.view="report";S.repId=n.p.rep}
      else if(n.kind==="backupdue"){S.dlg=null;S.view="backup"}
      else if(n.kind==="hbook"){S.dlg=null;S.view="handbook";hbData=null}

@@ -32,6 +32,9 @@ const TEXT = {
     badCode: "That code did not work. Open the app and tap Connect Telegram again for a new code.",
     approved: "Approved", notAllowed: "You can't do that.",
     kpi: "This week: {n} of {kpi} stages finished · {h} of {cap} hours logged.",
+    leavereq: "🌴 {by} asks for leave: {when}", leaveok: "✅ {by} approved leave: {when}", leaveno: "❌ {by} didn't approve leave: {when}{comment}", leaveoff: "{by} cancelled leave: {when}",
+    leaveNo: "You can't do that with this leave.", leaveDates: "Check the dates. A half day is one day only.", leaveRange: "Those dates are too far back, too far ahead, or longer than 60 days.",
+    leaveNoWork: "There are no working days in those dates (Sundays and holidays don't need leave).", leaveOverlap: "There is already leave on some of those days.", leaveDone: "This request was already answered or cancelled.", leaveWhy: "Write why it isn't approved.",
     meet: "Meeting with <b>{client}</b> today: {title}", shootWeek: "🎬 <b>Shooting schedule · {a} – {b}</b>", shootNone: "No shoots planned next week.",
     shootUnsched: "⚠️ <b>Not scheduled yet:</b>", shootAdded: "➕ New shoot: <b>{t}</b> · {w}", shootMoved: "🔄 Shoot changed: <b>{t}</b> → {w}", shootRemoved: "❌ Shoot removed: <b>{t}</b> (was {w})",
     shootTomorrow: "🎬 Tomorrow {time} shoot: <b>{title}</b>{place}{bring}", shootToday: "🎬 Shoots today:", groupOk: "✅ This group is connected. The shooting schedule will be posted here every Sunday at 18:00.", groupBad: "That code is wrong or has expired. Make a new one in Settings → Telegram group.", postToday: "📣 Post today: <b>{title}</b> · {time} · {pf}", teamlog: "{by} finished {s} for the team on <b>{title}</b> · you: {h} h. If that's wrong, fix it in the app today.", teamSame: "Everyone on this stage gets the same hours.", badDay: "Pick a day from the last {n} days, not in the future.", docedit: "✏️ {name} edited the description of <b>{title}</b> through the shared link.", auto: "⚙️ {rule}: <b>{title}</b>", apNeed: "Choose at least one file or write a message.", ap_view: "👀 The client opened the approval link for <b>{title}</b>.", ap_ok: "✅ {name} approved <b>{title}</b> through the link.{fail}", ap_changes: "🔁 {name} asked for changes on <b>{title}</b>: {comment}{fail}", ap_fail: " It couldn't move on by itself; please do it in the app.", rev: "🔁 Revision {n} for <b>{title}</b> ({s}, due {due}): {note}", revover: "⚠️ <b>{title}</b>: revision {n} is over the {lim} included for {client}. Charge or free? Decide in the task.", revNotReview: "Only a review stage can send a task back for changes.", revNote: "Write what needs to change.", revStage: "Pick an earlier stage to send it back to.", revWhyFree: "Write why this round is free.", prop_view1: "👀 <b>{client}</b> opened your proposal for the first time.", prop_view: "👀 <b>{client}</b> opened the proposal again ({n} views).", prop_accept: "🎉 <b>{client}</b> accepted the proposal! Signed by {name}{pkg}.", prop_ask: "💬 {name} (<b>{client}</b>) about the proposal: {msg}", prop_follow: "⏰ <b>{client}</b> last opened the proposal on {day} and hasn't answered. Time to follow up.", prop_unopened: "⏰ <b>{client}</b> hasn't opened the proposal sent on {day}. Check that they received the link.", prop_expired: "⌛ The proposal for <b>{client}</b> has expired. Make a new link if they are still interested.", hbook: "📘 {by} updated the handbook ({title}). Please read it in the app and confirm.", backupdue: "💾 Time for the weekly backup: open the app → Backup → Download spreadsheet.", sbask: "🎞 {by} asks you to approve the storyboard of <b>{title}</b>.", sbok: "✅ {by} approved the storyboard of <b>{title}</b>.", shotsMust: "{n} must-have shots are not marked Shot or Skipped yet (in the task, under Shot list). A manager can finish anyway.", shotsLine: "{n} shots", shotsMustL: "must-have: {a}", gearmiss: "🎒 {by} checked in the equipment of <b>{title}</b>. Not right: {items}", gearback: "🎒 Please check in the equipment you took for <b>{title}</b>: in the task, under Equipment → Check in.", gearlate: "🎒 Equipment for <b>{title}</b> is still out ({by}). The shoot was {day}.", gearOut: "Check in the equipment first (in the task, under Equipment). A manager can finish anyway.", gearIsOut: "The equipment is out. Check it in first.", gearNotOut: "This equipment is not checked out.", gearWhoIn: "Only the person who checked it out, or a manager, can check it in.", gearNone: "Tick at least one item.", gearBadItem: "An item on the list no longer exists. Open the list again.", gearPendingItem: "An item on the list is still waiting for approval. Remove it or ask a manager to approve it.", gearReqWait: "This item is still waiting for approval.", gearReqSame: "That is already the number we have.", gearReqNone: "There is nothing to approve.", gearreq: "🎒 {by} asks to add <b>{name}</b> ×{qty}{note}. Approve it in Equipment.", gearreqmore: "🎒 {by} asks for more <b>{name}</b>: {from} → {qty}{note}. Approve it in Equipment.", gearok: "✅ {by} approved <b>{name}</b> ({qty}).", gearno: "❌ {by} didn't approve <b>{name}</b>{note}.", projectsH: "Your projects:", lateN: "{n} overdue", finish: "Finish: {s}", turn: "{by} finished {prev}. Your turn: <b>{title}</b> · {s}\nDue {due}",
@@ -68,6 +71,9 @@ const TEXT = {
     unknown: "បើកកម្មវិធី Preahchan Tasks ចុចរូបគណនី រួចចុច ភ្ជាប់ Telegram។ ផ្ញើលេខកូដដែលវាបង្ហាញមកទីនេះ។",
     badCode: "លេខកូដនេះមិនដំណើរការទេ។ សូមបើកកម្មវិធី ហើយចុច ភ្ជាប់ Telegram ម្តងទៀត។",
     approved: "បានអនុម័ត", notAllowed: "អ្នកមិនអាចធ្វើបែបនេះបានទេ។",
+    leavereq: "🌴 {by} សុំច្បាប់៖ {when}", leaveok: "✅ {by} បានអនុម័តច្បាប់៖ {when}", leaveno: "❌ {by} មិនបានអនុម័តច្បាប់៖ {when}{comment}", leaveoff: "{by} បានលុបចោលច្បាប់៖ {when}",
+    leaveNo: "អ្នកមិនអាចធ្វើការនេះជាមួយច្បាប់នេះទេ។", leaveDates: "សូមពិនិត្យកាលបរិច្ឆេទ។ កន្លះថ្ងៃគឺសម្រាប់តែមួយថ្ងៃ។", leaveRange: "កាលបរិច្ឆេទនេះចាស់ពេក ឆ្ងាយពេក ឬវែងជាង ៦០ ថ្ងៃ។",
+    leaveNoWork: "គ្មានថ្ងៃធ្វើការក្នុងកាលបរិច្ឆេទនេះទេ (ថ្ងៃអាទិត្យ និងថ្ងៃបុណ្យមិនត្រូវសុំច្បាប់ទេ)។", leaveOverlap: "មានច្បាប់រួចហើយលើថ្ងៃខ្លះ។", leaveDone: "សំណើនេះបានឆ្លើយ ឬលុបចោលរួចហើយ។", leaveWhy: "សូមសរសេរមូលហេតុដែលមិនអនុម័ត។",
     kpi: "សប្តាហ៍នេះ៖ បានបញ្ចប់ {n} នៃ {kpi} ដំណាក់កាល · បានកត់ត្រា {h} នៃ {cap} ម៉ោង។",
     meet: "ប្រជុំជាមួយ <b>{client}</b> ថ្ងៃនេះ៖ {title}", shootWeek: "🎬 <b>កាលវិភាគថត · {a} – {b}</b>", shootNone: "គ្មានការថតគ្រោងទុកសប្តាហ៍ក្រោយ។",
     shootUnsched: "⚠️ <b>មិនទាន់កំណត់ថ្ងៃ៖</b>", shootAdded: "➕ ការថតថ្មី៖ <b>{t}</b> · {w}", shootMoved: "🔄 ផ្លាស់ប្តូរការថត៖ <b>{t}</b> → {w}", shootRemoved: "❌ លុបការថត៖ <b>{t}</b> (ពីមុន {w})",
@@ -147,11 +153,12 @@ module.exports = {
     const user = app.findRecordById("users", userId)
     const logs = app.findRecordsByFilter("work_logs", "user = {:u} && day >= {:a} && day <= {:b} && hours > 0", "day,at", 2000, 0, { u: userId, a: week, b: end })
     const today = this.ict().date
+    const wk = require(`${__hooks}/lib/leave.js`).week(app, user, week)
     const open = app.findRecordsByFilter("tasks", "(assignee = {:u} || helpers ~ {:u}) && status != 'done'", "", 1000, 0, { u: userId })
     return {
       v: 2,
       items: logs.map((l) => ({ title: l.getString("title"), stage: l.getString("stage") ? this.stageName(app, l.getString("stage"), "en") : "", client: l.getString("client"), est: 0, spent: l.getFloat("hours"), doneAt: l.getString("day"), note: l.getString("note"), nokpi: l.getBool("nokpi") || undefined })),
-      kpi: user.getInt("kpi"), cap: user.getFloat("cap") || 44,
+      kpi: wk.kpi, cap: wk.cap, off: wk.off,
       open: open.length, overdue: open.filter((k) => k.getString("due") && k.getString("due") < today).length
     }
   },
@@ -164,6 +171,8 @@ module.exports = {
         if (u.getString("role") === "admin") return
         const sent = app.findRecordsByFilter("reports", "user = {:u} && week = {:w} && status != 'returned'", "", 1, 0, { u: u.id, w: week })
         if (sent.length) return
+        // a whole week of leave or holidays: nothing to report
+        if (require(`${__hooks}/lib/leave.js`).offDays(app, u.id, week) >= 6) return
         this.notify(app, u.id, "repdue", { week: week })
       } catch (e) { console.log("report reminder for " + u.id + ": " + e) }
     })
@@ -613,6 +622,7 @@ module.exports = {
     this.activeUsers(app).forEach((u) => {
       try {
         if (!u.getString("tg_chat") || (u.getString("role") === "admin" && !u.getInt("kpi"))) return
+        if (require(`${__hooks}/lib/leave.js`).offOn(app, u.id, today) >= 1) return
         const logs = app.findRecordsByFilter("work_logs", "user = {:u} && day = {:d}", "", 200, 0, { u: u.id, d: today })
         const lang = this.lang(u), h = logs.reduce((a, l) => a + l.getFloat("hours"), 0)
         const text = logs.length ? fill(this.t(lang, "nudge"), { h: round2(h), n: logs.length }) + "\n" + this.t(lang, "nudgeOk") : this.t(lang, "nudgeNone")
@@ -730,6 +740,10 @@ module.exports = {
       let day = ""
       try { day = this.shortDate(String((this.schedOf(k)[data.stage] || {}).at || "").slice(0, 10)) } catch (e) {}
       text = fill(this.t(lang, kind), { by: by, title: esc(k.getString("title")), items: esc(data.items || ""), day: day })
+    } else if (kind === "leavereq" || kind === "leaveok" || kind === "leaveno" || kind === "leaveoff") {
+      const who = data.who && data.who !== data.by && data.who !== user.id ? esc(this.userName(app, data.who)) + ", " : ""
+      const when = who + this.shortDate(data.start) + (data.end && data.end !== data.start ? " – " + this.shortDate(data.end) : "") + (data.half ? " (½)" : "")
+      text = fill(this.t(lang, kind), { by: by, when: when, comment: kind === "leaveno" && data.comment ? ": " + esc(data.comment) : "" })
     } else if (kind === "repdue") {
       text = fill(this.t(lang, "repdue"), { week: this.weekLabel(data.week || "") })
     } else if (kind === "meet") {
@@ -797,7 +811,8 @@ module.exports = {
     const lang = this.lang(user), today = this.ict().date, ws = this.weekStart(today), we = this.addDays(ws, 6)
     const done = app.findRecordsByFilter("work_logs", "user = {:u} && day >= {:a} && day <= {:b} && hours > 0", "", 2000, 0, { u: user.id, a: ws, b: we })
     const h = done.reduce((a, k) => a + k.getFloat("hours"), 0)
-    return fill(this.t(lang, "kpi"), { n: done.length, kpi: user.getInt("kpi"), h: round2(h), cap: user.getFloat("cap") || 44 })
+    const w = require(`${__hooks}/lib/leave.js`).week(app, user, ws)
+    return fill(this.t(lang, "kpi"), { n: done.length, kpi: w.kpi, h: round2(h), cap: w.cap })
   },
 
   // Morning summary, Monday to Saturday at 08:00 Cambodia time
@@ -812,6 +827,8 @@ module.exports = {
         app.findRecordsByFilter("tasks", "assignee = {:u} && status != 'done' && due = {:d}", "", 100, 0, { u: u.id, d: tomorrow })
           .forEach((k) => this.notify(app, u.id, "dueTom", { task: k.id, quiet: true }))
         if (!u.getString("tg_chat")) return
+        // no morning message on a day off
+        if (require(`${__hooks}/lib/leave.js`).offOn(app, u.id, today) >= 1) return
         const lang = this.lang(u)
         const m = this.todayText(app, u)
         let text = m.text
@@ -944,7 +961,7 @@ module.exports = {
   // ---------- Activity log and recycle bin (kept 30 days) ----------
   // Private notes are not logged (managers must not read them); files themselves cannot come back.
   AUDITED: ["tasks", "clients", "projects", "meetings", "wiki_pages", "comments", "documents", "attachments", "statuses", "task_types",
-    "positions", "users", "salaries", "work_logs", "templates", "crews", "reports"],
+    "positions", "users", "salaries", "work_logs", "templates", "crews", "reports", "leaves"],
   AUDIT_SKIP: ["updated", "created", "timer", "tg_code", "tg_chat", "tg_on", "lastResetSentAt", "lastVerificationSentAt"],
   // the person behind the current request, set by the request hooks ("" for scheduled jobs)
   setActor(id) { try { $app.store().set("pc_actor", id || "") } catch (e) {} },
@@ -966,7 +983,7 @@ module.exports = {
     }
     return out
   },
-  auditTitle(data) { return String(data.title || data.name || data.text || data.label || data.username || data.day || "").substring(0, 200) },
+  auditTitle(data) { return String(data.title || data.name || data.text || data.label || data.username || data.day || (data.start ? data.start + " – " + data.end : "")).substring(0, 200) },
   audit(app, action, rec, before) {
     const col = rec.collection().name
     if (this.AUDITED.indexOf(col) < 0) return

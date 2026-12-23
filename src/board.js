@@ -20,10 +20,10 @@ function lbStats(u,off){off=off||0;
   const it=boardItems(u.id),W=lbWeek(off),lw0=W.pa,lw6=W.pb,WK0=W.a,WK6=W.b,end=off?W.b:TODAY;
   // rework for our own mistake (k false) adds hours but no KPI stage
   const wkAll=it.filter(x=>x.d>=WK0&&x.d<=WK6&&x.h>0),wk=wkAll.filter(x=>x.k!==false),last=it.filter(x=>x.d>=lw0&&x.d<=lw6&&x.h>0&&x.k!==false).length;
-  const n=wk.length,kpi=u.kpi||0,pct=kpi?Math.round(n/kpi*100):0,lpct=kpi?Math.round(last/kpi*100):0,hrs=wkAll.reduce((a,x)=>a+x.h,0);
+  const n=wk.length,kpi=kpiOf(u,W.a),pkpi=kpiOf(u,W.pa),pct=kpi?Math.round(n/kpi*100):0,lpct=pkpi?Math.round(last/pkpi*100):0,hrs=wkAll.reduce((a,x)=>a+x.h,0);
   // streak: working days (Monday to Saturday) in a row with a finished stage, counting back from today
   const days=new Set(it.filter(x=>x.h>0&&x.d<=end).map(x=>x.d));let streak=0,d=new Date(end+"T00:00:00");if(!days.has(end))d=addDays(d,-1);
-  for(let i=0;i<60;i++){if(d.getDay()===0){d=addDays(d,-1);continue}if(days.has(iso(d))){streak++;d=addDays(d,-1)}else break}
+  for(let i=0;i<60;i++){if(d.getDay()===0||(!days.has(iso(d))&&offOn(u.id,iso(d))>=1)){d=addDays(d,-1);continue}if(days.has(iso(d))){streak++;d=addDays(d,-1)}else break}
   const ws=it.filter(x=>x.d>=WK0&&x.d<=WK6&&x.w>0),speed=ws.length>=2?ws.reduce((a,x)=>a+x.w,0)/ws.length:null;
   return {u,n,kpi,pct,lpct,hrs,streak,speed,st:[]};
 }
@@ -63,7 +63,7 @@ function vBoard(){
   const row=(s,i)=>`<div class="lbrow ${s.u.id===S.me?"me":""}"><span class="lbrank num">${i!=null?i+1:"–"}</span>${avatar(s.u)}
     <span class="lbname"><b>${esc(s.u.name)}</b>${s.st.length?`<span class="stks">${s.st.map(x=>stickerChip(x[0],x[1])).join("")}</span>`:""}</span>
     <span class="lbbar ${s.pct>=100?"full":""}" role="img" aria-label="${s.pct}%"><i style="width:${Math.min(100,s.pct)}%"></i></span>
-    <span class="lbpct num"><b>${s.kpi?s.pct+"%":"–"}</b>${s.kpi?"":`<span class="cap muted">${t("noKpi")}</span>`}</span></div>`;
+    <span class="lbpct num"><b>${s.kpi?s.pct+"%":"–"}</b>${s.kpi?"":`<span class="cap muted">${t(s.u.kpi?"lvWeekOff":"noKpi")}</span>`}</span></div>`;
   const used=new Set(ranked.flatMap(s=>s.st.map(x=>x[0])));
   const range=fill(t("lbWeekOf"),fmt(W.a),fmt(addDaysIso(W.a,5)));
   return `<div class="head"><div class="rhead"><p class="eyebrow">${off?range:left?fill(t("daysLeft"),left):t("lastDay")}</p><h1>${t("board")}</h1></div></div>

@@ -1,6 +1,7 @@
 // Browser checks on the local test copy (tools/dev/dev.sh check). Run dev.sh start + seed first.
 // 1 people who are not logged in see nothing  2 every screen opens without errors, per role
 // 3 Finish takes a task through every stage   4 two people at once: typing kept, changes and deletes arrive
+// 5 position limit   6 leave and the fairer KPI
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
@@ -48,4 +49,27 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
       const ui=canMoveTo(k,far),col=myStages().some(s=>s.id===far);let srv=true;try{await pb.collection("tasks").update(k.id,{stage:far})}catch(e){srv=false}return {ui,col,srv}},d);
     ok(r.ui===may&&r.col===may&&r.srv===may,`${u}: ${may?'can':'cannot'} move past the position limit ${JSON.stringify(r)}`);await p.close()}
   await A.evaluate(async({po,us,ids})=>{for(const id of ids)await pb.collection("tasks").delete(id);for(const u of us)await pb.collection("users").update(u.id,{positions:u.positions});await pb.collection("positions").delete(po)},d);await A.close()}
+ // 6 leave: asked, approved by a manager, the week's KPI and hours get smaller; others see the days, never why
+ {const A=await login(br,'staffa'),M=await login(br,'mgr1'),O=await login(br,'staffb');
+  for(const p of [A,M]){await p.evaluate(async()=>{for(const l of leaves.filter(l=>l.status==="pending"||l.status==="approved"))if(S.me!==l.user&&lvCanDecide(l.user))await pb.send("/api/pc/leave",{method:"POST",body:{action:"cancel",id:l.id}})})}
+  const r=await A.evaluate(async()=>{await loadAll();let day=WK0;for(let i=0;i<6;i++){day=lvDay(WK0,i);if(!isHol(day))break}
+    const before={kpi:kpiOf(me()),cap:capOf(me()),off:offDays(S.me)};
+    const send=b=>pb.send("/api/pc/leave",{method:"POST",body:b}).then(x=>x,e=>({err:e.response.message}));
+    const x=await send({action:"request",start:day,end:day,kind:"sick",note:"private reason"});const again=await send({action:"request",start:day,end:day,kind:"sick"});
+    const self=await send({action:"approve",id:x.id});await loadAll();return {day,x,again,self,before,pendingKpi:kpiOf(me())}});
+  ok(r.x.status==="pending"&&!!r.again.err&&!!r.self.err&&r.pendingKpi===r.before.kpi,'leave waits for approval; no overlap, no self-approval, no effect yet');
+  await M.evaluate(async()=>{await loadAll();S.view="leave";render()});await M.click(`[data-act="lv-ok"][data-id="${r.x.id}"]`);await M.waitForTimeout(3000);
+  const a=await A.evaluate(async()=>{await loadAll();return {kpi:kpiOf(me()),cap:capOf(me()),off:offDays(S.me),snap:buildReport(S.me,WK0),n:notifs.some(n=>n.kind==="leaveok")}});
+  const want=a.off<6?Math.max(1,Math.round(10*(6-a.off)/6)):0;
+  ok(a.off===r.before.off+1&&a.kpi===want&&a.cap<r.before.cap&&a.snap.kpi===a.kpi&&a.n,`approved leave: KPI ${r.before.kpi} -> ${a.kpi}, hours ${r.before.cap} -> ${a.cap}, person told`);
+  const b=await O.evaluate(async id=>{await loadAll();const u=users.find(u=>u.name==="staffa");return {sees:(await pb.collection("leaves").getFullList()).length,days:offDays(u.id),raw:JSON.stringify(offMap)}},r.x.id);
+  ok(b.sees===0&&b.days===a.off&&!b.raw.includes("private")&&!b.raw.includes("sick"),'a colleague sees the days off but not the type or note');
+  const anon=await fetch(B+'/api/pc/leave/days?from=2000-01-01&to=2100-01-01');ok(anon.status===401,'not logged in: days off hidden');
+  const srv=await A.evaluate(async()=>{const rep=await pb.collection("reports").create({user:S.me,week:WK0,status:"pending",snap:{}});return rep.snap});
+  ok(srv.kpi===a.kpi&&srv.cap===a.cap&&srv.off===a.off,'the weekly report saved by the server uses the same numbers');
+  await A.evaluate(()=>{S.view="leave";render()});await A.click('[data-act="lv-new"]');await A.fill('#lv-from','2099-01-01');await A.click('[data-form="leave"] .primary');await A.waitForTimeout(800);
+  ok(await A.evaluate(()=>!document.getElementById('lv-err').hidden),'dates too far ahead are refused with a message');
+  await M.evaluate(async id=>{await pb.send("/api/pc/leave",{method:"POST",body:{action:"cancel",id}})},r.x.id);
+  ok(!A.errs.length&&!M.errs.length&&!O.errs.length,'no errors on the leave screens '+[...A.errs,...M.errs,...O.errs].slice(0,2).join(' | '));
+  for(const p of [A,M,O])await p.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

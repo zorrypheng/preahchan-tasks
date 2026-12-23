@@ -1,0 +1,105 @@
+[
+ {
+  "id": "pc_leaves000001",
+  "name": "leaves",
+  "type": "base",
+  "listRule": "@request.auth.id != \"\" && (user = @request.auth.id || @request.auth.role = \"admin\" || (@request.auth.role = \"manager\" && (user.role = \"staff\" || user.role = \"supervisor\" || user.role = \"assistant\")))",
+  "viewRule": "@request.auth.id != \"\" && (user = @request.auth.id || @request.auth.role = \"admin\" || (@request.auth.role = \"manager\" && (user.role = \"staff\" || user.role = \"supervisor\" || user.role = \"assistant\")))",
+  "createRule": null,
+  "updateRule": null,
+  "deleteRule": null,
+  "fields": [
+   {
+    "name": "user",
+    "type": "relation",
+    "collectionId": "_pb_users_auth_",
+    "maxSelect": 1,
+    "cascadeDelete": true,
+    "required": true
+   },
+   {
+    "name": "start",
+    "type": "text",
+    "max": 10,
+    "required": true
+   },
+   {
+    "name": "end",
+    "type": "text",
+    "max": 10,
+    "required": true
+   },
+   {
+    "name": "half",
+    "type": "bool"
+   },
+   {
+    "name": "kind",
+    "type": "select",
+    "values": [
+     "annual",
+     "sick",
+     "other"
+    ],
+    "maxSelect": 1,
+    "required": true
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "max": 500
+   },
+   {
+    "name": "status",
+    "type": "select",
+    "values": [
+     "pending",
+     "approved",
+     "rejected",
+     "cancelled"
+    ],
+    "maxSelect": 1,
+    "required": true
+   },
+   {
+    "name": "by",
+    "type": "relation",
+    "collectionId": "_pb_users_auth_",
+    "maxSelect": 1,
+    "cascadeDelete": false
+   },
+   {
+    "name": "decided_by",
+    "type": "relation",
+    "collectionId": "_pb_users_auth_",
+    "maxSelect": 1,
+    "cascadeDelete": false
+   },
+   {
+    "name": "decided_at",
+    "type": "text",
+    "max": 20
+   },
+   {
+    "name": "comment",
+    "type": "text",
+    "max": 500
+   },
+   {
+    "name": "created",
+    "type": "autodate",
+    "onCreate": true,
+    "onUpdate": false
+   },
+   {
+    "name": "updated",
+    "type": "autodate",
+    "onCreate": true,
+    "onUpdate": true
+   }
+  ],
+  "indexes": [
+   "CREATE INDEX idx_leaves_user ON leaves (user, start)"
+  ]
+ }
+]

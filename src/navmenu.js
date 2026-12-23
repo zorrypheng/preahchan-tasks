@@ -62,7 +62,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act=navgrp
 function vMyDay(){const m=me(),uid=S.me;if(typeof spStats!=="undefined"&&!spStats&&typeof spLoad==="function")spLoad();
   const open=tasks.filter(k=>isOn(k,uid)&&k.status!=="done");
   const late=open.filter(k=>k.due&&k.due<TODAY),today=open.filter(k=>k.due===TODAY);
-  const hours=Math.round(weekItems(uid).reduce((a,x)=>a+x.spent,0)*10)/10,cap=m.cap||44;
+  const hours=Math.round(weekItems(uid).reduce((a,x)=>a+x.spent,0)*10)/10,cap=capOf(m);
   const gearN=navBadge("equipment");
   const shoots=typeof spShoots==="function"?spShoots().filter(x=>x.people.includes(uid)&&x.ahead):[];
   const tShoots=shoots.filter(x=>x.day===TODAY).sort((a,b)=>a.at.localeCompare(b.at));

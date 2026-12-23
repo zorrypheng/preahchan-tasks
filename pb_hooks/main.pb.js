@@ -281,6 +281,22 @@ routerAdd("POST", "/api/pc/finish", (e) => {
   try { return e.json(200, pc.finishStage(e.app, actor, task, { hours: body.hours, note: body.note, to: body.to, toList: body.toList, people: body.people, day: body.day })) } finally { pc.setActor("") }
 }, $apis.requireAuth("users"))
 
+// Leave: ask, approve, reject, cancel. Everyone may see which days a person is off, never why.
+routerAdd("POST", "/api/pc/leave", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const leave = require(`${__hooks}/lib/leave.js`)
+  const actor = e.app.findRecordById("users", e.auth.id)
+  pc.setActor(actor.id)
+  try { return e.json(200, leave.act(e.app, actor, e.requestInfo().body || {})) } finally { pc.setActor("") }
+}, $apis.requireAuth("users"))
+routerAdd("GET", "/api/pc/leave/days", (e) => {
+  const leave = require(`${__hooks}/lib/leave.js`)
+  const q = e.request.url.query(), ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d)
+  const from = String(q.get("from") || ""), to = String(q.get("to") || "")
+  if (!ok(from) || !ok(to)) throw new BadRequestError("from and to must be dates (YYYY-MM-DD).")
+  return e.json(200, leave.days(e.app, from, to))
+}, $apis.requireAuth("users"))
+
 // Leaderboard and KPI numbers: finished stages and hours per person
 routerAdd("GET", "/api/pc/board", (e) => {
   const pc = require(`${__hooks}/lib/pc.js`)

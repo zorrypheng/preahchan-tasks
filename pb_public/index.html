@@ -1257,6 +1257,16 @@ details.more>summary::-webkit-details-marker{display:none}
 .apopen .row-acts{display:flex;flex-wrap:wrap;gap:6px}
 .apres{padding:10px 12px;border-radius:var(--r-md,10px);background:#fbf3e4;border:1px solid #ecd9b4}.apres p{margin:4px 0 0}
 .aplink input{width:100%;font-size:14px;padding:10px;border-radius:8px;border:1px solid #d8d2c4;background:#faf8f3}
+/* leave */
+.offtag{white-space:nowrap}
+.lvrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.card>.lvrow:first-of-type,.card h3+.lvrow{border-top:0}
+.lvmain{min-width:0;overflow-wrap:anywhere}
+.lvside{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lvdecide{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.lvdecide .f{flex:1 1 220px}
+.ev-off{background:#dcefe9;color:#0f5c4b}.dot.ev-off{color:#0f7a63}.kchip.ev-leave{background:#dcefe9;color:#0f5c4b}
+.hero .note-hint{color:var(--on-brand-muted)}
 </style>
 
 </head>
@@ -1363,19 +1373,19 @@ function timeMeta(k){
   return k.est?`<span class="num">${t("estShort")} ${fh(k.est)}</span>`:"";
 }
 function kpiTile(u){
-  const d=doneWeek(u.id),n=d.length,pct=u.kpi?Math.min(1,n/u.kpi):0,CIRC=2*Math.PI*48;
+  const goal=kpiOf(u),capw=capOf(u),d=doneWeek(u.id),n=d.length,pct=goal?Math.min(1,n/goal):0,CIRC=2*Math.PI*48;
   const days=t("days").map((l,i)=>{const day=iso(addDays(wk0,i));const on=d.some(k=>k.doneAt===day);
     return `<div><b class="${day===TODAY?"today":on?"on":""}"></b>${l}</div>`}).join("");
-  const h=hoursWeek(u.id),pl=plannedWeek(u.id),over=h+pl>u.cap;
+  const h=hoursWeek(u.id),pl=plannedWeek(u.id),over=h+pl>capw;
   const sparks=S.celebrate?Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return `<i class="spark" style="--x:${Math.round(Math.cos(a)*64)}px;--y:${Math.round(Math.sin(a)*64)}px;animation-delay:${i*20}ms"></i>`}).join(""):"";
   return `<section class="hero ${S.celebrate?"celebrate":""}" aria-label="${t("weeklyKpi")}">
    <div class="hero-top"><div class="ringwrap"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="48"/><circle class="prg" cx="60" cy="60" r="48" style="--c:${CIRC.toFixed(1)};--off:${(CIRC*(1-pct)).toFixed(1)}"/></svg>
-     <div class="ring-num"><span class="big num ${S.bump?"bump":""}">${n}</span><span class="cap num">${t("of")} ${u.kpi}</span></div>${sparks}</div>
-    <div class="hero-txt"><span class="lab">${t("weeklyKpi")}</span><p class="hero-line">${n} ${t("of")} ${u.kpi} ${t("ofWeek")}</p>
-     ${n>=u.kpi?`<span class="badge">${t("reached")}</span>`:`<span class="togo">${u.kpi-n} ${t("toGo")}</span>`}</div></div>
+     <div class="ring-num"><span class="big num ${S.bump?"bump":""}">${n}</span><span class="cap num">${t("of")} ${goal}</span></div>${sparks}</div>
+    <div class="hero-txt"><span class="lab">${t("weeklyKpi")}</span><p class="hero-line">${n} ${t("of")} ${goal} ${t("ofWeek")}</p>
+     ${!goal&&u.kpi?`<span class="togo">🌴 ${t("lvWeekOff")}</span>`:n>=goal?`<span class="badge">${t("reached")}</span>`:`<span class="togo">${goal-n} ${t("toGo")}</span>`}${offAdjLine(u.id)}</div></div>
    <div class="dots">${days}</div>
-   <div class="hrow"><span class="lab">${t("hoursLogged")}</span><span class="num"><b>${fh(h)}</b> ${t("of")} ${fh(u.cap)}</span></div>
-   <div class="bar hbar ${over?"over":""}" role="img" aria-label="${fh(h)} ${t("of")} ${fh(u.cap)}"><i style="width:${Math.min(100,h/u.cap*100)}%"></i></div>
+   <div class="hrow"><span class="lab">${t("hoursLogged")}</span><span class="num"><b>${fh(h)}</b> ${t("of")} ${fh(capw)}</span></div>
+   <div class="bar hbar ${over?"over":""}" role="img" aria-label="${fh(h)} ${t("of")} ${fh(capw)}"><i style="width:${capw?Math.min(100,h/capw*100):0}%"></i></div>
    <p class="cap hint ${over?"over":""}">${t("plannedH")}: ${fh(pl)}${over?". "+t("overCap"):""}</p></section>`;
 }
 function greetLine(){const hr=new Date().getHours(),g=hr<12?"gMorning":hr<17?"gAfternoon":"gEvening";
@@ -1395,9 +1405,9 @@ function vTasks(){
 }
 function personRow(u,i,clickable){
   const n=doneWeek(u.id).length,op=openOf(u.id),late=op.filter(k=>k.due<TODAY).length;
-  const inner=`<span class="nm">${i!=null?`<span class="rank ${i===0?"first":""} num">${i+1}</span>`:`<span class="av">${avIn(u)}</span>`}<span><b>${esc(u.name)}</b>${clickable||i==null?`<br><span class="cap muted">${op.length} ${t("open")}${late?` · <span class="late">${late} ${t("overdue").toLowerCase()}</span>`:""}${clickable?` · <span class="num">${fh(hoursWeek(u.id))} ${t("of")} ${fh(u.cap)}</span>`:""}${clickable?repChip(u.id):""}</span>`:""}</span></span>
-   <span class="bar" role="img" aria-label="${n} ${t("of")} ${u.kpi}"><i style="width:${u.kpi?Math.min(100,n/u.kpi*100):0}%"></i></span>
-   <span class="cnt num"><b>${n}</b> ${t("of")} ${u.kpi}</span>`;
+  const inner=`<span class="nm">${i!=null?`<span class="rank ${i===0?"first":""} num">${i+1}</span>`:`<span class="av">${avIn(u)}</span>`}<span><b>${esc(u.name)}</b>${clickable||i==null?`<br><span class="cap muted">${op.length} ${t("open")}${late?` · <span class="late">${late} ${t("overdue").toLowerCase()}</span>`:""}${clickable?` · <span class="num">${fh(hoursWeek(u.id))} ${t("of")} ${fh(capOf(u))}</span>${offChip(u.id)}`:""}${clickable?repChip(u.id):""}</span>`:""}</span></span>
+   <span class="bar" role="img" aria-label="${n} ${t("of")} ${kpiOf(u)}"><i style="width:${kpiOf(u)?Math.min(100,n/kpiOf(u)*100):0}%"></i></span>
+   <span class="cnt num"><b>${n}</b> ${t("of")} ${kpiOf(u)}</span>`;
   return clickable?`<button class="prow" data-act="expand" data-id="${u.id}" aria-expanded="${S.expand===u.id}">${inner}</button>`:`<div class="prow ${u.id===S.me&&i!=null?"me":""}">${inner}</div>`;
 }
 function vTeam(){
@@ -1416,11 +1426,11 @@ function vBoard(){
   return `<div class="head"><h1>${t("board")}</h1></div><p class="muted">${t("boardHelp")}</p><div class="rows">${r.map((u,i)=>personRow(u,i,false)).join("")}</div>`;
 }
 function vDash(){
-  const p=people(),sum=p.reduce((a,u)=>a+doneWeek(u.id).length,0),tar=p.reduce((a,u)=>a+u.kpi,0);
-  const hit=p.filter(u=>doneWeek(u.id).length>=u.kpi).length,late=tasks.filter(k=>stat(k)==="overdue"&&U(k.to).active).length;
+  const p=people(),sum=p.reduce((a,u)=>a+doneWeek(u.id).length,0),tar=p.reduce((a,u)=>a+kpiOf(u),0);
+  const working=p.filter(u=>kpiOf(u)||!u.kpi),hit=working.filter(u=>doneWeek(u.id).length>=kpiOf(u)).length,late=tasks.filter(k=>stat(k)==="overdue"&&U(k.to).active).length;
   const tile=(l,big,rest)=>`<section class="kpi"><span class="lab muted">${l}</span><div class="row"><span class="big num">${big}</span><span>${rest}</span></div></section>`;
   return `<div class="head"><h1>${t("dash")}</h1><span class="muted lab">${t("thisWeek")}</span></div>
-   <div class="tiles">${tile(t("teamKpi"),sum,`${t("of")} ${tar} ${t("completed")}`)}${tile(t("reachedN"),hit,`${t("of")} ${p.length}`)}${tile(t("overdueN"),late,"")}${tile(t("hoursTile"),Math.round(p.reduce((a,u)=>a+hoursWeek(u.id),0)),`${t("of")} ${fh(p.reduce((a,u)=>a+u.cap,0))}`)}</div>
+   <div class="tiles">${tile(t("teamKpi"),sum,`${t("of")} ${tar} ${t("completed")}`)}${tile(t("reachedN"),hit,`${t("of")} ${working.length}`)}${tile(t("overdueN"),late,"")}${tile(t("hoursTile"),Math.round(p.reduce((a,u)=>a+hoursWeek(u.id),0)),`${t("of")} ${fh(p.reduce((a,u)=>a+capOf(u),0))}`)}</div>
    <div class="rows">${p.map(u=>personRow(u,null,false)).join("")}</div>`;
 }
 function vUsers(){
@@ -1501,8 +1511,8 @@ function render(){
   const dk=S.dlg?S.dlg.type+":"+(S.dlg.id||""):"",denter=!!dk&&dk!==R.d;R.d=dk;
   const menter=!!S.menu&&!R.m;R.m=!!S.menu;R.fe=!!S.fn&&!R.f;R.f=!!S.fn;
   const m=me();if(!NAV[m.role].includes(S.view)&&S.view!=="account"&&S.view!=="report"&&S.view!=="client"&&S.view!=="project")S.view=NAV[m.role][0];
-  const V={tasks:vTasks,team:vTeam,board:vBoard,dash:vDash,users:vUsers,clients:vClients,notes:vNotes,docs:vDocs,account:vAccount,report:vReport,reports:vReports,settings:vSettings,costs:vCosts,time:vTime,client:vClient,audit:vAudit,projects:vProjects,project:vProject,calendar:vCalendar,equipment:vEquipment,auto:vAuto,backup:vBackup,shooting:vShooting,myday:vMyDay,handbook:vHandbook,creative:vCreative,proposals:vProposals}[S.view]();
-  const D=S.dlg?`<div class="scrim ${denter?"enter":""}" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true">${{new:dNew,task:dTask,user:dUser,note:dNote,notifs:dNotifs,log:dLog,handoff:dHandoff,stEdit:dStEdit,ttEdit:dTtEdit,poEdit:dPoEdit,upos:dUpos,uedit:dUedit,uteam:dUteam,salary:dSalary,install:dInstall,finish:dFinish,editlog:dEditLog,logday:dLogDay,client:dClient,project:dProject,meeting:dMeeting,wikipage:dWikiPage,guide:dGuide,movein:dMoveIn,docshare:dDocShare,dochist:dDocHist,gearlist:dGearList,gearout:dGearOut,gearin:dGearIn,eqitem:dEqItem,gearkit:dGearKit,shots:dShots,shot:dShot,shottpl:dShotTpl,auto:dAuto,gearcats:dGearCats,search:dSearch,hbedit:dHbEdit,hbreads:dHbReads,ref:dRef,refedit:dRefEdit,crprog:dCrProg,propnew:dPropNew,proplib:dPropLib,proplost:dPropLost,revise:dRevise,revdecide:dRevDecide,aplink:dApLink}[S.dlg.type]()}</div></div>`:"";
+  const V={tasks:vTasks,team:vTeam,board:vBoard,dash:vDash,users:vUsers,clients:vClients,notes:vNotes,docs:vDocs,account:vAccount,report:vReport,reports:vReports,settings:vSettings,costs:vCosts,time:vTime,client:vClient,audit:vAudit,projects:vProjects,project:vProject,calendar:vCalendar,equipment:vEquipment,auto:vAuto,backup:vBackup,shooting:vShooting,myday:vMyDay,handbook:vHandbook,creative:vCreative,proposals:vProposals,leave:vLeave}[S.view]();
+  const D=S.dlg?`<div class="scrim ${denter?"enter":""}" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true">${{new:dNew,task:dTask,user:dUser,note:dNote,notifs:dNotifs,log:dLog,handoff:dHandoff,stEdit:dStEdit,ttEdit:dTtEdit,poEdit:dPoEdit,upos:dUpos,uedit:dUedit,uteam:dUteam,salary:dSalary,install:dInstall,finish:dFinish,editlog:dEditLog,logday:dLogDay,client:dClient,project:dProject,meeting:dMeeting,wikipage:dWikiPage,guide:dGuide,movein:dMoveIn,docshare:dDocShare,dochist:dDocHist,gearlist:dGearList,gearout:dGearOut,gearin:dGearIn,eqitem:dEqItem,gearkit:dGearKit,shots:dShots,shot:dShot,shottpl:dShotTpl,auto:dAuto,gearcats:dGearCats,search:dSearch,hbedit:dHbEdit,hbreads:dHbReads,ref:dRef,refedit:dRefEdit,crprog:dCrProg,propnew:dPropNew,proplib:dPropLib,proplost:dPropLost,revise:dRevise,revdecide:dRevDecide,aplink:dApLink,leave:dLeave}[S.dlg.type]()}</div></div>`:"";
   app.innerHTML=`<div class="shell ${S.view==="tasks"?"hasfab":""} ${S.view==="tasks"&&S.fn?"fnopen":""}"><header class="top"><button class="iconbtn menubtn" data-act="menu" aria-expanded="${!!S.menu}" aria-controls="mainnav" aria-label="${t("menu")}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.menu?'<path d="M6 6l12 12M18 6L6 18"/>':'<path d="M4 7h16M4 12h16M4 17h16"/>'}</svg></button><img src="${LOGO}" alt="Preahchan Digital"><span class="sp"></span>
     ${(c=>`${installBtn()}<button class="iconbtn" data-act="bell" aria-label="${t("notifs")}${c?`, ${c} ${t("unread")}`:""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${c?`<span class="count num">${c}</span>`:""}</button>`)(unreadCount())}
     <button class="avbtn" data-act="account" aria-label="${t("account")}: ${esc(m.name)}" ${S.view==="account"?'aria-current="page"':""}><span class="av">${avIn(m)}</span></button></header>
@@ -1997,7 +2007,8 @@ function extClick(a,b,id){
    case "setlang":S.lang=b.dataset.v;try{localStorage.setItem("pc-lang",S.lang)}catch(x){}break;
    case "markall":notifs.forEach(n=>{if(n.to===S.me)n.read=true});break;
    case "nopen":{const n=notifs.find(x=>x.id===id);n.read=true;
-     if(n.p.task&&tasks.some(k=>k.id===n.p.task))S.dlg={type:"task",id:n.p.task};
+     if(/^leave/.test(n.kind)){S.dlg=null;S.view="leave"}
+     else if(n.p.task&&tasks.some(k=>k.id===n.p.task))S.dlg={type:"task",id:n.p.task};
      else if(n.p.rep){S.dlg=null;S.view="report";S.repId=n.p.rep}
      else if(n.kind==="backupdue"){S.dlg=null;S.view="backup"}
      else if(n.kind==="hbook"){S.dlg=null;S.view="handbook";hbData=null}
@@ -2116,7 +2127,7 @@ async function loadAll(){
   const [us,cl,ts,cm,dc,nt,nf,rp,sts,tts,pos,att]=await Promise.all([g("users",{sort:"name"}),g("clients",{sort:"name"}),g("tasks",{sort:"due"}),g("comments",{sort:"created"}),
     g("documents",{sort:"-created"}),g("notes",{sort:"-updated"}),pb.collection("notifications").getList(1,100,{sort:"-created"}).then(r=>r.items),g("reports",{sort:"created"}),
     g("statuses",{sort:"sort"}).catch(()=>[]),g("task_types",{sort:"name"}).catch(()=>[]),g("positions",{sort:"name"}).catch(()=>[]),
-    g("attachments",{sort:"created"}).catch(()=>[]),ensureFileToken(),loadTemplates(),loadCosts(),loadStageData(),loadClientData(),loadCalData()]);
+    g("attachments",{sort:"created"}).catch(()=>[]),ensureFileToken(),loadTemplates(),loadCosts(),loadStageData(),loadClientData(),loadCalData(),loadLeave()]);
   statuses.length=0;sts.forEach(r=>statuses.push({id:r.id,name:r.name,name_km:r.name_km||"",color:r.color||"gray",sort:r.sort||0,done:!!r.done,hours:r.hours||"",pos:r.pos||"",workers:r.workers||[],team:!!r.team,scheduled:!!r.scheduled,review:!!r.review}));
   ttypes.length=0;tts.forEach(r=>ttypes.push({id:r.id,name:r.name,name_km:r.name_km||"",statuses:r.statuses||[],est:r.est||0}));
   positions.length=0;pos.forEach(r=>positions.push({id:r.id,name:r.name,name_km:r.name_km||"",types:r.types||[],statuses:r.statuses||[]}));
@@ -2164,7 +2175,7 @@ function subscribeAll(){
   if(subscribed)return;subscribed=true;
   /* other people's changes: wait 1 s for more to come, then reload once (sync.js skips our own changes
      and changes that a reload which started later has already picked up) */
-  ["tasks","comments","notes","notifications","reports","documents","clients","users","attachments","work_logs"].forEach(c=>pb.collection(c).subscribe("*",ev=>{
+  ["tasks","comments","notes","notifications","reports","documents","clients","users","attachments","work_logs","leaves"].forEach(c=>pb.collection(c).subscribe("*",ev=>{
     if(ev&&ev.action==="delete"&&ev.record)dropFromCache(c,ev.record.id);
     if(typeof rtSeen==="function"&&!rtSeen(ev))return;clearTimeout(rtTimer);rtTimer=setTimeout(()=>{if(typeof rtFresh==="function"&&rtFresh())return;refresh()},1000)}).catch(()=>{}));
 }
@@ -2282,7 +2293,7 @@ async function logDone(){
   const commit=async()=>{
     try{await save}catch(e){fail(e);await refresh(true);return}
     try{await loadAll()}catch(e){}
-    S.bump=k.to===S.me;const hit=k.to===S.me&&before<u.kpi&&before+1>=u.kpi;S.celebrate=hit;render();toast(fill(t(hit?"kpiYay":"loggedToast"),fh(h)));
+    S.bump=k.to===S.me;const hit=k.to===S.me&&before<kpiOf(u)&&before+1>=kpiOf(u);S.celebrate=hit;render();toast(fill(t(hit?"kpiYay":"loggedToast"),fh(h)));
   };
   if(!back){render();const card=document.querySelector(`.check[data-id="${k.id}"]`)?.closest(".task");
     if(card&&!matchMedia("(prefers-reduced-motion: reduce)").matches){card.classList.add("completing");setTimeout(commit,650);return}}
@@ -3389,7 +3400,7 @@ function weekItems(uid){
 }
 /* workload shown next to names: hours this week, open tasks */
 function loadLabel(u){const h=weekItems(u.id).reduce((a,x)=>a+x.spent,0),n=tasks.filter(k=>isOn(k,u.id)&&k.status!=="done").length;
-  return `${u.name} · ${Math.round(h*10)/10}/${u.cap||44} h · ${n} ${t("open")}`}
+  const off=offText(u.id);return `${u.name} · ${Math.round(h*10)/10}/${capOf(u)} h · ${n} ${t("open")}${off?" · 🌴 "+off:""}`}
 /* people for a stage: those whose position is the stage's default position or who work on that stage first */
 /* people for a stage: only those whose position is ticked for it in Settings (everyone if none is ticked) */
 function stageWorkers(s){const w=(s.workers&&s.workers.length)?s.workers:(s.pos?[s.pos]:[]);return w}
@@ -3542,7 +3553,7 @@ async function doFinish(){
   const u=me(),before=doneWeek(S.me).length,back=S.dlg.back;
   try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},people?{people}:{})});
     S.dlg=back&&!r.done&&r.to===S.me?{type:"task",id:k.id}:null;await loadAll();
-    const after=doneWeek(S.me).length,hit=k.to===S.me&&r.hours>0&&before<u.kpi&&after>=u.kpi;
+    const after=doneWeek(S.me).length,hit=k.to===S.me&&r.hours>0&&before<kpiOf(u)&&after>=kpiOf(u);
     S.bump=k.to===S.me&&r.hours>0;S.celebrate=hit;render();
     toast(hit?fill(t("kpiYay"),fh(r.hours)):people&&people.length>1?fill(t("finishedTeam"),r.fromName,people.length):r.hours>0?fill(t("finishedT"),r.fromName,fh(r.hours)):fill(t("finishedR"),r.fromName));
   }catch(e){if(btn)btn.disabled=false;er((e&&e.response&&e.response.message)||(e&&e.message)||t("error"))}
@@ -3571,9 +3582,9 @@ function vSheet(){
   const hrs=(u,d)=>wlogs.filter(l=>l.user===u&&l.day===d).reduce((a,l)=>a+l.hours,0);
   const dn=t("days");
   const rows=ppl.map(u=>{const vals=days.map(d=>hrs(u.id,d)),tot=vals.reduce((a,b)=>a+b,0),past=days.filter(d=>d<=TODAY&&new Date(d+"T00:00:00").getDay()!==0).length;
-    const expect=(u.cap||44)*past/6,under=past>0&&tot<expect*0.8;
-    return `<tr><th scope="row">${esc(u.name)}<br><span class="cap muted">${t(u.role)}</span></th>${vals.map((v,i)=>`<td class="num">${v?`<button class="linkbtn num" data-act="ts-cell" data-u="${u.id}" data-d="${days[i]}">${Math.round(v*100)/100}</button>`:`<span class="muted">·</span>`}</td>`).join("")}
-      <td class="num ${under?"under":""}" title="${under?esc(fill(t("tsUnder"),80)):""}"><b>${Math.round(tot*100)/100}</b> / ${u.cap||44}</td></tr>`}).join("");
+    const cap=capOf(u,w0),expect=(u.cap||44)*days.filter(d=>d<=TODAY&&new Date(d+"T00:00:00").getDay()!==0).reduce((a,d)=>a+1-offOn(u.id,d),0)/6,under=past>0&&tot<expect*0.8;
+    return `<tr><th scope="row">${esc(u.name)}<br><span class="cap muted">${t(u.role)}</span></th>${vals.map((v,i)=>`<td class="num">${v?`<button class="linkbtn num" data-act="ts-cell" data-u="${u.id}" data-d="${days[i]}">${Math.round(v*100)/100}</button>`:`<span class="muted">${leaveOn(u.id,days[i])?"🌴":"·"}</span>`}</td>`).join("")}
+      <td class="num ${under?"under":""}" title="${under?esc(fill(t("tsUnder"),80)):""}"><b>${Math.round(tot*100)/100}</b> / ${cap}</td></tr>`}).join("");
   return `<p class="muted">${t("tsHelp")}</p>
    <div class="wknav"><button class="btn small" data-act="ts-wk" data-d="-7" aria-label="${t("prevWeek")}">‹</button><b>${fill(t("weekOf"),esc(fmtDay(w0)))}</b><button class="btn small" data-act="ts-wk" data-d="7" aria-label="${t("nextWeek")}" ${w0>=WK0?"disabled":""}>›</button></div>
    <div class="ctable-wrap"><table class="ctable tsheet"><thead><tr><th scope="col">${t("name")}</th>${days.map((d,i)=>`<th scope="col" class="num ${d===TODAY?"today":""}">${dn[i]}<br><span class="cap muted">${d.slice(8)}</span></th>`).join("")}<th scope="col" class="num">${t("tsTotal")}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -3684,10 +3695,10 @@ function lbStats(u,off){off=off||0;
   const it=boardItems(u.id),W=lbWeek(off),lw0=W.pa,lw6=W.pb,WK0=W.a,WK6=W.b,end=off?W.b:TODAY;
   // rework for our own mistake (k false) adds hours but no KPI stage
   const wkAll=it.filter(x=>x.d>=WK0&&x.d<=WK6&&x.h>0),wk=wkAll.filter(x=>x.k!==false),last=it.filter(x=>x.d>=lw0&&x.d<=lw6&&x.h>0&&x.k!==false).length;
-  const n=wk.length,kpi=u.kpi||0,pct=kpi?Math.round(n/kpi*100):0,lpct=kpi?Math.round(last/kpi*100):0,hrs=wkAll.reduce((a,x)=>a+x.h,0);
+  const n=wk.length,kpi=kpiOf(u,W.a),pkpi=kpiOf(u,W.pa),pct=kpi?Math.round(n/kpi*100):0,lpct=pkpi?Math.round(last/pkpi*100):0,hrs=wkAll.reduce((a,x)=>a+x.h,0);
   // streak: working days (Monday to Saturday) in a row with a finished stage, counting back from today
   const days=new Set(it.filter(x=>x.h>0&&x.d<=end).map(x=>x.d));let streak=0,d=new Date(end+"T00:00:00");if(!days.has(end))d=addDays(d,-1);
-  for(let i=0;i<60;i++){if(d.getDay()===0){d=addDays(d,-1);continue}if(days.has(iso(d))){streak++;d=addDays(d,-1)}else break}
+  for(let i=0;i<60;i++){if(d.getDay()===0||(!days.has(iso(d))&&offOn(u.id,iso(d))>=1)){d=addDays(d,-1);continue}if(days.has(iso(d))){streak++;d=addDays(d,-1)}else break}
   const ws=it.filter(x=>x.d>=WK0&&x.d<=WK6&&x.w>0),speed=ws.length>=2?ws.reduce((a,x)=>a+x.w,0)/ws.length:null;
   return {u,n,kpi,pct,lpct,hrs,streak,speed,st:[]};
 }
@@ -3727,7 +3738,7 @@ function vBoard(){
   const row=(s,i)=>`<div class="lbrow ${s.u.id===S.me?"me":""}"><span class="lbrank num">${i!=null?i+1:"–"}</span>${avatar(s.u)}
     <span class="lbname"><b>${esc(s.u.name)}</b>${s.st.length?`<span class="stks">${s.st.map(x=>stickerChip(x[0],x[1])).join("")}</span>`:""}</span>
     <span class="lbbar ${s.pct>=100?"full":""}" role="img" aria-label="${s.pct}%"><i style="width:${Math.min(100,s.pct)}%"></i></span>
-    <span class="lbpct num"><b>${s.kpi?s.pct+"%":"–"}</b>${s.kpi?"":`<span class="cap muted">${t("noKpi")}</span>`}</span></div>`;
+    <span class="lbpct num"><b>${s.kpi?s.pct+"%":"–"}</b>${s.kpi?"":`<span class="cap muted">${t(s.u.kpi?"lvWeekOff":"noKpi")}</span>`}</span></div>`;
   const used=new Set(ranked.flatMap(s=>s.st.map(x=>x[0])));
   const range=fill(t("lbWeekOf"),fmt(W.a),fmt(addDaysIso(W.a,5)));
   return `<div class="head"><div class="rhead"><p class="eyebrow">${off?range:left?fill(t("daysLeft"),left):t("lastDay")}</p><h1>${t("board")}</h1></div></div>
@@ -4416,7 +4427,7 @@ const holidays=[];const PLATFORMS=["facebook","instagram","tiktok","telegram"],P
 for(const r of ["staff","supervisor","assistant","manager"])NAV[r].splice(NAV[r].indexOf("tasks")+1,0,"calendar");
 NAV.admin.splice(NAV.admin.indexOf("projects")+1,0,"calendar");
 NI.calendar='<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>';
-Object.assign(S,{calView:"2week",calDate:"",calClient:"",calWho:"",calKinds:{task:1,post:1,meet:1,ms:1},hol:{date:"",name:"",name_km:""}});
+Object.assign(S,{calView:"2week",calDate:"",calClient:"",calWho:"",calKinds:{task:1,post:1,meet:1,ms:1,leave:1},hol:{date:"",name:"",name_km:""}});
 async function loadCalData(){try{const r=await pb.collection("holidays").getFullList({sort:"date"});holidays.length=0;r.forEach(x=>holidays.push({id:x.id,date:x.date,name:x.name,name_km:x.name_km||""}))}catch(e){}}
 const holOn=d=>holidays.filter(h=>h.date===d);
 const pfBadges=k=>(k.platforms||[]).map(p=>`<span class="pf pf-${p}" title="${t("pf_"+p)}">${PF_SHORT[p]||p}</span>`).join("");
@@ -4436,8 +4447,9 @@ function calEvents(a,b){
     if(who&&!tasks.some(k=>k.project===p.id&&isOn(k,who))&&p.lead!==who)return;
     (p.milestones||[]).forEach(x=>{if(x.due&&x.due>=a&&x.due<=b)out.push({day:x.due,kind:"ms",cls:"ms",title:"◆ "+x.name,sub:p.name,act:"p-open",id:p.id})});
     if(p.end&&p.end>=a&&p.end<=b)out.push({day:p.end,kind:"ms",cls:"ms",title:"🏁 "+fill(t("projEnds"),p.name),sub:C(p.client)||"",act:"p-open",id:p.id})});
+  if(K.leave&&!cl&&typeof leaveEvents==="function")out.push(...leaveEvents(a,b,who));
   if(typeof shootEvents==="function")out.push(...shootEvents(a,b,cl,who));
-  const order={shoot:0,meet:1,post:2,ms:3,task:4};return out.sort((x,y)=>x.day.localeCompare(y.day)||order[x.kind]-order[y.kind]||(x.time||"").localeCompare(y.time||""));
+  const order={leave:-1,shoot:0,meet:1,post:2,ms:3,task:4};return out.sort((x,y)=>x.day.localeCompare(y.day)||order[x.kind]-order[y.kind]||(x.time||"").localeCompare(y.time||""));
 }
 const evChip=e=>`<button class="ev ev-${e.cls}" data-act="${e.act}" data-id="${e.id}" ${e.drag?`draggable="true" data-drag="${e.drag}" data-post="${e.post?1:""}" data-sstage="${e.sched||""}"`:""} title="${esc(e.title)}${e.sub?" · "+esc(e.sub):""}">
   <span class="evt">${esc(e.title)}</span>${e.pf&&e.pf.length?`<span class="evpf">${e.pf.map(p=>`<span class="pf pf-${p}">${PF_SHORT[p]}</span>`).join("")}</span>`:""}</button>`;
@@ -4477,7 +4489,7 @@ function vCalendar(){
    <div class="calbar">${seg}<div class="calnav"><button class="btn small" data-act="cal-move" data-d="-1" aria-label="${t("cPrev")}">‹</button><button class="btn small" data-act="cal-today">${t("cToday")}</button><button class="btn small" data-act="cal-move" data-d="1" aria-label="${t("cNext")}">›</button><b class="caltitle">${esc(title)}</b></div></div>
    <div class="calfil"><select data-cal="calClient" aria-label="${t("client")}"><option value="">${t("cAllClients")}</option>${cls.map(c=>`<option value="${c.id}" ${S.calClient===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
     <select data-cal="calWho" aria-label="${t("colPerson")}"><option value="">${t("cEveryone")}</option><option value="me" ${S.calWho==="me"?"selected":""}>${t("cJustMe")}</option>${users.filter(u=>u.active&&u.id!==S.me).map(u=>`<option value="${u.id}" ${S.calWho===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select>
-    <span class="kchips">${typeof shootChips==="function"?shootChips():""}${["task","post","meet","ms"].map(kind).join("")}</span></div>
+    <span class="kchips">${typeof shootChips==="function"?shootChips():""}${["task","post","meet","ms","leave"].map(kind).join("")}</span></div>
    ${view!=="agenda"?`<p class="note-hint">${t("cDragHint")}</p>`:""}${body}`;
 }
 function dayList(d,ev){const es=ev.filter(e=>e.day===d),hs=holOn(d),dt=new Date(d+"T00:00:00");
@@ -4793,7 +4805,7 @@ function buildReport(uid,wk){
   const end=wkEnd(wk),u=U(uid),open=tasks.filter(k=>isOn(k,uid)&&k.status!=="done");
   const items=wlogs.filter(l=>l.user===uid&&l.hours>0&&l.day>=wk&&l.day<=end).sort((a,b)=>(a.day+a.at).localeCompare(b.day+b.at))
     .map(l=>({title:l.title||"",stage:nm(ST(l.stage))||"",client:l.client||"",est:0,spent:l.hours,doneAt:l.day,note:l.note||""}));
-  return {v:2,items,kpi:u?u.kpi:0,cap:u?u.cap:44,open:open.length,overdue:open.filter(k=>k.due&&k.due<TODAY).length};
+  return {v:2,items,kpi:u?kpiOf(u,wk):0,cap:u?capOf(u,wk):44,off:u?offDays(uid,wk):0,open:open.length,overdue:open.filter(k=>k.due&&k.due<TODAY).length};
 }
 const isV2=sn=>!!sn&&(sn.v===2||(sn.items||[]).some(x=>"stage" in x));
 function dayHours(sn,wk){const out=[0,1,2,3,4,5,6].map(i=>({d:iso(addDays(new Date(wk+"T00:00:00"),i)),h:0}));
@@ -4807,7 +4819,7 @@ function reportBody(sn,wk){
   const tile=(l,big,rest,pct,cls)=>`<section class="kpi"><span class="lab muted">${l}</span><div class="row"><span class="big num">${big}</span><span>${rest}</span></div>${pct!=null?`<div class="bar ${cls||""}"><i style="width:${Math.min(100,pct)}%"></i></div>`:""}</section>`;
   const days=wk?dayHours(sn,wk).filter((x,i)=>i<6||x.h>0):[],dmax=Math.max(1,...days.map(x=>x.h));
   const cn=c=>c?(clients.some(x=>x.id===c)?C(c):c):"";
-  return `<div class="tiles">${tile(t("repStages"),n,`${t("of")} ${sn.kpi}`,sn.kpi?n/sn.kpi*100:0)}${tile(t("rHours"),r2(h),`${t("of")} ${fh(sn.cap)}`,h/sn.cap*100,h>sn.cap?"hbar over":"hbar")}</div>
+  return `<div class="tiles">${tile(t("repStages"),n,`${t("of")} ${sn.kpi}`,sn.kpi?n/sn.kpi*100:0)}${tile(t("rHours"),r2(h),`${t("of")} ${fh(sn.cap)}`,h/sn.cap*100,h>sn.cap?"hbar over":"hbar")}</div>${sn.off?`<p class="note-hint">🌴 ${fill(t("lvAdj"),sn.off)}</p>`:""}
    ${days.length?`<section class="card"><h2>${t("byDay")}</h2><div class="rpdays">${days.map(x=>{const i=(new Date(x.d+"T00:00:00").getDay()+6)%7;
      return `<div class="rpday ${x.h?"":"zero"}"><span class="rpbar"><i style="height:${x.h/dmax*100}%"></i></span><b class="num">${r2(x.h)}</b><span class="cap muted">${dn[i]} ${+x.d.slice(8)}</span></div>`}).join("")}</div></section>`:""}
    <section class="card"><h2>${t("byClient")}</h2>${rows.length?rows.map(([c,v])=>`<div class="crow"><span>${esc(cn(c)||t("noClientLbl"))}</span><span class="bar hbar"><i style="width:${v/max*100}%"></i></span><span class="num">${fh(v)}</span></div>`).join(""):`<p class="muted">${t("noStagesWk")}</p>`}</section>
@@ -5968,7 +5980,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act=navgrp
 function vMyDay(){const m=me(),uid=S.me;if(typeof spStats!=="undefined"&&!spStats&&typeof spLoad==="function")spLoad();
   const open=tasks.filter(k=>isOn(k,uid)&&k.status!=="done");
   const late=open.filter(k=>k.due&&k.due<TODAY),today=open.filter(k=>k.due===TODAY);
-  const hours=Math.round(weekItems(uid).reduce((a,x)=>a+x.spent,0)*10)/10,cap=m.cap||44;
+  const hours=Math.round(weekItems(uid).reduce((a,x)=>a+x.spent,0)*10)/10,cap=capOf(m);
   const gearN=navBadge("equipment");
   const shoots=typeof spShoots==="function"?spShoots().filter(x=>x.people.includes(uid)&&x.ahead):[];
   const tShoots=shoots.filter(x=>x.day===TODAY).sort((a,b)=>a.at.localeCompare(b.at));
@@ -7138,6 +7150,145 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dat
 /* the message shows in the preview while typing, without redrawing the page */
 document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||!el.dataset.mrNote)return;S.mr.notes[el.dataset.mrNote]=el.value;
   const p=document.querySelector(".mrsheet .mr-note");if(p){p.textContent=el.value.trim();p.style.display=el.value.trim()?"":"none"}},true);
+
+/* ---------- Leave (days off): ask, approve, and a fair weekly KPI ----------
+   The working week is Monday to Saturday. A public holiday or an approved day off makes that week's KPI and hours
+   smaller by one day in six. The server (pb_hooks/lib/leave.js) does the same sums: keep the two in step.
+   Everyone sees which days a person is off; the kind and the note are only for that person and the approvers. */
+Object.assign(T.en,{n_leave:"Leave",lvT:"Leave",lvAsk:"Ask for leave",lvAdd:"Add leave",lvHelp:"Approved days off and public holidays lower that week's KPI and hours. The working week is Monday to Saturday.",
+  lvWaiting:"Waiting for your approval",lvMine:"My leave",lvTeam:"Team leave",lvNone:"No leave yet.",lvNoneUp:"No leave here.",lvOffSoon:"Who is off (next 14 days)",lvNobody:"Nobody is off in the next 14 days.",
+  lvWho:"Who",lvMe:"Me",lvFrom:"From",lvTo:"To",lvHalf:"Half day only",lvKind:"Type",lv_annual:"Annual leave",lv_sick:"Sick",lv_other:"Other",lvNote:"Note (only you and the approver see it)",lvSend:"Send request",lvSave:"Save",
+  lvCount:"{a} working days",lvCount1:"1 working day",lvHalfC:"Half a day",lv_pending:"Waiting",lv_approved:"Approved",lv_rejected:"Not approved",lv_cancelled:"Cancelled",
+  lvApprove:"Approve",lvReject:"Don't approve",lvWhy:"Reason (needed if you don't approve)",lvCancel:"Cancel leave",lvSure:"Click again to cancel",lvGoes:"Goes to",
+  lvSent:"Request sent",lvSaved:"Leave saved",lvOkT:"Leave approved",lvNoT:"Leave not approved",lvXT:"Leave cancelled",lvYear:"Approved days in {a}",lvAllPeople:"Everyone",lvEarlier:"Earlier",lvUpcoming:"Now and coming",
+  lvOn:"On leave today",lvHalfOn:"Half day off today",lvFrom2:"off {a}",lvWeekOff:"On leave this week",lvAdj:"Days off or holidays this week: {a}. Target and hours are adjusted.",k_leave:"Leave",
+  tLvReq:"{a} asks for leave: {b}",tLvOk:"{a} approved leave: {b}",tLvNo:"{a} didn't approve leave: {b}",tLvOff:"{a} cancelled leave: {b}",col_leaves:"leave"});
+Object.assign(T.km,{n_leave:"ច្បាប់ឈប់",lvT:"ច្បាប់ឈប់សម្រាក",lvAsk:"សុំច្បាប់",lvAdd:"បន្ថែមច្បាប់",lvHelp:"ថ្ងៃច្បាប់ដែលបានអនុម័ត និងថ្ងៃបុណ្យ បន្ថយ KPI និងម៉ោងសម្រាប់សប្តាហ៍នោះ។ សប្តាហ៍ធ្វើការគឺថ្ងៃចន្ទ ដល់ថ្ងៃសៅរ៍។",
+  lvWaiting:"រង់ចាំការអនុម័តពីអ្នក",lvMine:"ច្បាប់របស់ខ្ញុំ",lvTeam:"ច្បាប់របស់ក្រុម",lvNone:"មិនទាន់មានច្បាប់ទេ។",lvNoneUp:"គ្មានច្បាប់នៅទីនេះទេ។",lvOffSoon:"អ្នកឈប់សម្រាក (១៤ ថ្ងៃខាងមុខ)",lvNobody:"គ្មាននរណាឈប់ក្នុង ១៤ ថ្ងៃខាងមុខទេ។",
+  lvWho:"អ្នកណា",lvMe:"ខ្ញុំ",lvFrom:"ពីថ្ងៃ",lvTo:"ដល់ថ្ងៃ",lvHalf:"តែកន្លះថ្ងៃ",lvKind:"ប្រភេទ",lv_annual:"ច្បាប់ប្រចាំឆ្នាំ",lv_sick:"ឈឺ",lv_other:"ផ្សេងៗ",lvNote:"កំណត់ចំណាំ (មានតែអ្នក និងអ្នកអនុម័តឃើញ)",lvSend:"ផ្ញើសំណើ",lvSave:"រក្សាទុក",
+  lvCount:"{a} ថ្ងៃធ្វើការ",lvCount1:"១ ថ្ងៃធ្វើការ",lvHalfC:"កន្លះថ្ងៃ",lv_pending:"កំពុងរង់ចាំ",lv_approved:"បានអនុម័ត",lv_rejected:"មិនអនុម័ត",lv_cancelled:"បានលុបចោល",
+  lvApprove:"អនុម័ត",lvReject:"មិនអនុម័ត",lvWhy:"មូលហេតុ (ត្រូវការ បើមិនអនុម័ត)",lvCancel:"លុបចោលច្បាប់",lvSure:"ចុចម្តងទៀតដើម្បីលុបចោល",lvGoes:"បញ្ជូនទៅ",
+  lvSent:"បានផ្ញើសំណើ",lvSaved:"បានរក្សាទុកច្បាប់",lvOkT:"បានអនុម័តច្បាប់",lvNoT:"មិនបានអនុម័តច្បាប់",lvXT:"បានលុបចោលច្បាប់",lvYear:"ថ្ងៃដែលបានអនុម័តក្នុងឆ្នាំ {a}",lvAllPeople:"គ្រប់គ្នា",lvEarlier:"ពីមុន",lvUpcoming:"ឥឡូវ និងខាងមុខ",
+  lvOn:"ឈប់ថ្ងៃនេះ",lvHalfOn:"ឈប់កន្លះថ្ងៃថ្ងៃនេះ",lvFrom2:"ឈប់ {a}",lvWeekOff:"ឈប់សម្រាកសប្តាហ៍នេះ",lvAdj:"ថ្ងៃច្បាប់ ឬថ្ងៃបុណ្យសប្តាហ៍នេះ៖ {a}។ គោលដៅ និងម៉ោងត្រូវបានកែតម្រូវ។",k_leave:"ច្បាប់ឈប់",
+  tLvReq:"{a} សុំច្បាប់៖ {b}",tLvOk:"{a} បានអនុម័តច្បាប់៖ {b}",tLvNo:"{a} មិនបានអនុម័តច្បាប់៖ {b}",tLvOff:"{a} បានលុបចោលច្បាប់៖ {b}",col_leaves:"ច្បាប់ឈប់"});
+
+const leaves=[];let offMap={};
+Object.assign(S,{lvWho:""});
+async function loadLeave(){
+  const [l,d]=await Promise.all([
+    pb.collection("leaves").getFullList({sort:"-start",filter:`end >= "${iso(addDays(new Date(),-400))}"`}).catch(()=>null),
+    pb.send("/api/pc/leave/days",{query:{from:iso(addDays(new Date(),-400)),to:iso(addDays(new Date(),400))}}).catch(()=>null)]);
+  if(l){leaves.length=0;l.forEach(r=>leaves.push({id:r.id,user:r.user,start:r.start,end:r.end,half:!!r.half,kind:r.kind,note:r.note||"",status:r.status,by:r.by||"",decidedBy:r.decided_by||"",comment:r.comment||""}))}
+  if(d)offMap=d;
+}
+
+/* ---------- the sums ---------- */
+const lvDay=(d,n)=>iso(addDays(new Date(d+"T00:00:00"),n));
+const isHol=d=>typeof holidays!=="undefined"&&holidays.some(h=>h.date===d);
+/* 0, 0.5 or 1: approved leave on that day (holidays not counted here) */
+const leaveOn=(uid,d)=>(offMap[uid]||[]).reduce((v,l)=>l.a<=d&&l.b>=d?Math.max(v,l.half?0.5:1):v,0);
+const offOn=(uid,d)=>isHol(d)?1:leaveOn(uid,d);
+const offDays=(uid,wk)=>{let n=0;for(let i=0;i<6;i++)n+=offOn(uid,lvDay(wk||WK0,i));return n};
+function kpiOf(u,wk){const off=offDays(u.id,wk),k=u.kpi||0;return !off?k:(k&&off<6?Math.max(1,Math.round(k*(6-off)/6)):0)}
+function capOf(u,wk){const off=offDays(u.id,wk),c=u.cap||44;return !off?c:Math.round(c*Math.max(0,6-off)/6*2)/2}
+/* short tag for a person: off today, or the next day off within a week */
+function offText(uid){const n=leaveOn(uid,TODAY);if(n)return t(n<1?"lvHalfOn":"lvOn");
+  for(let i=1;i<=7;i++){const d=lvDay(TODAY,i);if(leaveOn(uid,d))return fill(t("lvFrom2"),fmt(d))}return ""}
+const offChip=uid=>{const s=offText(uid);return s?` · <span class="offtag">🌴 ${esc(s)}</span>`:""};
+const offAdjLine=(uid,wk)=>{const n=offDays(uid,wk);return n?`<p class="note-hint">🌴 ${fill(t("lvAdj"),n)}</p>`:""};
+
+/* ---------- who may do what ---------- */
+const lvCanDecide=uid=>{const m=me(),u=U(uid);return !!u&&uid!==S.me&&(m.role==="admin"||(m.role==="manager"&&["staff","supervisor","assistant"].includes(u.role)))};
+const lvApprovers=uid=>{const u=U(uid),role=["staff","supervisor","assistant"].includes(u.role)?"manager":"admin";
+  const l=users.filter(x=>x.active&&x.id!==uid&&x.role===role);return l.length?l:users.filter(x=>x.active&&x.id!==uid&&x.role==="admin")};
+const lvPending=()=>leaves.filter(l=>l.status==="pending"&&lvCanDecide(l.user));
+function lvWorkDays(a,b){let n=0;for(let d=a,i=0;d<=b&&i<62;d=lvDay(d,1),i++)if(new Date(d+"T00:00:00").getDay()!==0&&!isHol(d))n++;return n}
+const lvRange=(a,b)=>a===b||!b?fmt(a):fmt(a)+" – "+fmt(b);
+const lvLen=(a,b,half)=>{if(half)return t("lvHalfC");const n=lvWorkDays(a,b);return n===1?t("lvCount1"):fill(t("lvCount"),n)};
+
+/* ---------- menu, calendar ---------- */
+for(const r of Object.keys(NAV))if(!NAV[r].includes("leave"))NAV[r].push("leave");
+NI.leave='<path d="M12 22V9"/><path d="M12 9c0-4 3-6 6-6 1.5 0 3 .5 4 1.5-3 0-5 1-6 3"/><path d="M12 9c0-4-3-6-6-6-1.500 0-3 .5-4 1.5 3 0 5 1 6 3"/><path d="M12 9c3-1 6 1 7 5-2-1.500-4-2-6-1"/><path d="M5 22h14"/>';
+NAV_GROUPS.find(g=>g[0]==="me")[1].push("leave");
+{const _nb=navBadge;navBadge=v=>v==="leave"?lvPending().length:_nb(v)}
+function leaveEvents(a,b,who){
+  const out=[];
+  users.forEach(u=>{if(!u.active||(who&&who!==u.id))return;(offMap[u.id]||[]).forEach(l=>{
+    for(let d=l.a<a?a:l.a,i=0;d<=l.b&&d<=b&&i<62;d=lvDay(d,1),i++){if(new Date(d+"T00:00:00").getDay()===0||isHol(d))continue;
+      out.push({day:d,kind:"leave",cls:"off",title:"🌴 "+u.name+(l.half?" (½)":""),sub:"",act:"lv-go",id:u.id})}})});
+  return out;
+}
+
+/* ---------- the page ---------- */
+const lvChip=s=>`<span class="chip ${s==="approved"?"done":s==="pending"?"doing":s==="rejected"?"overdue":"todo"}">${t("lv_"+s)}</span>`;
+function lvRow(l,showName,asking){
+  const u=U(l.user)||{name:"?"},mine=l.user===S.me,boss=lvCanDecide(l.user);
+  const canX=!asking&&(l.status==="pending"||l.status==="approved")&&(boss||(mine&&(l.status==="pending"||l.start>TODAY||me().role==="admin")));
+  return `<div class="lvrow"><div class="lvmain">${showName?`<b>${esc(u.name)}</b> · `:""}<b class="num">${esc(lvRange(l.start,l.end))}</b> <span class="cap muted">· ${esc(lvLen(l.start,l.end,l.half))} · ${t("lv_"+l.kind)}</span>
+    ${l.note?`<p class="cap muted">${esc(l.note)}</p>`:""}${l.comment?`<p class="cap ${l.status==="rejected"?"late":"muted"}">${esc((U(l.decidedBy)||{name:""}).name)}: ${esc(l.comment)}</p>`:""}</div>
+    <div class="lvside">${lvChip(l.status)}${canX?`<button class="btn small ${S.arm==="lv"+l.id?"danger":""}" data-act="lv-cancel" data-id="${l.id}">${t(S.arm==="lv"+l.id?"lvSure":"lvCancel")}</button>`:""}</div></div>`;
+}
+function vLeave(){
+  const m=me(),boss=m.role==="admin"||m.role==="manager",pend=lvPending();
+  const mine=leaves.filter(l=>l.user===S.me);
+  const team=leaves.filter(l=>l.user!==S.me&&lvCanDecide(l.user)&&l.status!=="pending"&&(!S.lvWho||l.user===S.lvWho));
+  const up=team.filter(l=>l.end>=TODAY&&l.status==="approved").sort((a,b)=>a.start.localeCompare(b.start)),past=team.filter(l=>!up.includes(l)).slice(0,40);
+  const yr=TODAY.slice(0,4),people=users.filter(u=>u.active&&lvCanDecide(u.id));
+  const used=(uid,k)=>leaves.filter(l=>l.user===uid&&l.status==="approved"&&l.kind===k&&l.start.startsWith(yr)).reduce((a,l)=>a+(l.half?0.5:lvWorkDays(l.start,l.end)),0);
+  const soon=[];users.forEach(u=>{if(!u.active)return;(offMap[u.id]||[]).forEach(l=>{if(l.b>=TODAY&&l.a<=lvDay(TODAY,13))soon.push({u,l})})});soon.sort((a,b)=>a.l.a.localeCompare(b.l.a));
+  const card=(h,body)=>`<section class="card"><h2>${h}</h2>${body}</section>`;
+  return `<div class="head"><div class="rhead"><h1>${t("lvT")}</h1><p class="muted">${t("lvHelp")}</p></div><button class="btn primary" data-act="lv-new">${t(boss?"lvAdd":"lvAsk")}</button></div>
+   ${pend.length?card(`${t("lvWaiting")} <span class="muted num">${pend.length}</span>`,pend.sort((a,b)=>a.start.localeCompare(b.start)).map(l=>`${lvRow(l,true,true)}
+     <div class="lvdecide"><label class="f">${t("lvWhy")}<input type="text" id="lv-c-${l.id}" maxlength="500"></label><button class="btn primary" data-act="lv-ok" data-id="${l.id}">${t("lvApprove")}</button><button class="btn danger" data-act="lv-no" data-id="${l.id}">${t("lvReject")}</button></div>`).join("")):""}
+   ${card(t("lvOffSoon"),soon.length?soon.map(x=>`<div class="lvrow"><span><b>${esc(x.u.name)}</b></span><span class="num">${esc(lvRange(x.l.a,x.l.b))}${x.l.half?" (½)":""}</span></div>`).join(""):`<p class="muted">${t("lvNobody")}</p>`)}
+   ${card(t("lvMine"),mine.length?mine.slice(0,40).map(l=>lvRow(l)).join(""):`<p class="muted">${t("lvNone")}</p>`)}
+   ${boss&&people.length?card(t("lvTeam"),`<select data-lv="lvWho" aria-label="${t("lvWho")}"><option value="">${t("lvAllPeople")}</option>${people.map(u=>`<option value="${u.id}" ${S.lvWho===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select>
+     <h3>${t("lvUpcoming")}</h3>${up.length?up.map(l=>lvRow(l,true)).join(""):`<p class="muted">${t("lvNoneUp")}</p>`}
+     ${past.length?`<h3>${t("lvEarlier")}</h3>${past.map(l=>lvRow(l,true)).join("")}`:""}
+     <h3>${fill(t("lvYear"),yr)}</h3><div class="ctable-wrap"><table class="ctable"><thead><tr><th scope="col">${t("name")}</th>${["annual","sick","other"].map(k=>`<th scope="col" class="num">${t("lv_"+k)}</th>`).join("")}</tr></thead>
+      <tbody>${people.filter(u=>!S.lvWho||u.id===S.lvWho).map(u=>`<tr><th scope="row">${esc(u.name)}</th>${["annual","sick","other"].map(k=>`<td class="num">${used(u.id,k)||"–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`):""}`;
+}
+
+/* ---------- the form ---------- */
+function dLeave(){
+  const m=me(),d=S.dlg,others=users.filter(u=>u.active&&lvCanDecide(u.id)),who=d.who||S.me,direct=who!==S.me||m.role==="admin";
+  return `<h2>${t(others.length?"lvAdd":"lvAsk")}</h2><p class="err" id="lv-err" role="alert" hidden></p>
+   <form data-form="leave">${others.length?`<label class="f">${t("lvWho")}<select id="lv-who" data-lvf="who"><option value="${S.me}">${t("lvMe")}</option>${others.map(u=>`<option value="${u.id}" ${who===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select></label>`:""}
+   <div class="two"><label class="f">${t("lvFrom")}<input type="date" id="lv-from" data-lvf="from" value="${d.from}"></label><label class="f">${t("lvTo")}<input type="date" id="lv-to" data-lvf="to" value="${d.to}" min="${d.from}" ${d.half?"disabled":""}></label></div>
+   <label class="c"><input type="checkbox" id="lv-half" data-lvf="half" ${d.half?"checked":""}> ${t("lvHalf")}</label>
+   <p class="note-hint" id="lv-len">${esc(lvLen(d.from,d.half?d.from:d.to,d.half))}</p>
+   <label class="f">${t("lvKind")}<select id="lv-kind" data-lvf="kind">${["annual","sick","other"].map(k=>`<option value="${k}" ${d.kind===k?"selected":""}>${t("lv_"+k)}</option>`).join("")}</select></label>
+   <label class="f">${t("lvNote")}<textarea id="lv-note" data-lvf="note" maxlength="500">${esc(d.note)}</textarea></label>
+   ${direct?"":`<p class="note-hint">${t("lvGoes")}: ${lvApprovers(who).map(u=>esc(u.name)).join(", ")}</p>`}
+   <div class="acts"><button type="button" class="btn" data-act="close">${t("close")}</button><button class="btn primary">${t(direct?"lvSave":"lvSend")}</button></div></form>`;
+}
+const lvSend=(body,ok)=>run(()=>pb.send("/api/pc/leave",{method:"POST",body}),ok);
+
+document.addEventListener("input",e=>{const el=e.target,f=el.dataset&&el.dataset.lvf;if(!f||!S.dlg||S.dlg.type!=="leave")return;
+  const d=S.dlg;d[f]=f==="half"?el.checked:el.value;
+  if(f==="from"&&(!d.to||d.to<d.from))d.to=d.from;
+  if(f==="half"&&d.half)d.to=d.from;
+  if(f==="who"||f==="half"||f==="from"){const n=document.getElementById("lv-note");if(n)d.note=n.value;render();document.getElementById(el.id)?.focus();return}
+  const len=document.getElementById("lv-len");if(len)len.textContent=lvLen(d.from,d.half?d.from:d.to,d.half)});
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.lv)return;e.stopImmediatePropagation();S[el.dataset.lv]=el.value;render()},true);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(!["lv-new","lv-ok","lv-no","lv-cancel","lv-go"].includes(a))return;e.preventDefault();e.stopImmediatePropagation();const id=b.dataset.id;
+  if(a==="lv-new"){S.dlg={type:"leave",who:S.me,from:TODAY,to:TODAY,half:false,kind:"annual",note:""};render();return}
+  if(a==="lv-go"){S.view="leave";S.dlg=null;S.lvWho=id===S.me?"":id;render();scrollTo(0,0);return}
+  const comment=(document.getElementById("lv-c-"+id)?.value||"").trim();
+  if(a==="lv-ok"){lvSend({action:"approve",id,comment},t("lvOkT"));return}
+  if(a==="lv-no"){if(!comment){toast(t("lvWhy"));document.getElementById("lv-c-"+id)?.focus();return}lvSend({action:"reject",id,comment},t("lvNoT"));return}
+  if(a==="lv-cancel"){if(S.arm!=="lv"+id){S.arm="lv"+id;render();return}S.arm=null;lvSend({action:"cancel",id},t("lvXT"))}},true);
+document.addEventListener("submit",async e=>{if(!e.target.dataset||e.target.dataset.form!=="leave")return;e.preventDefault();e.stopImmediatePropagation();
+  const d=S.dlg,btn=e.target.querySelector(".primary"),er=document.getElementById("lv-err");btn.disabled=true;
+  try{const r=await pb.send("/api/pc/leave",{method:"POST",body:{action:"request",user:d.who||S.me,start:d.from,end:d.half?d.from:d.to,half:!!d.half,kind:d.kind,note:val("lv-note")}});
+    S.dlg=null;await refresh(true);toast(t(r.status==="approved"?"lvSaved":"lvSent"))}
+  catch(x){er.textContent=(x&&x.response&&x.response.message)||t("offline");er.hidden=false;btn.disabled=false}},true);
+
+/* ---------- notifications ---------- */
+{const _nt=nText;nText=function(n){const k={leavereq:"tLvReq",leaveok:"tLvOk",leaveno:"tLvNo",leaveoff:"tLvOff"}[n.kind];if(!k)return _nt(n);
+  const p=n.p||{},by=p.by&&U(p.by)?esc(U(p.by).name):"",who=p.who&&p.who!==p.by&&p.who!==S.me&&U(p.who)?esc(U(p.who).name)+", ":"";
+  return fill(t(k),by,who+esc(lvRange(p.start,p.end))+(p.half?" (½)":""))+(n.kind==="leaveno"&&p.comment?": "+esc(p.comment):"")}}
 
 /* ---------- Don't lose typing: clicking outside a form or pressing Escape asks first ----------
    A form counts as changed once something is typed or picked in it. Fields that save on their own

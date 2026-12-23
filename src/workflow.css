@@ -883,3 +883,13 @@ details.more>summary::-webkit-details-marker{display:none}
 .apopen .row-acts{display:flex;flex-wrap:wrap;gap:6px}
 .apres{padding:10px 12px;border-radius:var(--r-md,10px);background:#fbf3e4;border:1px solid #ecd9b4}.apres p{margin:4px 0 0}
 .aplink input{width:100%;font-size:14px;padding:10px;border-radius:8px;border:1px solid #d8d2c4;background:#faf8f3}
+/* leave */
+.offtag{white-space:nowrap}
+.lvrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.card>.lvrow:first-of-type,.card h3+.lvrow{border-top:0}
+.lvmain{min-width:0;overflow-wrap:anywhere}
+.lvside{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lvdecide{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.lvdecide .f{flex:1 1 220px}
+.ev-off{background:#dcefe9;color:#0f5c4b}.dot.ev-off{color:#0f7a63}.kchip.ev-leave{background:#dcefe9;color:#0f5c4b}
+.hero .note-hint{color:var(--on-brand-muted)}

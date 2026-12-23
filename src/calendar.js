@@ -22,7 +22,7 @@ const holidays=[];const PLATFORMS=["facebook","instagram","tiktok","telegram"],P
 for(const r of ["staff","supervisor","assistant","manager"])NAV[r].splice(NAV[r].indexOf("tasks")+1,0,"calendar");
 NAV.admin.splice(NAV.admin.indexOf("projects")+1,0,"calendar");
 NI.calendar='<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>';
-Object.assign(S,{calView:"2week",calDate:"",calClient:"",calWho:"",calKinds:{task:1,post:1,meet:1,ms:1},hol:{date:"",name:"",name_km:""}});
+Object.assign(S,{calView:"2week",calDate:"",calClient:"",calWho:"",calKinds:{task:1,post:1,meet:1,ms:1,leave:1},hol:{date:"",name:"",name_km:""}});
 async function loadCalData(){try{const r=await pb.collection("holidays").getFullList({sort:"date"});holidays.length=0;r.forEach(x=>holidays.push({id:x.id,date:x.date,name:x.name,name_km:x.name_km||""}))}catch(e){}}
 const holOn=d=>holidays.filter(h=>h.date===d);
 const pfBadges=k=>(k.platforms||[]).map(p=>`<span class="pf pf-${p}" title="${t("pf_"+p)}">${PF_SHORT[p]||p}</span>`).join("");
@@ -42,8 +42,9 @@ function calEvents(a,b){
     if(who&&!tasks.some(k=>k.project===p.id&&isOn(k,who))&&p.lead!==who)return;
     (p.milestones||[]).forEach(x=>{if(x.due&&x.due>=a&&x.due<=b)out.push({day:x.due,kind:"ms",cls:"ms",title:"◆ "+x.name,sub:p.name,act:"p-open",id:p.id})});
     if(p.end&&p.end>=a&&p.end<=b)out.push({day:p.end,kind:"ms",cls:"ms",title:"🏁 "+fill(t("projEnds"),p.name),sub:C(p.client)||"",act:"p-open",id:p.id})});
+  if(K.leave&&!cl&&typeof leaveEvents==="function")out.push(...leaveEvents(a,b,who));
   if(typeof shootEvents==="function")out.push(...shootEvents(a,b,cl,who));
-  const order={shoot:0,meet:1,post:2,ms:3,task:4};return out.sort((x,y)=>x.day.localeCompare(y.day)||order[x.kind]-order[y.kind]||(x.time||"").localeCompare(y.time||""));
+  const order={leave:-1,shoot:0,meet:1,post:2,ms:3,task:4};return out.sort((x,y)=>x.day.localeCompare(y.day)||order[x.kind]-order[y.kind]||(x.time||"").localeCompare(y.time||""));
 }
 const evChip=e=>`<button class="ev ev-${e.cls}" data-act="${e.act}" data-id="${e.id}" ${e.drag?`draggable="true" data-drag="${e.drag}" data-post="${e.post?1:""}" data-sstage="${e.sched||""}"`:""} title="${esc(e.title)}${e.sub?" · "+esc(e.sub):""}">
   <span class="evt">${esc(e.title)}</span>${e.pf&&e.pf.length?`<span class="evpf">${e.pf.map(p=>`<span class="pf pf-${p}">${PF_SHORT[p]}</span>`).join("")}</span>`:""}</button>`;
@@ -83,7 +84,7 @@ function vCalendar(){
    <div class="calbar">${seg}<div class="calnav"><button class="btn small" data-act="cal-move" data-d="-1" aria-label="${t("cPrev")}">‹</button><button class="btn small" data-act="cal-today">${t("cToday")}</button><button class="btn small" data-act="cal-move" data-d="1" aria-label="${t("cNext")}">›</button><b class="caltitle">${esc(title)}</b></div></div>
    <div class="calfil"><select data-cal="calClient" aria-label="${t("client")}"><option value="">${t("cAllClients")}</option>${cls.map(c=>`<option value="${c.id}" ${S.calClient===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
     <select data-cal="calWho" aria-label="${t("colPerson")}"><option value="">${t("cEveryone")}</option><option value="me" ${S.calWho==="me"?"selected":""}>${t("cJustMe")}</option>${users.filter(u=>u.active&&u.id!==S.me).map(u=>`<option value="${u.id}" ${S.calWho===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select>
-    <span class="kchips">${typeof shootChips==="function"?shootChips():""}${["task","post","meet","ms"].map(kind).join("")}</span></div>
+    <span class="kchips">${typeof shootChips==="function"?shootChips():""}${["task","post","meet","ms","leave"].map(kind).join("")}</span></div>
    ${view!=="agenda"?`<p class="note-hint">${t("cDragHint")}</p>`:""}${body}`;
 }
 function dayList(d,ev){const es=ev.filter(e=>e.day===d),hs=holOn(d),dt=new Date(d+"T00:00:00");
