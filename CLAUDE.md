@@ -32,6 +32,13 @@ Runs on PocketBase 0.26.6 (`argonptg/pocketbase:0.26.6`) on the owner's ZimaOS N
 - When they report an error, ask for a screenshot of it and of the PocketBase log entry (dashboard → Logs, filter `level > 0`, with "Include requests by superusers" on). Log times are UTC; Cambodia is UTC+7.
 - Test only on the local test copy with test accounts; never sign in to or notify real staff. The live site may be read anonymously (e.g. `/api/health`, checking that collections return 0 records without login).
 
+## Git and GitHub: Claude handles all of it
+- The owner does not use git. Claude commits, pushes and merges everything; the owner's only step is the NAS update.
+- `main` is what the NAS runs. The owner has given standing permission to commit and push finished, tested work to `main`.
+- If a session starts on another branch (e.g. `claude/...`), finish and test there, then merge it into `main` yourself (rebase or fast-forward, no merge commits needed), push `main`, and delete the work branch. Never leave work on an unmerged branch or in an open pull request without telling the owner.
+- Before starting, `git fetch` and make sure `main` is current; before ending, `git status` must be clean and `origin/main` must have the commit. Then give the owner the NAS command.
+- Use `gh api` (REST) for GitHub; GraphQL is not available in cloud sessions.
+
 ## Local test copy
 - `sh tools/dev/dev.sh start` (downloads PocketBase 0.26.6 once, builds, starts on 127.0.0.1:8099), then `sh tools/dev/dev.sh seed` (users adm1, mgr1, asst1, sup1, staffa, staffb with a random password in `tools/dev/.pb/users.json`; add `big` for ~6000 work logs to test speed), then `sh tools/dev/dev.sh check` (browser checks with the preinstalled Playwright). `stop` and `reset` as named. All of it lives in the git-ignored `tools/dev/.pb/`.
 - Add a check to `tools/dev/check.js` for every bug that reaches the owner.
