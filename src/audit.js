@@ -38,6 +38,7 @@ const aStamp=a=>{try{const d=new Date(String(a.at).replace(" ","T"));return fmtA
 /* a readable value: names instead of ids, short text */
 function aVal(f,v){
   if(v===null||v===undefined||v==="")return "–";
+  if(f==="payments"&&Array.isArray(v))return v.map(p=>usd(p.amount)+" ("+p.day+")").join(", ")||"–";
   if(Array.isArray(v))return v.map(x=>aVal(f,x)).join(", ")||"–";
   if(typeof v==="object")return "…";
   if(typeof v==="boolean")return v?"✓":"✗";

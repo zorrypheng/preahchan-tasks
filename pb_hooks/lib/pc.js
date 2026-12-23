@@ -990,7 +990,7 @@ module.exports = {
   // ---------- Activity log and recycle bin (kept 30 days) ----------
   // Private notes are not logged (managers must not read them); files themselves cannot come back.
   AUDITED: ["tasks", "clients", "projects", "meetings", "wiki_pages", "comments", "documents", "attachments", "statuses", "task_types",
-    "positions", "users", "salaries", "work_logs", "templates", "crews", "reports", "leaves"],
+    "positions", "users", "salaries", "work_logs", "templates", "crews", "reports", "leaves", "invoices"],
   AUDIT_SKIP: ["updated", "created", "timer", "tg_code", "tg_chat", "tg_on", "lastResetSentAt", "lastVerificationSentAt"],
   // the person behind the current request, set by the request hooks ("" for scheduled jobs)
   setActor(id) { try { $app.store().set("pc_actor", id || "") } catch (e) {} },
@@ -1012,7 +1012,7 @@ module.exports = {
     }
     return out
   },
-  auditTitle(data) { return String(data.title || data.name || data.text || data.label || data.username || data.day || (data.start ? data.start + " – " + data.end : "")).substring(0, 200) },
+  auditTitle(data) { return String((data.number ? data.number + " " + (data.title || "") : "") || data.title || data.name || data.text || data.label || data.username || data.day || (data.start ? data.start + " – " + data.end : "")).substring(0, 200) },
   audit(app, action, rec, before) {
     const col = rec.collection().name
     if (this.AUDITED.indexOf(col) < 0) return

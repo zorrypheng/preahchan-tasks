@@ -5,6 +5,7 @@
 // 9 Ready to post can't be left without the post link (server, Finish, move/drag, task window)
 // 10 monthly report client link: who can make or read it, what the client sees, update and stop
 // 11 client rating after approving through a link
+// 12 invoices: only admins and managers; payments add up; who hasn't paid
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
@@ -177,4 +178,29 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   ok(r.n,'a 3-star rating tells the manager');
   ok(!errs.length&&!M.errs.length,'no errors with client ratings '+[...errs,...M.errs].slice(0,2).join(' | '));
   await M.evaluate(async d=>{await pb.collection("tasks").delete(d.task);await pb.collection("clients").delete(d.client)},d);await P.close();await M.close()}
+ // 12 invoices
+ {const M=await login(br,'mgr1'),P=await login(br,'asst1'),A=await login(br,'adm1');
+  await M.evaluate(async()=>{S.view="money";render()});await M.click('[data-act="iv-new"]');
+  const cid=await M.evaluate(()=>clients[0].id),num='CHECK-'+Date.now();
+  await M.selectOption('#iv-client',cid);await M.fill('#iv-title','Check invoice');await M.fill('#iv-amount','100.10');await M.fill('#iv-number',num);
+  await M.fill('#iv-day','2020-01-01');await M.click('[data-form="inv"] .primary');await M.waitForSelector('#iv-pAmount');
+  const made=await M.evaluate(n=>{const v=invoices.find(x=>x.number===n);return v&&{id:v.id,due:v.due,late:ivDaysLate(v)>0,debt:ivDebtors().some(d=>d.client===v.client&&d.late>=10010)}},num);
+  ok(made&&made.due==="2020-01-15"&&made.late&&made.debt,'a new invoice past its date shows as overdue under "Who hasn\'t paid"');
+  await M.fill('#iv-pAmount','40.05');await M.click('[data-form="invpay"] .primary');await M.waitForTimeout(1500);
+  const part=await M.evaluate(id=>ivLeftC(invoices.find(x=>x.id===id)),made.id);ok(part===6005,'a part payment leaves the rest owed ('+part+')');
+  const r=await M.evaluate(async id=>{const go=async b=>{try{await pb.send("/api/pc/invoice",{method:"POST",body:Object.assign({id},b)});return true}catch(e){return false}};
+    const v=invoices.find(x=>x.id===id),same={action:"save",client:v.client,day:v.day,due:v.due,number:v.number};
+    let direct=true;try{await pb.collection("invoices").update(id,{amount:1})}catch(e){direct=false}
+    return {over:await go({action:"pay",amount:60.06}),future:await go({action:"pay",amount:1,day:"2999-01-01"}),below:await go(Object.assign({amount:40},same)),void:await go({action:"void"}),del:await go({action:"delete"}),direct,
+      dup:await (async()=>{try{await pb.send("/api/pc/invoice",{method:"POST",body:Object.assign({},same,{amount:5})});return true}catch(e){return false}})(),
+      rest:await go({action:"pay",amount:60.05})}},made.id);
+  ok(!r.over&&!r.future&&!r.below&&!r.void&&!r.del&&!r.direct&&!r.dup&&r.rest,'no overpaying, no future payments, no direct edits, managers cannot delete '+JSON.stringify(r));
+  ok(await M.evaluate(async id=>{await loadAll();return ivState(invoices.find(x=>x.id===id))==="paid"},made.id),'paid in full');
+  const no=await P.evaluate(async id=>{let w=true;try{await pb.send("/api/pc/invoice",{method:"POST",body:{action:"pay",id,amount:1}})}catch(e){w=false}
+    return {n:(await pb.collection("invoices").getFullList().catch(()=>[])).length,w,menu:NAV[me().role].includes("money"),kept:invoices.length}},made.id);
+  ok(!no.n&&!no.w&&!no.menu&&!no.kept,'an assistant manager sees and changes no money '+JSON.stringify(no));
+  const anon=await (await fetch(B+'/api/collections/invoices/records')).json();ok((anon.totalItems||0)===0,'not logged in: invoices hidden');
+  await A.evaluate(async id=>{await pb.send("/api/pc/invoice",{method:"POST",body:{action:"delete",id}})},made.id);
+  await M.evaluate(c=>{S.view="client";S.cid=c;S.ctab="money";S.dlg=null;render()},cid);await M.waitForTimeout(500);
+  ok(!M.errs.length&&!P.errs.length&&!A.errs.length,'no errors with invoices '+[...M.errs,...P.errs,...A.errs].slice(0,2).join(' | '));for(const p of [M,P,A])await p.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

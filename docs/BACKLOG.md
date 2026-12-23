@@ -18,6 +18,7 @@ Nothing waiting.
 - After every push: run the NAS update, then ask staff to reload the app once.
 
 ## Done (recent)
+- Invoices and payments: "Payments" page (admin and manager only) with who hasn't paid, overdue and received this month, a tab on each client, part payments. US dollars, 14 days to pay by default, only an admin deletes. Possible next steps if wanted: Telegram reminder when an invoice becomes overdue, a printable invoice PDF, create invoices from each client's monthly package, riel.
 - Client satisfaction rating: after approving through a client link the client can give 1 to 5 stars and a comment (optional). Team sees it on the task; admins and managers see each client's average and an overall average; 3 stars or less also notifies them. Possible next steps if wanted: a monthly satisfaction trend, or asking for a rating when work is approved outside the link.
 - Monthly report client link: admin or manager sends a link instead of the PDF; the client reads it without logging in (phone friendly, print / save as PDF). It is a copy from the moment it was made; "Update link" refreshes the same link, "Stop link" closes it. Shows how many times it was opened; links don't expire.
 - Published post link: a task can't leave "Ready to post" (or skip past it) until it has a link; asked by Finish, board drag and Move to; server enforced, admins and managers included. Switch per stage in Settings → Stages. Possible next step if wanted: show the links in the monthly client report.

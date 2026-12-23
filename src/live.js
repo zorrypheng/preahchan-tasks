@@ -44,7 +44,7 @@ async function loadAll(){
   const [us,cl,ts,cm,dc,nt,nf,rp,sts,tts,pos,att]=await Promise.all([g("users",{sort:"name"}),g("clients",{sort:"name"}),g("tasks",{sort:"due"}),g("comments",{sort:"created"}),
     g("documents",{sort:"-created"}),g("notes",{sort:"-updated"}),pb.collection("notifications").getList(1,100,{sort:"-created"}).then(r=>r.items),g("reports",{sort:"created"}),
     g("statuses",{sort:"sort"}).catch(()=>[]),g("task_types",{sort:"name"}).catch(()=>[]),g("positions",{sort:"name"}).catch(()=>[]),
-    g("attachments",{sort:"created"}).catch(()=>[]),ensureFileToken(),loadTemplates(),loadCosts(),loadStageData(),loadClientData(),loadCalData(),loadLeave()]);
+    g("attachments",{sort:"created"}).catch(()=>[]),ensureFileToken(),loadTemplates(),loadCosts(),loadStageData(),loadClientData(),loadCalData(),loadLeave(),loadInvoices()]);
   statuses.length=0;sts.forEach(r=>statuses.push({id:r.id,name:r.name,name_km:r.name_km||"",color:r.color||"gray",sort:r.sort||0,done:!!r.done,hours:r.hours||"",pos:r.pos||"",workers:r.workers||[],team:!!r.team,scheduled:!!r.scheduled,review:!!r.review,needsLink:!!r.needs_link}));
   ttypes.length=0;tts.forEach(r=>ttypes.push({id:r.id,name:r.name,name_km:r.name_km||"",statuses:r.statuses||[],est:r.est||0}));
   positions.length=0;pos.forEach(r=>positions.push({id:r.id,name:r.name,name_km:r.name_km||"",types:r.types||[],statuses:r.statuses||[]}));
@@ -92,7 +92,7 @@ function subscribeAll(){
   if(subscribed)return;subscribed=true;
   /* other people's changes: wait 1 s for more to come, then reload once (sync.js skips our own changes
      and changes that a reload which started later has already picked up) */
-  ["tasks","comments","notes","notifications","reports","documents","clients","users","attachments","work_logs","leaves"].forEach(c=>pb.collection(c).subscribe("*",ev=>{
+  ["tasks","comments","notes","notifications","reports","documents","clients","users","attachments","work_logs","leaves","invoices"].forEach(c=>pb.collection(c).subscribe("*",ev=>{
     if(ev&&ev.action==="delete"&&ev.record)dropFromCache(c,ev.record.id);
     if(typeof rtSeen==="function"&&!rtSeen(ev))return;clearTimeout(rtTimer);rtTimer=setTimeout(()=>{if(typeof rtFresh==="function"&&rtFresh())return;refresh()},1000)}).catch(()=>{}));
 }

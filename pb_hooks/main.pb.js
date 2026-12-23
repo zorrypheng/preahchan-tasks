@@ -310,6 +310,15 @@ routerAdd("POST", "/api/pc/finish", (e) => {
   try { return e.json(200, pc.finishStage(e.app, actor, task, { hours: body.hours, note: body.note, to: body.to, toList: body.toList, people: body.people, day: body.day, link: body.link })) } finally { pc.setActor("") }
 }, $apis.requireAuth("users"))
 
+// Invoices and payments (admins and managers only; pb_hooks/lib/inv.js checks the role)
+routerAdd("POST", "/api/pc/invoice", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const inv = require(`${__hooks}/lib/inv.js`)
+  const actor = e.app.findRecordById("users", e.auth.id)
+  pc.setActor(actor.id)
+  try { return e.json(200, inv.act(e.app, actor, e.requestInfo().body || {})) } finally { pc.setActor("") }
+}, $apis.requireAuth("users"))
+
 // Leave: ask, approve, reject, cancel. Everyone may see which days a person is off, never why.
 routerAdd("POST", "/api/pc/leave", (e) => {
   const pc = require(`${__hooks}/lib/pc.js`)

@@ -905,3 +905,12 @@ details.more>summary::-webkit-details-marker{display:none}
 .rtrow p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .rtbig{margin:0;font-size:15px}.rtbig b{font-size:28px}
 .rtcard{margin-top:14px}.rtall{margin:0 0 10px}
+/* invoices */
+.mrow.ivrow{display:flex;gap:12px}
+.ivrow .mdate,.ivrow .clogo{flex:none}
+.ivrow .ivmain{flex:1;min-width:0;overflow-wrap:anywhere}
+.dlg input[data-ivf][type="number"]{width:100%}
+.ivrow .ivsum{margin-left:auto;text-align:right;white-space:nowrap}
+.ivdebt{align-items:center}
+.ivpay{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line,#e3ddcf);padding:6px 0}
+.ivpay .cap{flex:1;min-width:140px;overflow-wrap:anywhere}
