@@ -98,11 +98,11 @@ function vClients(){
 function vClient(){
   const c=CL(S.cid);if(!c){S.view="clients";return vClients()}
   const mgr=isMgr(me()),tab=(v,l)=>`<button data-act="ctab" data-v="${v}" aria-pressed="${S.ctab===v}">${t(l)}</button>`;
-  const body={overview:cOverview,tasks:cTasks,projects:cProjects,meetings:cMeetings,wiki:cWiki,files:cFiles}[S.ctab]||cOverview;
+  const body={overview:cOverview,tasks:cTasks,projects:cProjects,meetings:cMeetings,wiki:cWiki,files:cFiles,report:cMonthly}[S.ctab]||cOverview;
   return `<button class="linkbtn backlink" data-act="cl-back">← ${t("back")}</button>
    <div class="chead">${clientLogo(c,"lg")}<div class="rhead"><h1>${esc(c.name)}</h1><span class="chmeta">${stChip(c.status)}${c.owner&&U(c.owner)?`<span class="cap muted">${t("accMgr")}: ${esc(U(c.owner).name)}</span>`:""}</span></div>
     ${mgr?`<button class="btn" data-act="cl-edit">${t("editClient")}</button>`:""}</div>
-   <div class="tabs ctabs" role="group">${tab("overview","tOverview")}${tab("tasks","tTasks")}${tab("projects","tProjects")}${tab("meetings","tMeetings")}${tab("wiki","tWiki")}${tab("files","tFiles")}</div>
+   <div class="tabs ctabs" role="group">${tab("overview","tOverview")}${tab("tasks","tTasks")}${tab("projects","tProjects")}${tab("meetings","tMeetings")}${tab("wiki","tWiki")}${tab("files","tFiles")}${mgr?tab("report","tMonthly"):""}</div>
    ${body(c,mgr)}`;
 }
 function pkgUsage(c){

@@ -8,7 +8,6 @@ Nothing waiting.
 
 ## Ideas offered, not chosen yet
 - **Proposals phase 3**: more on top of `src/proposals.js` (owner to say which parts matter most).
-- **Monthly client report**: one page per client per month (tasks done, posts, shoots, hours, revisions), to send to the client.
 - **Leave / attendance**: days off and attendance, feeding into KPI capacity.
 - **Copywriter tool**: captions and scripts per task, in Khmer and English.
 - **Creative handbook**: a creative-standards chapter set alongside the company handbook.
@@ -18,6 +17,7 @@ Nothing waiting.
 - After every push: run the NAS update, then ask staff to reload the app once.
 
 ## Done (recent)
+- Monthly client report: tab on each client (admin and manager), preview + PDF the team sends itself, English or Khmer, hours can be hidden. Possible next step if wanted: a client link like the approval links.
 - Managers (not assistant managers) move tasks to any stage, like admins; their board shows every stage column.
 - 6048f96 Faster syncing; nobody is interrupted while typing.
 - e815405 Move to stage only offers allowed stages; planned people see task files.
