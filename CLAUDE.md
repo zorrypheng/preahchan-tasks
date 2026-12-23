@@ -26,6 +26,16 @@ Runs on PocketBase 0.26.6 (`argonptg/pocketbase:0.26.6`) on the owner's ZimaOS N
 - `pb_migrations/`: database changes. Never edit a migration that has shipped; add a new file with a higher timestamp for every schema change.
 - `schema/`: reference copy of the tables and rules.
 
+## Working with the owner
+- The owner is not a developer. They often ask "what do you suggest?" and answer "follow u": then build the recommended option with sensible defaults, say the assumptions in one line, test, commit, push, and report in plain language (what changed, what was tested, the NAS command). Ask only when it is truly their decision (money, policy, who may do what).
+- Open ideas and reminders live in `docs/BACKLOG.md`; update it when something is decided or built.
+- When they report an error, ask for a screenshot of it and of the PocketBase log entry (dashboard → Logs, filter `level > 0`, with "Include requests by superusers" on). Log times are UTC; Cambodia is UTC+7.
+- Test only on the local test copy with test accounts; never sign in to or notify real staff. The live site may be read anonymously (e.g. `/api/health`, checking that collections return 0 records without login).
+
+## Local test copy
+- `sh tools/dev/dev.sh start` (downloads PocketBase 0.26.6 once, builds, starts on 127.0.0.1:8099), then `sh tools/dev/dev.sh seed` (users adm1, mgr1, asst1, sup1, staffa, staffb with a random password in `tools/dev/.pb/users.json`; add `big` for ~6000 work logs to test speed), then `sh tools/dev/dev.sh check` (browser checks with the preinstalled Playwright). `stop` and `reset` as named. All of it lives in the git-ignored `tools/dev/.pb/`.
+- Add a check to `tools/dev/check.js` for every bug that reaches the owner.
+
 ## Releasing
 1. Change, rebuild, test, commit, push to `main`.
 2. The owner runs on the NAS: `sudo sh /DATA/AppData/pocketbase/app/update.sh pocketbase` (git pull + container restart).

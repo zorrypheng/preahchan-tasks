@@ -1,3 +1,6 @@
 preahchan-tasks.zip
 preahchan-tasks-extension.zip
 node_modules/
+
+# local test copy (tools/dev)
+tools/dev/.pb/
