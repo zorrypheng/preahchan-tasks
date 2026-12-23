@@ -1,7 +1,7 @@
 // Browser checks on the local test copy (tools/dev/dev.sh check). Run dev.sh start + seed first.
 // 1 people who are not logged in see nothing  2 every screen opens without errors, per role
 // 3 Finish takes a task through every stage   4 two people at once: typing kept, changes and deletes arrive
-// 5 position limit   6 leave and the fairer KPI
+// 5 position limit   6 leave and the fairer KPI   7 creative standards
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
@@ -72,4 +72,17 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   await M.evaluate(async id=>{await pb.send("/api/pc/leave",{method:"POST",body:{action:"cancel",id}})},r.x.id);
   ok(!A.errs.length&&!M.errs.length&&!O.errs.length,'no errors on the leave screens '+[...A.errs,...M.errs,...O.errs].slice(0,2).join(' | '));
   for(const p of [A,M,O])await p.close()}
+ // 7 creative standards: a draft only editors see, then published with its own confirmations
+ {const A=await login(br,'adm1'),U=await login(br,'staffa');
+  const open=p=>p.evaluate(async()=>{await hbLoad();S.hbBook=null;S.dlg=null;S.view="handbook";render()});
+  await A.evaluate(async()=>{await hbLoad();for(const c of hbCh("creative"))await pb.collection("handbook").update(c.id,{major_at:""});});
+  await open(U);const draft=await U.evaluate(()=>({tab:!!document.querySelector('[data-act="hb-book"]'),n:hbUnreadBooks().includes("creative")}));
+  ok(!draft.tab&&!draft.n,'creative standards draft: staff see no tab and are not asked');
+  await open(A);await A.click('[data-act="hb-book"][data-v="creative"]');const chapters=await A.locator('.hbsec').count();
+  await A.click('[data-act="hb-pub"]');await A.click('[data-act="hb-pub"]');await A.waitForTimeout(2500);
+  ok(chapters===11&&await A.evaluate(()=>!!hbVer("creative")),`publish: ${chapters} creative chapters`);
+  await open(U);await U.click('[data-act="hb-book"][data-v="creative"]');const co=await U.evaluate(()=>hbReadB(""));
+  await U.click('[data-act="hb-agree"]');await U.waitForTimeout(2500);
+  ok(await U.evaluate(co=>hbReadB("creative")&&hbReadB("")===co,co),'confirming creative standards leaves the company handbook as it was');
+  ok(!A.errs.length&&!U.errs.length,'no errors on the handbook '+[...A.errs,...U.errs].slice(0,2).join(' | '));await A.close();await U.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

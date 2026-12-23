@@ -752,6 +752,7 @@ details.more>summary::-webkit-details-marker{display:none}
 .hbsec .rt-view table{width:100%}
 .hbbanner{display:block;width:100%;text-align:left;font:inherit;font-weight:600;background:var(--moon-soft,#fbe9b7);color:var(--ink);border:1px solid var(--moon,#f2b134);border-radius:12px;padding:12px 16px}
 .hbmd{cursor:pointer}
+.hbdraft{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.hbdraft span{flex:1 1 260px}
 .hback{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:18px 20px;border:2px dashed var(--line-strong);border-radius:14px}
 .hback.ok{border-style:solid;border-color:var(--done);color:var(--done);font-weight:600}
 .hbrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}

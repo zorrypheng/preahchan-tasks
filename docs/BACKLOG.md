@@ -11,13 +11,14 @@ Nothing waiting.
 - **Attendance (check-in / check-out)**: daily clock-in. Leave is built; this part is not.
 - **Leave quotas**: days allowed per year and what is left (needs the owner's policy). The Leave page already counts days used.
 - **Copywriter tool**: captions and scripts per task, in Khmer and English.
-- **Creative handbook**: a creative-standards chapter set alongside the company handbook.
 
 ## Reminders for the owner
+- Creative standards: fill the [brackets] in Handbook → Creative standards (frame rate, NAS folder, how long files are kept, reviewer), then press Publish to staff.
 - Set the price on the "Extra round of revisions" block in Proposals → Library (starter blocks ship without prices).
 - After every push: run the NAS update, then ask staff to reload the app once.
 
 ## Done (recent)
+- Creative standards: second tab in the Handbook with 11 starter chapters, a draft until an admin or manager presses "Publish to staff"; its own "I have read and agree".
 - Leave: ask and approve (managers for staff, admin for managers), half days, calendar. Weekly KPI and hours shrink by one day in six (Monday to Saturday) for each approved day off or public holiday. No yearly quota; Costs page unchanged.
 - Monthly client report: tab on each client (admin and manager), preview + PDF the team sends itself, English or Khmer. Owner chose no hours: completed, package, waiting for client, on hold (new task button with a reason), coming up. Possible next step if wanted: a client link like the approval links.
 - Managers (not assistant managers) move tasks to any stage, like admins; their board shows every stage column.
