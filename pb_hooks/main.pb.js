@@ -53,6 +53,7 @@ onBootstrap((e) => {
 onRecordUpdateRequest((e) => {
   const pc = require(`${__hooks}/lib/pc.js`)
   pc.checkMove(e.app, e.record, e.auth)
+  if (e.auth && e.auth.collection().name === "users") pc.checkLink(e.app, e.record, e.auth)
   const o0 = e.record.original()
   if (["share_token", "share_team", "share_public", "share_exp", "share_nofiles", "share_nolinks"].some((f) => String(e.record.get(f)) !== String(o0.get(f)))) {
     if (e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Use the Share button to change sharing.")
@@ -278,7 +279,7 @@ routerAdd("POST", "/api/pc/finish", (e) => {
   let task
   try { task = e.app.findRecordById("tasks", String(body.task || "")) } catch (err) { throw new NotFoundError("Task not found.") }
   pc.setActor(actor.id)
-  try { return e.json(200, pc.finishStage(e.app, actor, task, { hours: body.hours, note: body.note, to: body.to, toList: body.toList, people: body.people, day: body.day })) } finally { pc.setActor("") }
+  try { return e.json(200, pc.finishStage(e.app, actor, task, { hours: body.hours, note: body.note, to: body.to, toList: body.toList, people: body.people, day: body.day, link: body.link })) } finally { pc.setActor("") }
 }, $apis.requireAuth("users"))
 
 // Leave: ask, approve, reject, cancel. Everyone may see which days a person is off, never why.

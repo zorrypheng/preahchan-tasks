@@ -18,6 +18,7 @@ Nothing waiting.
 - After every push: run the NAS update, then ask staff to reload the app once.
 
 ## Done (recent)
+- Published post link: a task can't leave "Ready to post" (or skip past it) until it has a link; asked by Finish, board drag and Move to; server enforced, admins and managers included. Switch per stage in Settings → Stages. Possible next step if wanted: show the links in the monthly client report.
 - Creative standards: second tab in the Handbook with 11 starter chapters, a draft until an admin or manager presses "Publish to staff"; its own "I have read and agree".
 - Captions & script per task, Khmer and English: hashtags from the client wiki, platform limits, speaking time, fill from the shot list, manager approval, add to the client approval message. No AI service.
 - Leave: ask and approve (managers for staff, admin for managers), half days, calendar. Weekly KPI and hours shrink by one day in six (Monday to Saturday) for each approved day off or public holiday. No yearly quota; Costs page unchanged.

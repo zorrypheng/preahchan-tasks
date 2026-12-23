@@ -182,7 +182,7 @@ function dFinishTeam(k,s,mode,nx,plan){
    <div class="fprows">${ids.map(id=>{const u=U(id)||{name:"?",id};return `<div class="fprow"><label class="c"><input type="checkbox" id="fp-${id}" data-fp="${id}" checked><span class="av">${avIn(u)}</span>${esc(u.name)}</label>
      ${mode==="none"?`<span class="cap muted">${t("recordOnly")}</span>`:`<input type="number" id="fph-${id}" data-fph="${id}" min="0" max="24" step="0.25" inputmode="decimal" value="${def}" aria-label="${t("colHours")}: ${esc(u.name)}">`}</div>`}).join("")}</div>
    ${others.length?`<label class="f">${t("addPerson")}<select data-x="finadd"><option value="">${t("pickOne")}</option>${others.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join("")}</select></label>`:""}
-   ${finDayField(k)}
+   ${finLinkField(k,s)}${finDayField(k)}
    <label class="f">${t("noteQ")}<input type="text" id="fin-note" maxlength="300" autocomplete="off"></label>
    ${nextPicker(nx,plan)}
    <p class="err" id="fin-err" role="alert" hidden></p>
@@ -206,7 +206,7 @@ function dFinish(){
    <form data-form="finish" class="stack" novalidate>
    ${mode==="none"?"":`<label class="f">${t(mode==="optional"?"hoursOptQ":"hoursQ2")}<input type="number" id="fin-h" min="0" max="24" step="0.25" inputmode="decimal" value="${def}"></label>
      <div class="tabs">${[0.5,1,2,3,4].map(h=>`<button type="button" data-act="fin-h" data-h="${h}">${fh(h)}</button>`).join("")}</div>`}
-   ${finDayField(k)}
+   ${finLinkField(k,s)}${finDayField(k)}
    <label class="f">${t("noteQ")}<input type="text" id="fin-note" maxlength="300" autocomplete="off"></label>
    ${nextPicker(nx,plan)}
    <p class="err" id="fin-err" role="alert" hidden></p>
@@ -222,11 +222,13 @@ async function doFinish(){
     if(people.some(x=>x.h<0||x.h>24||(mode==="required"&&!(x.h>0)))){er(t("hoursEach"));return}}
   else{if(mode==="required"&&!(h>0)){er(t("hoursNeed"));hEl&&hEl.focus();return}
     if(h<0||h>24){er(t("hoursNeed"));return}}
+  const lEl=document.getElementById("fin-link"),link=lEl?cleanLink(lEl.value):"";
+  if(lEl&&!link){er(t("linkBad"));lEl.focus();return}
   const day=val("fin-day")||TODAY;if(day>TODAY||day<minWorkDay()){er(fill(t("finDayBad"),isTaskMgr(me())?60:7));return}
   if(nx&&!nx.done&&!(isTeam(nx)?toList.length:to)){er(t("nextNeed"));return}
   const btn=document.querySelector('[data-form="finish"] .primary');if(btn)btn.disabled=true;
   const u=me(),before=doneWeek(S.me).length,back=S.dlg.back;
-  try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},people?{people}:{})});
+  try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},link?{link}:{},people?{people}:{})});
     S.dlg=back&&!r.done&&r.to===S.me?{type:"task",id:k.id}:null;await loadAll();
     const after=doneWeek(S.me).length,hit=k.to===S.me&&r.hours>0&&before<kpiOf(u)&&after>=kpiOf(u);
     S.bump=k.to===S.me&&r.hours>0;S.celebrate=hit;render();

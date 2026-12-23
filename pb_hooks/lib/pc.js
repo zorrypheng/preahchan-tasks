@@ -42,6 +42,7 @@ const TEXT = {
     nudge: "Today you logged {h} h across {n} stages.", nudgeNone: "You haven't logged any hours today. Anything missing?", nudgeOk: "Thanks! Anything missing? You can still log it in the app.",
     hoursNeeded: "Enter the hours you spent.", nextNeeded: "Choose who does the next stage.", notYours: "Only the person on this stage, or a manager, can finish it.",
     next: "Next: {s}", movedTo: "Moved to {s}", cantMove: "Your position can't move tasks to {s}.", lastStep: "This task is already at its last status.",
+    linkNeeded: "Add the link to the published post before this task leaves {s}.", linkBad: "That is not a web link. Paste the address of the post (it starts with https://).", linkInApp: "Open the app and add the link to the published post to finish this stage.",
     handoff: "<b>{title}</b> is now at {s}. Open the app to hand it to someone who handles {s}."
   },
   km: {
@@ -82,6 +83,7 @@ const TEXT = {
     nudge: "ថ្ងៃនេះអ្នកបានកត់ត្រា {h} ម៉ោង ក្នុង {n} ដំណាក់កាល។", nudgeNone: "ថ្ងៃនេះអ្នកមិនទាន់កត់ត្រាម៉ោងទេ។ មានអ្វីខ្វះទេ?", nudgeOk: "អរគុណ! មានអ្វីខ្វះទេ? អ្នកនៅតែអាចកត់ត្រាក្នុងកម្មវិធី។",
     hoursNeeded: "សូមបញ្ចូលម៉ោងដែលអ្នកបានចំណាយ។", nextNeeded: "សូមជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", notYours: "មានតែអ្នកនៅដំណាក់កាលនេះ ឬអ្នកគ្រប់គ្រងទេ ដែលអាចបញ្ចប់វាបាន។",
     next: "បន្ទាប់៖ {s}", movedTo: "បានផ្លាស់ទៅ {s}", cantMove: "តួនាទីរបស់អ្នកមិនអាចផ្លាស់ភារកិច្ចទៅ {s} បានទេ។", lastStep: "ភារកិច្ចនេះនៅស្ថានភាពចុងក្រោយហើយ។",
+    linkNeeded: "សូមបញ្ចូលតំណប៉ុស្តិ៍ដែលបានបង្ហោះ មុនពេលភារកិច្ចចេញពី {s}។", linkBad: "នេះមិនមែនជាតំណគេហទំព័រទេ។ សូមបិទភ្ជាប់អាសយដ្ឋានប៉ុស្តិ៍ (ចាប់ផ្តើមដោយ https://)។", linkInApp: "បើកកម្មវិធី ហើយបញ្ចូលតំណប៉ុស្តិ៍ដែលបានបង្ហោះ ដើម្បីបញ្ចប់ដំណាក់កាលនេះ។",
     handoff: "<b>{title}</b> ឥឡូវនៅ {s}។ សូមបើកកម្មវិធីដើម្បីប្រគល់ទៅអ្នកទទួលខុសត្រូវ {s}។"
   }
 }
@@ -251,6 +253,28 @@ module.exports = {
     }
     if (target && !this.userSees(app, auth, target)) throw new ForbiddenError("Your position can't move tasks to " + this.stageName(app, target, "en") + ". Use Finish to pass it on, or ask an admin to add this stage to your position (Settings → Positions).")
   },
+  // ---------- The published post link ----------
+  // "" when the text is not a web address; "https://" is added when it was left out
+  cleanLink(v) {
+    v = String(v || "").trim()
+    if (/^[\w-]+(\.[\w-]+)+([\/?#]\S*)?$/.test(v)) v = "https://" + v
+    return v.length <= 500 && /^https?:\/\/[^\s\/?#]+\.[^\s]+$/i.test(v) ? v : ""
+  },
+  // A stage marked "needs the post link" can't be passed, by finishing or by any forward move, until the task has one
+  checkLink(app, r, auth) {
+    const o = r.original(), lang = this.lang(auth), raw = r.getString("post_link")
+    if (raw && raw !== o.getString("post_link")) {
+      const link = this.cleanLink(raw)
+      if (!link) throw new BadRequestError(this.t(lang, "linkBad"))
+      r.set("post_link", link)
+    }
+    const flow = this.taskFlow(app, r), ci = flow.findIndex((s) => s.id === o.getString("stage"))
+    let ti = flow.findIndex((s) => s.id === r.getString("stage"))
+    if (r.getString("status") === "done" && o.getString("status") !== "done") ti = flow.findIndex((s) => s.getBool("done"))
+    if (ci < 0 || ti <= ci) return
+    const gate = flow.slice(ci, ti).find((s) => s.getBool("needs_link"))
+    if (gate && !this.cleanLink(r.getString("post_link"))) throw new BadRequestError(fill(this.t(lang, "linkNeeded"), { s: (lang === "km" && gate.getString("name_km")) || gate.getString("name") }))
+  },
   nextButton(app, task, lang) {
     if (task.getString("status") === "done") return null
     const nx = this.nextOf(app, task)
@@ -383,6 +407,11 @@ module.exports = {
       let open = 0
       try { open = app.findRecordsByFilter("shots", "task = {:t} && must = true && status != 'shot' && status != 'skip'", "", 500, 0, { t: task.id }).length } catch (e) {}
       if (open) throw new BadRequestError(fill(this.t(lang, "shotsMust"), { n: open }))
+    }
+    if (cur.getBool("needs_link")) {
+      const link = this.cleanLink(opts.link || task.getString("post_link"))
+      if (!link) throw new BadRequestError(opts.link ? this.t(lang, "linkBad") : fill(this.t(lang, "linkNeeded"), { s: (lang === "km" && cur.getString("name_km")) || cur.getString("name") }))
+      task.set("post_link", link)
     }
     const mode = this.hoursMode(app, cur, flow)
     const clean = (h) => { h = Math.round((parseFloat(h) || 0) * 100) / 100; return mode === "none" ? 0 : h }
@@ -1223,6 +1252,12 @@ module.exports = {
         answer(this.t(lang, "pickInApp"))
         const open = this.openButton(app, lang)
         this.tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: esc(k.getString("title")) + "\n" + this.t(lang, "pickInApp"), reply_markup: { inline_keyboard: open ? [open] : [] } })
+        return
+      }
+      if (cur.getBool("needs_link") && !this.cleanLink(k.getString("post_link"))) {
+        answer(this.t(lang, "linkInApp"))
+        const open = this.openButton(app, lang)
+        this.tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: esc(k.getString("title")) + "\n" + this.t(lang, "linkInApp"), reply_markup: { inline_keyboard: open ? [open] : [] } })
         return
       }
       const mode = this.hoursMode(app, cur, flow)

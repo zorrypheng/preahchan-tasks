@@ -2,6 +2,7 @@
 // 1 people who are not logged in see nothing  2 every screen opens without errors, per role
 // 3 Finish takes a task through every stage   4 two people at once: typing kept, changes and deletes arrive
 // 5 position limit   6 leave and the fairer KPI   7 creative standards   8 captions: who sees them, approval
+// 9 Ready to post can't be left without the post link (server, Finish, move/drag, task window)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
@@ -20,7 +21,7 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
     const r=await pb.collection("tasks").create({title:"Check finish "+Date.now(),assignee:S.me,creator:S.me,type:tt.id,stage:tt.statuses[0],status:"todo",due:TODAY,priority:"normal"});await loadAll();return r.id});
   let steps=0;for(let i=0;i<12;i++){await p.evaluate(id=>{S.dlg={type:"finish",id};render()},id);await p.waitForTimeout(250);
     const st=await p.evaluate(id=>{const k=tasks.find(x=>x.id===id);return k.status==="done"||!document.querySelector('[data-form="finish"]')},id);if(st)break;
-    await p.evaluate(()=>{const h=document.getElementById('fin-h');if(h)h.value='1';const s=document.getElementById('fin-to');if(s){const o=[...s.options].find(o=>o.value===S.me)||[...s.options].find(o=>o.value);if(o)s.value=o.value}
+    await p.evaluate(()=>{const h=document.getElementById('fin-h');if(h)h.value='1';const l=document.getElementById('fin-link');if(l)l.value='https://example.com/post';const s=document.getElementById('fin-to');if(s){const o=[...s.options].find(o=>o.value===S.me)||[...s.options].find(o=>o.value);if(o)s.value=o.value}
       document.querySelector('[data-form="finish"] .primary').click()});await p.waitForTimeout(1200);
     const err=await p.evaluate(()=>{const e=document.getElementById('fin-err');return e&&!e.hidden?e.textContent:''});if(err){ok(false,'finish error: '+err);break}steps++}
   ok(steps>=4,`Finish moved a task through ${steps} stages`);await p.close()}
@@ -97,4 +98,35 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   await A.evaluate(async x=>{await loadAll();S.dlg={type:"task",id:x};render()},x.task);await A.waitForTimeout(1500);await A.click('[data-act="cp-open"]');await A.waitForTimeout(500);
   ok(await A.locator('.cpcard').count()===1&&!A.errs.length,'captions open from the task '+A.errs.slice(0,2).join(' | '));
   await M.evaluate(async id=>{await pb.collection("tasks").delete(id)},x.task);for(const p of [A,M,O])await p.close()}
+ // 9 the post link: no way past Ready to post without it
+ {const M=await login(br,'mgr1'),P=await login(br,'staffa');
+  const d=await M.evaluate(async()=>{const tt=ttypes.find(x=>{const f=flowOf(x.id),i=f.findIndex(s=>s.needsLink);return i>0&&i<f.length-2});if(!tt)return null;const f=flowOf(tt.id),g=f.findIndex(s=>s.needsLink);
+    const a=users.find(u=>u.name==="staffa").id,mk=async()=>(await pb.collection("tasks").create({title:"Check link "+Date.now()+Math.random(),assignee:a,creator:S.me,type:tt.id,stage:f[g].id,status:"doing",due:TODAY,priority:"normal"})).id;
+    const ids=[await mk(),await mk(),await mk()];await loadAll();return {ids,gate:f[g].id,before:f[g-1].id,next:f[g+1].id,done:f[f.length-1].id}});
+  ok(!!d,'Ready to post is marked as needing the post link');
+  if(d){const r=await M.evaluate(async d=>{const tryIt=async data=>{try{await pb.collection("tasks").update(d.ids[0],data);return true}catch(e){return false}};
+      const out={next:await tryIt({stage:d.next}),done:await tryIt({stage:d.done}),status:await tryIt({status:"done"}),bad:await tryIt({stage:d.next,post_link:"not a link"})};
+      try{await pb.send("/api/pc/finish",{method:"POST",body:{task:d.ids[0],hours:1,to:S.me}});out.finish=true}catch(e){out.finish=false}
+      out.back=await tryIt({stage:d.before});out.skip=await tryIt({stage:d.done});out.again=await tryIt({stage:d.gate});out.ok=await tryIt({stage:d.next,post_link:"example.com/p/1"});
+      out.saved=(await pb.collection("tasks").getOne(d.ids[0])).post_link;return out},d);
+    ok(!r.next&&!r.done&&!r.status&&!r.bad&&!r.finish&&!r.skip,'server: a manager cannot move, finish or skip past it without a link '+JSON.stringify(r));
+    ok(r.back&&r.again&&r.ok&&r.saved==="https://example.com/p/1",'moving back is free; with a link it moves on');
+    // the screen: moving (the same call as board drag) asks for the link
+    await M.evaluate(async d=>{await loadAll();moveTo(tasks.find(x=>x.id===d.ids[1]),d.done)},d);await M.waitForSelector('#lm-link');
+    await M.click('[data-form="linkmove"] .primary');const blocked=await M.isVisible('#lm-err');
+    await M.fill('#lm-link','https://example.com/p/2');await M.click('[data-form="linkmove"] .primary');await M.waitForTimeout(2500);
+    ok(blocked&&await M.evaluate(d=>{const k=tasks.find(x=>x.id===d.ids[1]);return k.stage===d.done&&k.postLink==="https://example.com/p/2"},d),'moving on screen asks for the link, then moves');
+    // Finish asks for it
+    await P.evaluate(async d=>{await loadAll();S.dlg={type:"finish",id:d.ids[2]};render()},d);await P.waitForSelector('#fin-link');
+    await P.evaluate(()=>{const h=document.getElementById('fin-h');if(h)h.value='1';const s=document.getElementById('fin-to');if(s){const o=[...s.options].find(o=>o.value);if(o)s.value=o.value}});
+    await P.click('[data-form="finish"] .primary');await P.waitForTimeout(500);const stop=await P.isVisible('#fin-err');
+    await P.fill('#fin-link','https://example.com/p/3');await P.click('[data-form="finish"] .primary');await P.waitForTimeout(2500);
+    const k=await M.evaluate(async id=>await pb.collection("tasks").getOne(id),d.ids[2]);
+    ok(stop&&k.stage===d.next&&k.post_link==="https://example.com/p/3",'Finish asks for the link, then saves it and moves on');
+    // the task window shows it and saves a correction
+    await M.evaluate(async d=>{await loadAll();S.dlg={type:"task",id:d.ids[2]};render()},d);await M.waitForSelector('#tk-link');
+    await M.fill('#tk-link','https://example.com/p/4');await M.press('#tk-link','Tab');await M.waitForTimeout(2000);
+    ok((await M.evaluate(async id=>(await pb.collection("tasks").getOne(id)).post_link,d.ids[2]))==="https://example.com/p/4",'the link can be corrected in the task window');
+    await M.evaluate(()=>{S.dlg=null;render()});await M.evaluate(async d=>{for(const id of d.ids)await pb.collection("tasks").delete(id)},d)}
+  ok(!M.errs.length&&!P.errs.length,'no errors with the post link '+[...M.errs,...P.errs].slice(0,2).join(' | '));await M.close();await P.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});
