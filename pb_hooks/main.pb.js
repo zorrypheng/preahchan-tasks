@@ -267,6 +267,14 @@ routerAdd("GET", "/api/pc/mr/{token}", (e) => {
   return e.json(200, { lang: r.getString("lang"), report: pc.jsonOf(r, "data") })
 })
 
+// the client's satisfaction rating after approving (body: rating 1-5, note)
+routerAdd("POST", "/api/pc/ap/{token}/rate", (e) => {
+  const ap = require(`${__hooks}/lib/ap.js`)
+  const r = ap.find(e.app, e.request.pathValue("token"))
+  if (!r) throw new NotFoundError("This link isn't active.")
+  return e.json(200, ap.rate(e.app, r, e.requestInfo().body || {}))
+})
+
 // ---------- Revision rounds ----------
 // A review stage sends the task back (multipart: task, note, reason, to_stage, to_user, due, decision, price, dnote, files)
 routerAdd("POST", "/api/pc/revise", (e) => {

@@ -65,6 +65,7 @@ module.exports = {
     let n = 0; try { n = app.findRecordsByFilter("revisions", "task = {:t}", "", 500, 0, { t: task.id }).length } catch (e) {}
     const st = r.getString("status")
     return { title: task.getString("title"), client: client, msg: r.getString("msg"), items: items, round: n, by: pc.userName(app, r.getString("by")),
+      rating: r.getInt("rating"), canRate: this.canRate(r),
       status: st === "open" && !this.live(app, r) ? "closed" : st, name: r.getString("name"), comment: r.getString("comment"), answered: r.getString("answered_at") }
   },
   viewed(app, r) {
@@ -92,6 +93,29 @@ module.exports = {
       if (!/^(image\/(png|jpe?g|webp|gif|avif)|video\/|application\/pdf$|audio\/)/i.test(ct)) { ct = "application/octet-stream"; e.response.header().set("Content-Disposition", "attachment; filename=\"" + nice.replace(/[^\x20-\x7e]/g, "_") + "\"") }
       return e.stream(200, ct, rd)
     } finally { try { if (rd) rd.close() } catch (x) {} try { fsys.close() } catch (x) {} }
+  },
+  // one rating per approved link, for 30 days after the approval
+  canRate(r) {
+    if (r.getString("status") !== "approved" || r.getInt("rating")) return false
+    const t = new Date(r.getString("answered_at").substring(0, 10) + "T00:00:00Z").getTime()
+    const now = new Date(pc.ict().stamp.substring(0, 10) + "T00:00:00Z").getTime()
+    return !isNaN(t) && now - t <= 30 * 86400000
+  },
+  // the client's stars (1-5) and comment. The sender, the task's creator and everyone who logged work on the
+  // task hear about it; 3 stars or less also goes to admins and managers.
+  rate(app, r, body) {
+    if (!this.canRate(r)) throw new BadRequestError("This work has already been rated, or the time for rating has passed. Thank you!")
+    const n = Number(body.rating)
+    if (!Number.isInteger(n) || n < 1 || n > 5) throw new BadRequestError("Please choose 1 to 5 stars.")
+    const note = str(body.note, 1000)
+    r.set("rating", n); r.set("rating_note", note); r.set("rated_at", pc.ict().stamp); app.saveNoValidate(r)
+    const task = app.findRecordById("tasks", r.getString("task"))
+    let ids = [r.getString("by"), task.getString("creator")]
+    try { app.findRecordsByFilter("work_logs", "task = {:t}", "", 500, 0, { t: task.id }).forEach((l) => ids.push(l.getString("user"))) } catch (e) {}
+    if (n <= 3) { try { app.findRecordsByFilter("users", "active = true && (role = 'admin' || role = 'manager')", "", 100, 0).forEach((u) => ids.push(u.id)) } catch (e) {} }
+    const stars = "★".repeat(n) + "☆".repeat(5 - n)
+    this.tell(app, r, task, "rate", { comment: (stars + " " + n + "/5" + (note ? " · " + note : "")).substring(0, 300) }, ids)
+    return { rating: n }
   },
   // the people who hear the answer: the person on the stage, the one who sent the link, the task's creator
   tell(app, r, task, ev, extra, who) {

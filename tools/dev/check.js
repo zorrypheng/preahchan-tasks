@@ -4,6 +4,7 @@
 // 5 position limit   6 leave and the fairer KPI   7 creative standards   8 captions: who sees them, approval
 // 9 Ready to post can't be left without the post link (server, Finish, move/drag, task window)
 // 10 monthly report client link: who can make or read it, what the client sees, update and stop
+// 11 client rating after approving through a link
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
@@ -152,4 +153,28 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   await C.reload();await C.waitForSelector('.center');await C.waitForTimeout(800);
   ok(!(await C.$('.sheet'))&&!cerr.length&&!M.errs.length,'a stopped link shows nothing '+[...cerr,...M.errs].slice(0,2).join(' | '));
   await C.close();await M.close();await P.close()}
+ // 11 client rating: only after approval, once, 1-5; the team sees it on the task and the client
+ {const M=await login(br,'mgr1');
+  const d=await M.evaluate(async()=>{const tt=ttypes.find(x=>flowOf(x.id).some(s=>s.review)),f=flowOf(tt.id),st=f.find(s=>s.review).id;
+    const c=await pb.collection("clients").create({name:"Check rating "+Date.now(),status:"active",created_by:S.me});
+    const k=await pb.collection("tasks").create({title:"Check rating",assignee:users.find(u=>u.name==="staffa").id,creator:S.me,client:c.id,type:tt.id,stage:st,status:"doing",due:TODAY,priority:"normal"});
+    const a=await pb.send("/api/pc/ap",{method:"POST",body:{task:k.id,items:[],msg:"Please check"}});return {task:k.id,client:c.id,token:a.token}});
+  const P=await br.newPage({viewport:{width:390,height:800}});const errs=[];P.on('pageerror',e=>errs.push(e.message));
+  const rate=body=>fetch(B+`/api/pc/ap/${d.token}/rate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.status);
+  ok(await rate({rating:5})===400,'no rating before the client approves');
+  await P.goto(B+'/a.html#'+d.token);await P.click('[data-go="approve"]');ok(await P.locator('.stars').count()===0,'no stars before approval');
+  await P.fill('#f-name','Test client');await P.click('#form button.ok');await P.waitForSelector('.stars');
+  ok(await rate({rating:0})===400&&await rate({rating:6})===400&&await rate({rating:2.5})===400,'only 1 to 5 stars');
+  await P.click('[data-star="3"]');await P.fill('#r-note','could be <b>faster</b>');await P.click('[data-lang="km"]');
+  ok(await P.inputValue('#r-note')==='could be <b>faster</b>','the comment is kept when the language changes');
+  await P.click('[data-rate="send"]');await P.waitForSelector('.rated');await P.reload();await P.waitForSelector('.rated');
+  ok(await P.locator('.stars').count()===0&&await rate({rating:5})===400,'one rating per link');
+  await M.waitForTimeout(1500);
+  const r=await M.evaluate(async d=>{await loadAll();S.dlg={type:"task",id:d.task};render();const box=(document.querySelector('.rtbox')||{}).textContent||"";
+    S.dlg=null;S.view="client";S.cid=d.client;S.ctab="overview";render();const card=(document.querySelector('.rtcard')||{}).textContent||"",inj=!!document.querySelector('.rtcard p b b, .rtrow p b');
+    S.view="clients";S.cst="all";S.cq="Check rating";render();return {box,card,inj,list:document.querySelector('#app').textContent.includes("3.0"),n:notifs.some(n=>n.kind==="ap"&&n.p&&n.p.ev==="rate")}},d);
+  ok(r.box.includes("★★★☆☆")&&r.card.includes("3.0")&&r.card.includes("faster")&&!r.inj&&r.list,'the team sees the stars on the task, the client and the client list');
+  ok(r.n,'a 3-star rating tells the manager');
+  ok(!errs.length&&!M.errs.length,'no errors with client ratings '+[...errs,...M.errs].slice(0,2).join(' | '));
+  await M.evaluate(async d=>{await pb.collection("tasks").delete(d.task);await pb.collection("clients").delete(d.client)},d);await P.close();await M.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

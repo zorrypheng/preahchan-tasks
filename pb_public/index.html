@@ -1273,6 +1273,12 @@ details.more>summary::-webkit-details-marker{display:none}
 .cptext{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .cptext>div{white-space:pre-wrap;overflow-wrap:anywhere;width:100%}
 .cptags{overflow-wrap:anywhere;margin:0}
+
+.rtstars{color:#b7791f;letter-spacing:1px;white-space:nowrap}
+.rtlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rtrow p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rtbig{margin:0;font-size:15px}.rtbig b{font-size:28px}
+.rtcard{margin-top:14px}.rtall{margin:0 0 10px}
 </style>
 
 </head>
@@ -6998,12 +7004,14 @@ Object.assign(T.en,{apSend:"🔗 Send client link",apT:"Client approval link",ap
   apMsg:"Message to the client (optional)",apMsgPh:"e.g. Here is the first draft of the video. Please check and approve.",apMake:"Make link",apNew:"New link",apStop:"Stop link",apStopQ:"Stop this link? The client won't be able to answer.",
   apCopy:"Copy link",apOpen:"Open",apCopied:"Link copied",apStopped:"Link stopped",apReady:"Link ready. Send it to the client.",apSent:"Sent to the client {a}",apViews:"opened {a}×",apNotOpen:"not opened yet",
   apWaiting:"Waiting for the client",apOkBy:"✅ Approved by {a} · {b}",apChBy:"🔁 {a} asked for changes · {b}",apFail:"It couldn't move on by itself. Please finish it or send it back in the app.",apHelp:"The client approves or asks for changes without logging in. Approve finishes this stage; changes start a revision round.",
-  apTg:"Share on Telegram",apReplace:"Making a new link stops the old one.",tAp_view:"👀 The client opened the approval link for {b}",tAp_ok:"✅ {a} approved {b} through the link",tAp_changes:"🔁 {a} asked for changes on {b}: {c}"});
+  apTg:"Share on Telegram",apReplace:"Making a new link stops the old one.",tAp_view:"👀 The client opened the approval link for {b}",tAp_ok:"✅ {a} approved {b} through the link",tAp_changes:"🔁 {a} asked for changes on {b}: {c}",tAp_rate:"⭐ {a} rated {b}: {c}",
+  rtH:"Client satisfaction",rtTask:"Client rating",rtNone:"No ratings yet. Clients can rate after they approve work through a client link.",rtCount:"{a} ratings",rtAll:"Average client rating"});
 Object.assign(T.km,{apSend:"🔗 ផ្ញើតំណទៅអតិថិជន",apT:"តំណអនុម័តសម្រាប់អតិថិជន",apPick:"អ្វីដែលអតិថិជនឃើញ",apNoAtt:"ភារកិច្ចនេះមិនទាន់មានឯកសារ ឬតំណទេ។ សូមបន្ថែមនៅផ្នែកឯកសារភ្ជាប់ជាមុន ឬគ្រាន់តែសរសេរសារ។",
   apMsg:"សារទៅអតិថិជន (ស្រេចចិត្ត)",apMsgPh:"ឧ. នេះជាសេចក្តីព្រាងដំបូងនៃវីដេអូ។ សូមពិនិត្យ និងអនុម័ត។",apMake:"បង្កើតតំណ",apNew:"តំណថ្មី",apStop:"បញ្ឈប់តំណ",apStopQ:"បញ្ឈប់តំណនេះ? អតិថិជននឹងមិនអាចឆ្លើយបានទេ។",
   apCopy:"ចម្លងតំណ",apOpen:"បើក",apCopied:"បានចម្លងតំណ",apStopped:"បានបញ្ឈប់តំណ",apReady:"តំណរួចរាល់។ សូមផ្ញើទៅអតិថិជន។",apSent:"បានផ្ញើទៅអតិថិជន {a}",apViews:"បានបើក {a} ដង",apNotOpen:"មិនទាន់បើក",
   apWaiting:"កំពុងរង់ចាំអតិថិជន",apOkBy:"✅ អនុម័តដោយ {a} · {b}",apChBy:"🔁 {a} ស្នើឱ្យកែ · {b}",apFail:"វាមិនអាចបន្តដោយខ្លួនឯងបានទេ។ សូមបញ្ចប់ ឬបញ្ជូនត្រឡប់ក្នុងកម្មវិធី។",apHelp:"អតិថិជនអនុម័ត ឬស្នើឱ្យកែដោយមិនចាំបាច់ចូលគណនី។ អនុម័ត = បញ្ចប់ដំណាក់កាលនេះ; ស្នើកែ = ចាប់ផ្តើមការកែលើកថ្មី។",
-  apTg:"ចែករំលែកតាម Telegram",apReplace:"ការបង្កើតតំណថ្មីនឹងបញ្ឈប់តំណចាស់។",tAp_view:"👀 អតិថិជនបានបើកតំណអនុម័តសម្រាប់ {b}",tAp_ok:"✅ {a} បានអនុម័ត {b} តាមតំណ",tAp_changes:"🔁 {a} ស្នើឱ្យកែ {b}៖ {c}"});
+  apTg:"ចែករំលែកតាម Telegram",apReplace:"ការបង្កើតតំណថ្មីនឹងបញ្ឈប់តំណចាស់។",tAp_view:"👀 អតិថិជនបានបើកតំណអនុម័តសម្រាប់ {b}",tAp_ok:"✅ {a} បានអនុម័ត {b} តាមតំណ",tAp_changes:"🔁 {a} ស្នើឱ្យកែ {b}៖ {c}",tAp_rate:"⭐ {a} បានវាយតម្លៃ {b}៖ {c}",
+  rtH:"ការពេញចិត្តរបស់អតិថិជន",rtTask:"ការវាយតម្លៃពីអតិថិជន",rtNone:"មិនទាន់មានការវាយតម្លៃទេ។ អតិថិជនអាចវាយតម្លៃបន្ទាប់ពីអនុម័តការងារតាមតំណ។",rtCount:"ការវាយតម្លៃ {a}",rtAll:"ការវាយតម្លៃជាមធ្យមពីអតិថិជន"});
 
 const aps=[];
 const apURL=a=>location.origin+"/a.html#"+a.token;
@@ -7012,7 +7020,13 @@ async function apLoad(){
     l.items.forEach(r=>aps.push({id:r.id,task:r.task,token:r.token||"",stage:r.stage,items:Array.isArray(r.items)?r.items:[],msg:r.msg||"",by:r.by,status:r.status,name:r.name||"",
       comment:r.comment||"",answered:r.answered_at||"",views:r.views||0,viewedAt:r.viewed_at||"",result:r.result||"",created:r.created}))}catch(e){}
 }
-{const _la=loadAll;loadAll=async function(){const r=await _la.apply(this,arguments);await apLoad();return r}}
+/* client ratings: all of them, not only the newest links */
+const ratings=[];
+async function rtLoad(){
+  try{const l=await pb.collection("approvals").getFullList({filter:"rating>0",sort:"-rated_at,-created",fields:"id,task,name,rating,rating_note,rated_at"});ratings.length=0;
+    l.forEach(r=>ratings.push({id:r.id,task:r.task,name:r.name||"",n:r.rating,note:r.rating_note||"",at:r.rated_at||""}))}catch(e){}
+}
+{const _la=loadAll;loadAll=async function(){const r=await _la.apply(this,arguments);await Promise.all([apLoad(),rtLoad()]);return r}}
 const apOf=k=>aps.filter(a=>a.task===k.id);
 const apIct=c=>{try{return new Date(new Date(String(c).replace(" ","T")).getTime()+7*3600e3).toISOString().slice(0,16)}catch(e){return ""}};
 
@@ -7026,6 +7040,20 @@ function apBox(k){const s=ST(k.stage);if(!s||!s.review||!canFinish(k))return "";
     <button type="button" class="btn small" data-act="ap-new" data-id="${k.id}">${t("apNew")}</button><button type="button" class="btn small" data-act="ap-stop" data-id="${open.id}">${t("apStop")}</button></span></div></div>`}
 {const _sb=stageBlock;stageBlock=function(k){const h=_sb(k),b=apBox(k);if(!b)return h;
   const i=h.indexOf('<div class="revbtns">');return i<0?h.replace(/<\/section>\s*$/,b+"</section>"):h.slice(0,i)+b+h.slice(i)}}
+
+/* client satisfaction: on the task, and for admins and managers on the client and the client list */
+const rtStars=n=>`<span class="rtstars" role="img" aria-label="${n}/5">${"★".repeat(n)}${"☆".repeat(5-n)}</span>`;
+const rtAvg=l=>(Math.round(l.reduce((a,r)=>a+r.n,0)/l.length*10)/10).toFixed(1);
+const rtOfClient=id=>{const ids=new Set(tasks.filter(k=>k.client===id).map(k=>k.id));return ratings.filter(r=>ids.has(r.task))};
+const rtLine=(r,title)=>`<li class="rtrow">${rtStars(r.n)} <b>${esc(r.name)}</b>${title?" · "+esc(title):""} <span class="muted">· ${esc(r.at?fmtAt(r.at):"")}</span>${r.note?`<p>“${esc(r.note)}”</p>`:""}</li>`;
+function rtBox(k){const l=ratings.filter(r=>r.task===k.id);return l.length?`<section class="rtbox"><span class="lab">${t("rtTask")}</span><ul class="rtlist">${l.map(r=>rtLine(r)).join("")}</ul></section>`:""}
+{const _sb=stageBlock;stageBlock=function(k){return _sb(k)+rtBox(k)}}
+{const _co=cOverview;cOverview=function(c,mgr){const h=_co(c,mgr);if(!isMgr(me()))return h;
+  const l=rtOfClient(c.id),title=r=>(tasks.find(k=>k.id===r.task)||{}).title||"";
+  return h+`<section class="card rtcard"><h2>${t("rtH")}</h2>${l.length?`<p class="rtbig"><b class="num">${rtAvg(l)}</b> / 5 <span class="cap muted">· ${fill(t("rtCount"),l.length)}</span></p><ul class="rtlist">${l.slice(0,10).map(r=>rtLine(r,title(r))).join("")}</ul>`:`<p class="muted">${t("rtNone")}</p>`}</section>`}}
+{const _vc=vClients;vClients=function(){let h=_vc();if(!isMgr(me())||!ratings.length)return h;
+  h=h.replace(/(<button class="ccard" data-act="cl-open" data-id="([a-z0-9]+)">[\s\S]*?)(<\/button>)/g,(m,body,id,end)=>{const l=rtOfClient(id);return l.length?body+`<span class="cap muted"><span class="rtstars">★</span> ${rtAvg(l)} · ${fill(t("rtCount"),l.length)}</span>`+end:m});
+  return h.replace('<div class="cbar2">',`<p class="rtall">${t("rtAll")}: <span class="rtstars">★</span> <b class="num">${rtAvg(ratings)}</b> / 5 <span class="cap muted">· ${fill(t("rtCount"),ratings.length)}</span></p><div class="cbar2">`)}}
 
 /* make a link: choose files and links, write a message */
 function dApLink(){const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button class="btn" data-act="close">${t("close")}</button>`;

@@ -57,6 +57,10 @@ textarea{min-height:120px;resize:vertical}
 .banner.ok{background:var(--okbg);color:#1e6b40}.banner.chg{background:var(--badbg);color:#7d2323}.banner.warn{background:var(--warnbg);color:#7a4e0d}
 .banner p{margin:4px 0 0;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere}
 .center{text-align:center;color:var(--muted);padding:60px 0}
+.rate{display:flex;flex-direction:column;gap:12px}.rate h2{margin:0;color:var(--ink);font-size:20px}.rate .sub{margin:-8px 0 0}
+.stars{display:flex;gap:4px;justify-content:center}.stars button{border:0;background:none;cursor:pointer;font-size:40px;line-height:1;padding:6px 8px;min-width:52px;color:#aab0c4;border-radius:10px}
+.stars button.on{color:#e6a817}.stars button:focus-visible{outline:3px solid #9aa5e0}
+.center.rated{padding:20px}.rated p{margin:4px 0 0}.stars-done{font-size:32px;color:#e6a817;letter-spacing:4px}
 .hide{display:none!important}
 </style>
 </head>
@@ -73,20 +77,22 @@ const T={en:{eyebrow:"For your approval",from:"Sent by {a}",round:"Revision {a}"
   needName:"Please type your name.",needNote:"Please write what you would like us to change.",tooMany:"Up to 6 files.",tooBig:"Each file must be under 25 MB.",
   doneOk:"✓ Approved",doneOkH:"Approved by {a}. Thank you! We're moving on to the next step.",doneCh:"Changes sent",doneChH:"Thank you, {a}. We've received your changes and will send you the new version.",
   closed:"This link is no longer active",closedH:"It was already answered or a newer version was sent. Please ask us for the latest link.",bad:"This link isn't active.",
-  error:"Something went wrong. Please try again.",noItems:"",linkOpen:"Open link ↗"},
+  error:"Something went wrong. Please try again.",noItems:"",linkOpen:"Open link ↗",
+  rtT:"How happy are you with this work?",rtH:"Optional. It helps us do better.",rtStar:"{a} of 5 stars",rtNote:"Anything we did well or could do better? (optional)",rtGo:"Send rating",rtPick:"Please choose a number of stars.",rtThanks:"Thank you for your rating!"},
  km:{eyebrow:"សម្រាប់ការអនុម័តរបស់អ្នក",from:"ផ្ញើដោយ {a}",round:"ការកែលើកទី {a}",approve:"✓ អនុម័ត",changes:"ស្នើឱ្យកែ",open:"បើក",dl:"ទាញយក",
   okT:"អនុម័តការងារនេះ",okH:"យើងនឹងបន្តទៅជំហានបន្ទាប់ភ្លាមៗ។",name:"ឈ្មោះរបស់អ្នក",okNote:"មតិ (ស្រេចចិត្ត)",okGo:"បាទ/ចាស អនុម័ត",cancel:"បោះបង់",
   chT:"តើអ្នកចង់ឱ្យយើងកែអ្វីខ្លះ?",chH:"សូមបញ្ជាក់ឱ្យបានច្បាស់។ អ្នកអាចភ្ជាប់រូបថតអេក្រង់ ឬឯកសារ។",chNote:"អ្វីដែលត្រូវកែ",files:"ឯកសារ (ស្រេចចិត្ត រហូតដល់ 6)",chGo:"ផ្ញើការកែ",
   needName:"សូមវាយឈ្មោះរបស់អ្នក។",needNote:"សូមសរសេរអ្វីដែលអ្នកចង់ឱ្យយើងកែ។",tooMany:"រហូតដល់ 6 ឯកសារ។",tooBig:"ឯកសារនីមួយៗត្រូវតិចជាង 25 MB។",
   doneOk:"✓ បានអនុម័ត",doneOkH:"អនុម័តដោយ {a}។ សូមអរគុណ! យើងកំពុងបន្តទៅជំហានបន្ទាប់។",doneCh:"បានផ្ញើការកែ",doneChH:"សូមអរគុណ {a}។ យើងបានទទួលការកែរបស់អ្នក ហើយនឹងផ្ញើកំណែថ្មីជូន។",
   closed:"តំណនេះលែងសកម្មហើយ",closedH:"វាត្រូវបានឆ្លើយរួច ឬមានកំណែថ្មីជាងនេះ។ សូមសុំតំណចុងក្រោយពីយើង។",bad:"តំណនេះមិនសកម្មទេ។",
-  error:"មានបញ្ហា។ សូមព្យាយាមម្តងទៀត។",noItems:"",linkOpen:"បើកតំណ ↗"}};
+  error:"មានបញ្ហា។ សូមព្យាយាមម្តងទៀត។",noItems:"",linkOpen:"បើកតំណ ↗",
+  rtT:"តើអ្នកពេញចិត្តនឹងការងារនេះប៉ុណ្ណា?",rtH:"មិនបង្ខំទេ។ វាជួយឱ្យយើងធ្វើបានល្អជាងមុន។",rtStar:"ផ្កាយ {a} ក្នុងចំណោម 5",rtNote:"តើយើងធ្វើអ្វីបានល្អ ឬគួរកែលម្អអ្វី? (ស្រេចចិត្ត)",rtGo:"ផ្ញើការវាយតម្លៃ",rtPick:"សូមជ្រើសរើសចំនួនផ្កាយ។",rtThanks:"សូមអរគុណសម្រាប់ការវាយតម្លៃ!"}};
 let lang="en";try{lang=localStorage.getItem("pc_aplang")||((navigator.language||"").startsWith("km")?"km":"en")}catch(e){}
 const t=(k,a)=>((T[lang]||T.en)[k]||T.en[k]||k).replace("{a}",a==null?"":a);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const token=(location.hash||"").replace(/^#/,"").replace(/[^A-Za-z0-9]/g,"");
 const main=document.getElementById("main"),acts=document.getElementById("acts");
-let D=null,mode="",draft={name:"",comment:""},err="",busy=false;
+let D=null,mode="",draft={name:"",comment:""},err="",busy=false,stars=0,rnote="",rerr="",rbusy=false;
 try{draft.name=localStorage.getItem("pc_apname")||""}catch(e){}
 const fu=(id,dl)=>"/api/pc/ap/"+token+"/f/"+id+(dl?"?dl=1":"");
 const size=n=>n>1048576?(Math.round(n/104857.6)/10)+" MB":n>1024?Math.round(n/1024)+" KB":"";
@@ -100,6 +106,24 @@ function item(x){
   if(/^(mp3|m4a|wav|ogg|aac)$/.test(e))return `<div class="item"><audio src="${fu(x.id)}" controls preload="none"></audio>${cap}</div>`;
   if(e==="pdf")return `<div class="item"><iframe src="${fu(x.id)}" title="${esc(x.name)}" loading="lazy"></iframe>${cap}</div>`;
   return `<div class="item">${cap}</div>`}
+const star=n=>"★".repeat(n)+"☆".repeat(5-n);
+function rating(){
+  if(D.status!=="approved")return "";
+  if(D.rating)return `<section class="card center rated"><div class="stars-done" role="img" aria-label="${esc(t("rtStar",D.rating))}">${star(D.rating)}</div><p>${t("rtThanks")}</p></section>`;
+  if(!D.canRate)return "";
+  return `<section class="card rate"><h2>${t("rtT")}</h2><p class="sub">${t("rtH")}</p>
+    <div class="stars" role="radiogroup" aria-label="${esc(t("rtT"))}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${stars===n}" aria-label="${esc(t("rtStar",n))}" class="${n<=stars?"on":""}" data-star="${n}">${n<=stars?"★":"☆"}</button>`).join("")}</div>
+    ${stars?`<label>${t("rtNote")}<textarea id="r-note" maxlength="1000">${esc(rnote)}</textarea></label>`:""}
+    ${rerr?`<p class="err" role="alert">${esc(rerr)}</p>`:""}
+    <div class="row"><button type="button" class="btn ok" data-rate="send" ${rbusy||!stars?"disabled":""}>${t("rtGo")}</button></div></section>`}
+function keepNote(){const n=document.getElementById("r-note");if(n)rnote=n.value}
+async function sendRating(){
+  if(rbusy)return;keepNote();if(!stars){rerr=t("rtPick");render();return}
+  rbusy=true;rerr="";render();
+  try{const r=await fetch("/api/pc/ap/"+token+"/rate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rating:stars,note:rnote.trim()})});const j=await r.json().catch(()=>({}));
+    rbusy=false;if(!r.ok){rerr=j.message||t("error");render();return}
+    D.rating=j.rating;D.canRate=false;render()}
+  catch(e){rbusy=false;rerr=t("error");render()}}
 function render(){
   document.documentElement.lang=lang;document.body.className=lang==="km"?"km":"";
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
@@ -118,7 +142,7 @@ function render(){
       ${ok?"":`<label>${t("files")}<input type="file" id="f-files" multiple accept="image/*,video/*,audio/*,application/pdf"></label>`}
       ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}
       <div class="row"><button type="button" class="btn" data-go="cancel">${t("cancel")}</button><button class="btn ${ok?"ok":"chg"}" ${busy?"disabled":""}>${ok?t("okGo"):t("chGo")}</button></div></form></section>`}
-  main.innerHTML=top+(state?`<section class="card" style="padding:0;background:none;box-shadow:none">${state}</section>`:"")+form
+  main.innerHTML=top+(state?`<section class="card" style="padding:0;background:none;box-shadow:none">${state}</section>`:"")+rating()+form
     +(D.msg?`<section class="card"><p class="msg">${esc(D.msg)}</p></section>`:"")
     +(D.items.length?`<section class="items">${D.items.map(item).join("")}</section>`:"");
   acts.classList.toggle("hide",!open||!!mode);
@@ -128,8 +152,10 @@ async function load(){
   if(!token){main.innerHTML=`<p class="center">${t("bad")}</p>`;return}
   try{const r=await fetch("/api/pc/ap/"+token,{cache:"no-store"});if(!r.ok){main.innerHTML=`<p class="center">${t("bad")}</p>`;return}D=await r.json();render()}
   catch(e){main.innerHTML=`<p class="center">${t("error")}</p>`}}
-function keep(){const n=document.getElementById("f-name"),c=document.getElementById("f-note");if(n)draft.name=n.value;if(c)draft.comment=c.value}
-document.addEventListener("click",e=>{const l=e.target.closest("[data-lang]");if(l){keep();lang=l.dataset.lang;try{localStorage.setItem("pc_aplang",lang)}catch(x){}render();return}
+function keep(){keepNote();const n=document.getElementById("f-name"),c=document.getElementById("f-note");if(n)draft.name=n.value;if(c)draft.comment=c.value}
+document.addEventListener("click",e=>{const s=e.target.closest("[data-star]");if(s){keepNote();stars=+s.dataset.star;rerr="";render();const f=document.querySelector(`[data-star="${stars}"]`);if(f)f.focus({preventScroll:true});return}
+  if(e.target.closest("[data-rate]")){sendRating();return}
+  const l=e.target.closest("[data-lang]");if(l){keep();lang=l.dataset.lang;try{localStorage.setItem("pc_aplang",lang)}catch(x){}render();return}
   const b=e.target.closest("[data-go]");if(!b)return;const g=b.dataset.go;
   if(g==="cancel"){keep();mode="";err="";render();return}
   mode=g;err="";render();const f=document.getElementById("form");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const i=document.getElementById(draft.name?"f-note":"f-name");if(i)i.focus({preventScroll:true})},300)}});

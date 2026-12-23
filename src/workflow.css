@@ -899,3 +899,9 @@ details.more>summary::-webkit-details-marker{display:none}
 .cptext{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .cptext>div{white-space:pre-wrap;overflow-wrap:anywhere;width:100%}
 .cptags{overflow-wrap:anywhere;margin:0}
+
+.rtstars{color:#b7791f;letter-spacing:1px;white-space:nowrap}
+.rtlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rtrow p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rtbig{margin:0;font-size:15px}.rtbig b{font-size:28px}
+.rtcard{margin-top:14px}.rtall{margin:0 0 10px}
