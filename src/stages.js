@@ -64,14 +64,14 @@ async function loadStageData(){
     cachedList("work_logs",{filter:`day >= "${since}"`,sort:"day,at"}).catch(()=>[]),
     pb.collection("crews").getFullList({sort:"name"}).catch(()=>[]),
     pb.send("/api/pc/board",{query:{from:iso(addDays(wk0,-35)),to:WK6}}).catch(()=>null)]);
-  wlogs.length=0;l.forEach(r=>wlogs.push({id:r.id,task:r.task_id||r.task||"",stage:r.stage,user:r.user||"",by:r.by||"",hours:r.hours||0,note:r.note||"",day:r.day,at:r.at||"",wait:r.wait_h||0,title:r.title||"",client:r.client||"",type:r.type||"",rev:r.rev||0,nokpi:!!r.nokpi}));
+  wlogs.length=0;l.forEach(r=>wlogs.push({id:r.id,task:r.task_id||r.task||"",stage:r.stage,user:r.user||"",by:r.by||"",hours:r.hours||0,note:r.note||"",part:!!r.part,pct:r.pct||0,cont:!!r.cont,created:r.created||"",day:r.day,at:r.at||"",wait:r.wait_h||0,title:r.title||"",client:r.client||"",type:r.type||"",rev:r.rev||0,nokpi:!!r.nokpi}));
   crews.length=0;c.forEach(r=>crews.push({id:r.id,name:r.name,type:r.type||"",plan:r.plan||{},owner:r.owner}));
   board=b&&typeof b==="object"?b:null;
 }
 /* finished stages with hours this week, as the old "done tasks" list (doneAt, spent) */
 function weekItems(uid){
-  if(board)return (board[uid]||[]).filter(x=>x.h>0&&x.d>=WK0&&x.d<=WK6).map(x=>({doneAt:x.d,spent:x.h,k:x.k!==false}));
-  return wlogs.filter(l=>l.user===uid&&l.hours>0&&l.day>=WK0&&l.day<=WK6).map(l=>({doneAt:l.day,spent:l.hours,k:!l.nokpi}));
+  if(board)return (board[uid]||[]).filter(x=>(x.h>0||x.c)&&x.d>=WK0&&x.d<=WK6).map(x=>({doneAt:x.d,spent:x.h,k:x.k!==false}));
+  return wlogs.filter(l=>l.user===uid&&(l.hours>0||l.cont)&&l.day>=WK0&&l.day<=WK6).map(l=>({doneAt:l.day,spent:l.hours,k:!l.nokpi&&!l.part}));
 }
 /* workload shown next to names: hours this week, open tasks */
 function loadLabel(u){const h=weekItems(u.id).reduce((a,x)=>a+x.spent,0),n=tasks.filter(k=>isOn(k,u.id)&&k.status!=="done").length;
@@ -151,7 +151,7 @@ function stageBlock(k){
   const rows=f.map((s,i)=>{
     const mine=logs.filter(l=>l.stage===s.id),cur=!done&&s.id===k.stage,past=done||(ci>=0&&i<ci);
     const mode=hoursMode(s,k.type);
-    const logLines=mine.map(l=>`<li><b>${esc((U(l.user)||{name:"?"}).name)}</b> · ${mode==="none"&&!l.hours?t("recordOnly").toLowerCase():fmtH(l.hours)} · <span class="muted">${esc(fmtAt(l.at||l.day+"T00:00"))}</span>${l.rev?` <span class="rtag${l.nokpi?" ours":""}" title="${esc(l.nokpi?t("revOursTip"):t("revTag"))}">R${l.rev}</span>`:""}${l.note?` · ${esc(l.note)}`:""}
+    const logLines=mine.map(l=>`<li><b>${esc((U(l.user)||{name:"?"}).name)}</b> · ${mode==="none"&&!l.hours?t("recordOnly").toLowerCase():fmtH(l.hours)} · <span class="muted">${esc(fmtAt(l.at||l.day+"T00:00"))}</span>${l.rev?` <span class="rtag${l.nokpi?" ours":""}" title="${esc(l.nokpi?t("revOursTip"):t("revTag"))}">R${l.rev}</span>`:""}${l.part?` <span class="rtag">${t("dlTag")}${l.pct?" "+l.pct+"%":""}</span>`:""}${l.note?` · ${esc(l.note)}`:""}
       ${canEditLog(l)?`<button type="button" class="linkbtn" data-act="log-edit" data-id="${l.id}">${t("editLog")}</button>`:""}</li>`).join("");
     let who="";
     if(cur){const tm=k.timer&&k.timer.s===s.id&&k.timer.at?k.timer:null;
@@ -174,13 +174,13 @@ function stageBlock(k){
 function teamRows(k){const ids=pp([k.to,...(k.helpers||[]),...(S.dlg.extra||[])]);return ids}
 function dFinishTeam(k,s,mode,nx,plan){
   const tm=k.timer&&k.timer.s===k.stage&&k.timer.at?k.timer:null,def=tm?Math.max(0.25,Math.round((Date.now()-tm.at)/900000)/4):((k.estPlan||{})[k.stage]||"");
-  const ids=teamRows(k),others=users.filter(u=>u.active&&!ids.includes(u.id));
-  return `<h2>${fill(t("finishT"),esc(nm(s)))}</h2><p><b>${esc(k.title)}</b><br><span class="cap muted">${t("teamFinishHelp")}</span></p>
+  const ids=teamRows(k),others=users.filter(u=>u.active&&!ids.includes(u.id)),sv=dlSaved(k);
+  return `<h2>${fill(t("finishT"),esc(nm(s)))}</h2><p><b>${esc(k.title)}</b><br><span class="cap muted">${t("teamFinishHelp")}</span></p>${dlSavedNote(k)}
    <form data-form="finish" class="stack" novalidate>
    ${mode==="none"?"":`<div class="samerow"><label class="f">${t("sameHours")}<input type="number" id="fin-same" min="0" max="24" step="0.25" inputmode="decimal" value="${def}"></label>
      <div class="tabs">${[0.5,1,2,3,4].map(h=>`<button type="button" data-act="fin-same" data-h="${h}">${fh(h)}</button>`).join("")}<button type="button" class="btn small" data-act="fin-same">${t("applyAll")}</button></div></div>`}
    <div class="fprows">${ids.map(id=>{const u=U(id)||{name:"?",id};return `<div class="fprow"><label class="c"><input type="checkbox" id="fp-${id}" data-fp="${id}" checked><span class="av">${avIn(u)}</span>${esc(u.name)}</label>
-     ${mode==="none"?`<span class="cap muted">${t("recordOnly")}</span>`:`<input type="number" id="fph-${id}" data-fph="${id}" min="0" max="24" step="0.25" inputmode="decimal" value="${def}" aria-label="${t("colHours")}: ${esc(u.name)}">`}</div>`}).join("")}</div>
+     ${mode==="none"?`<span class="cap muted">${t("recordOnly")}</span>`:`<input type="number" id="fph-${id}" data-fph="${id}" min="0" max="24" step="0.25" inputmode="decimal" value="${sv[id]?"":def}" aria-label="${t("colHours")}: ${esc(u.name)}">`}</div>`}).join("")}</div>
    ${others.length?`<label class="f">${t("addPerson")}<select data-x="finadd"><option value="">${t("pickOne")}</option>${others.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join("")}</select></label>`:""}
    ${finLinkField(k,s)}${finDayField(k)}
    <label class="f">${t("noteQ")}<input type="text" id="fin-note" maxlength="300" autocomplete="off"></label>
@@ -201,10 +201,10 @@ function dFinish(){
   const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button class="btn" data-act="close">${t("close")}</button>`;
   const s=ST(k.stage),mode=hoursMode(s,k.type),nx=nextStageOf(k),plan=k.plan||{};
   const tm=k.timer&&k.timer.s===k.stage&&k.timer.at?k.timer:null;
-  const def=tm?Math.max(0.25,Math.round((Date.now()-tm.at)/900000)/4):((k.estPlan||{})[k.stage]||"");
-  return `<h2>${fill(t("finishT"),esc(nm(s)))}</h2><p><b>${esc(k.title)}</b>${tm?`<br><span class="cap muted">${fill(t("timerFrom"),timerText(tm.at))}</span>`:""}</p>
+  const def=tm?Math.max(0.25,Math.round((Date.now()-tm.at)/900000)/4):(dlSaved(k)[S.me]?"":((k.estPlan||{})[k.stage]||""));
+  return `<h2>${fill(t("finishT"),esc(nm(s)))}</h2><p><b>${esc(k.title)}</b>${tm?`<br><span class="cap muted">${fill(t("timerFrom"),timerText(tm.at))}</span>`:""}</p>${dlSavedNote(k)}
    <form data-form="finish" class="stack" novalidate>
-   ${mode==="none"?"":`<label class="f">${t(mode==="optional"?"hoursOptQ":"hoursQ2")}<input type="number" id="fin-h" min="0" max="24" step="0.25" inputmode="decimal" value="${def}"></label>
+   ${mode==="none"?"":`<label class="f">${t(dlSaved(k)[S.me]?"dlLast":mode==="optional"?"hoursOptQ":"hoursQ2")}<input type="number" id="fin-h" min="0" max="24" step="0.25" inputmode="decimal" value="${def}"></label>
      <div class="tabs">${[0.5,1,2,3,4].map(h=>`<button type="button" data-act="fin-h" data-h="${h}">${fh(h)}</button>`).join("")}</div>`}
    ${finLinkField(k,s)}${finDayField(k)}
    <label class="f">${t("noteQ")}<input type="text" id="fin-note" maxlength="300" autocomplete="off"></label>
@@ -216,11 +216,11 @@ async function doFinish(){
   const k=tasks.find(x=>x.id===S.dlg.id),s=ST(k.stage),mode=hoursMode(s,k.type),nx=nextStageOf(k);
   const er=m=>{const el=document.getElementById("fin-err");el.textContent=m;el.hidden=!m};
   const hEl=document.getElementById("fin-h"),h=hEl?parseFloat(hEl.value)||0:0,to=val("fin-to"),toList=nx&&isTeam(nx)?pickedTeam("data-fto",nx.id):[];
-  const team=!!document.querySelector(".dlg .fprows");let people=null;
+  const team=!!document.querySelector(".dlg .fprows"),sv=dlSaved(k);let people=null;
   if(team){people=[...document.querySelectorAll(".dlg [data-fp]:checked")].map(c=>{const hi=document.getElementById("fph-"+c.dataset.fp);return {u:c.dataset.fp,h:hi?parseFloat(hi.value)||0:0}});
     if(!people.length){er(t("pickSomeone"));return}
-    if(people.some(x=>x.h<0||x.h>24||(mode==="required"&&!(x.h>0)))){er(t("hoursEach"));return}}
-  else{if(mode==="required"&&!(h>0)){er(t("hoursNeed"));hEl&&hEl.focus();return}
+    if(people.some(x=>x.h<0||x.h>24||(mode==="required"&&!(x.h>0)&&!sv[x.u]))){er(t("hoursEach"));return}}
+  else{if(mode==="required"&&!(h>0)&&!sv[S.me]&&!sv[k.to]){er(t("hoursNeed"));hEl&&hEl.focus();return}
     if(h<0||h>24){er(t("hoursNeed"));return}}
   const lEl=document.getElementById("fin-link"),link=lEl?cleanLink(lEl.value):"";
   if(lEl&&!link){er(t("linkBad"));lEl.focus();return}
@@ -230,8 +230,8 @@ async function doFinish(){
   const u=me(),before=doneWeek(S.me).length,back=S.dlg.back;
   try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},link?{link}:{},people?{people}:{})});
     S.dlg=back&&!r.done&&r.to===S.me?{type:"task",id:k.id}:null;await loadAll();
-    const after=doneWeek(S.me).length,hit=k.to===S.me&&r.hours>0&&before<kpiOf(u)&&after>=kpiOf(u);
-    S.bump=k.to===S.me&&r.hours>0;S.celebrate=hit;render();
+    const after=doneWeek(S.me).length,hit=k.to===S.me&&after>before&&before<kpiOf(u)&&after>=kpiOf(u);
+    S.bump=k.to===S.me&&after>before;S.celebrate=hit;render();
     toast(hit?fill(t("kpiYay"),fh(r.hours)):people&&people.length>1?fill(t("finishedTeam"),r.fromName,people.length):r.hours>0?fill(t("finishedT"),r.fromName,fh(r.hours)):fill(t("finishedR"),r.fromName));
   }catch(e){if(btn)btn.disabled=false;er((e&&e.response&&e.response.message)||(e&&e.message)||t("error"))}
 }
@@ -273,8 +273,8 @@ function vStageReport(){
   const [a,b]=stRange(),list=wlogs.filter(l=>l.day>=a&&l.day<=b);
   const per=(v,l)=>`<button data-act="st-per" data-v="${v}" aria-pressed="${S.stPer===v}">${t(l)}</button>`;
   const rows=sortedSt().filter(s=>!s.done).map(s=>{const l=list.filter(x=>x.stage===s.id);if(!l.length)return "";
-    const wh=l.filter(x=>x.hours>0),tot=wh.reduce((a,x)=>a+x.hours,0),wait=l.reduce((a,x)=>a+x.wait,0)/l.length;
-    return `<tr><th scope="row"><span class="kdot sc-${s.color||"gray"}"></span> ${esc(nm(s))}</th><td class="num">${l.length}</td><td class="num">${wh.length?Math.round(tot/wh.length*100)/100:"–"}</td><td class="num">${Math.round(tot*10)/10}</td>
+    const fin=l.filter(x=>!x.part),wh=fin.filter(x=>x.hours>0||x.cont),tot=l.reduce((a,x)=>a+x.hours,0),wait=fin.length?fin.reduce((a,x)=>a+x.wait,0)/fin.length:0;
+    return `<tr><th scope="row"><span class="kdot sc-${s.color||"gray"}"></span> ${esc(nm(s))}</th><td class="num">${fin.length}</td><td class="num">${wh.length?Math.round(tot/wh.length*100)/100:"–"}</td><td class="num">${Math.round(tot*10)/10}</td>
       <td class="num">${wait>=24?fill(t("days1"),Math.round(wait/24*10)/10):fill(t("hours1"),Math.round(wait*10)/10)}</td></tr>`}).join("");
   return `<p class="muted">${t("stRep")}</p><div class="tabs" role="group">${per("week","pThisWeek")}${per("month","pThisMonth")}${per("last","pLastMonth")}</div>
    ${rows?`<div class="ctable-wrap"><table class="ctable"><thead><tr><th scope="col">${t("colStage")}</th><th scope="col" class="num">${t("colFinished")}</th><th scope="col" class="num">${t("colAvgH")}</th><th scope="col" class="num">${t("colTotalH")}</th><th scope="col" class="num">${t("colAvgWait")}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">${t("noLogs")}</p>`}`;

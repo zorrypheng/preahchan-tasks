@@ -89,6 +89,20 @@
       "type": "bool"
     },
     {
+      "name": "part",
+      "type": "bool"
+    },
+    {
+      "name": "pct",
+      "type": "number",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "cont",
+      "type": "bool"
+    },
+    {
       "name": "created",
       "type": "autodate",
       "onCreate": true,

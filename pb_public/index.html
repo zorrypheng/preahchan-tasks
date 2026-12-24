@@ -1288,6 +1288,12 @@ details.more>summary::-webkit-details-marker{display:none}
 .ivdebt{align-items:center}
 .ivpay{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line,#e3ddcf);padding:6px 0}
 .ivpay .cap{flex:1;min-width:140px;overflow-wrap:anywhere}
+/* save today's work */
+.dlprog{display:flex;align-items:center;gap:10px}.dlprog .bar{flex:1}
+.dlbtn{align-self:flex-start}
+.dlrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#e3ddcf)}
+.dlname{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.dlname .linkbtn{text-align:left}
+@media (max-width:760px){.dlrow{grid-template-columns:minmax(0,1fr) 90px}.dlrow .tabs,.dlrow input[type=text]{grid-column:1/-1}}
 </style>
 
 </head>
@@ -1533,7 +1539,7 @@ function render(){
   const menter=!!S.menu&&!R.m;R.m=!!S.menu;R.fe=!!S.fn&&!R.f;R.f=!!S.fn;
   const m=me();if(!NAV[m.role].includes(S.view)&&S.view!=="account"&&S.view!=="report"&&S.view!=="client"&&S.view!=="project")S.view=NAV[m.role][0];
   const V={tasks:vTasks,team:vTeam,board:vBoard,dash:vDash,users:vUsers,clients:vClients,notes:vNotes,docs:vDocs,account:vAccount,report:vReport,reports:vReports,settings:vSettings,costs:vCosts,time:vTime,client:vClient,audit:vAudit,projects:vProjects,project:vProject,calendar:vCalendar,equipment:vEquipment,auto:vAuto,backup:vBackup,shooting:vShooting,myday:vMyDay,handbook:vHandbook,creative:vCreative,proposals:vProposals,leave:vLeave,money:vMoney}[S.view]();
-  const D=S.dlg?`<div class="scrim ${denter?"enter":""}" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true">${{new:dNew,task:dTask,user:dUser,note:dNote,notifs:dNotifs,log:dLog,handoff:dHandoff,stEdit:dStEdit,ttEdit:dTtEdit,poEdit:dPoEdit,upos:dUpos,uedit:dUedit,uteam:dUteam,salary:dSalary,install:dInstall,finish:dFinish,linkmove:dLinkMove,editlog:dEditLog,logday:dLogDay,client:dClient,project:dProject,meeting:dMeeting,wikipage:dWikiPage,guide:dGuide,movein:dMoveIn,docshare:dDocShare,dochist:dDocHist,gearlist:dGearList,gearout:dGearOut,gearin:dGearIn,eqitem:dEqItem,gearkit:dGearKit,shots:dShots,shot:dShot,shottpl:dShotTpl,auto:dAuto,gearcats:dGearCats,search:dSearch,hbedit:dHbEdit,hbreads:dHbReads,ref:dRef,refedit:dRefEdit,crprog:dCrProg,propnew:dPropNew,proplib:dPropLib,proplost:dPropLost,revise:dRevise,revdecide:dRevDecide,aplink:dApLink,leave:dLeave,cpy:dCopy,cpyed:dCopyEd,inv:dInv}[S.dlg.type]()}</div></div>`:"";
+  const D=S.dlg?`<div class="scrim ${denter?"enter":""}" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true">${{new:dNew,task:dTask,user:dUser,note:dNote,notifs:dNotifs,log:dLog,handoff:dHandoff,stEdit:dStEdit,ttEdit:dTtEdit,poEdit:dPoEdit,upos:dUpos,uedit:dUedit,uteam:dUteam,salary:dSalary,install:dInstall,finish:dFinish,linkmove:dLinkMove,editlog:dEditLog,logday:dLogDay,client:dClient,project:dProject,meeting:dMeeting,wikipage:dWikiPage,guide:dGuide,movein:dMoveIn,docshare:dDocShare,dochist:dDocHist,gearlist:dGearList,gearout:dGearOut,gearin:dGearIn,eqitem:dEqItem,gearkit:dGearKit,shots:dShots,shot:dShot,shottpl:dShotTpl,auto:dAuto,gearcats:dGearCats,search:dSearch,hbedit:dHbEdit,hbreads:dHbReads,ref:dRef,refedit:dRefEdit,crprog:dCrProg,propnew:dPropNew,proplib:dPropLib,proplost:dPropLost,revise:dRevise,revdecide:dRevDecide,aplink:dApLink,leave:dLeave,cpy:dCopy,cpyed:dCopyEd,inv:dInv,daylog:dDayLog}[S.dlg.type]()}</div></div>`:"";
   app.innerHTML=`<div class="shell ${S.view==="tasks"?"hasfab":""} ${S.view==="tasks"&&S.fn?"fnopen":""}"><header class="top"><button class="iconbtn menubtn" data-act="menu" aria-expanded="${!!S.menu}" aria-controls="mainnav" aria-label="${t("menu")}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.menu?'<path d="M6 6l12 12M18 6L6 18"/>':'<path d="M4 7h16M4 12h16M4 17h16"/>'}</svg></button><img src="${LOGO}" alt="Preahchan Digital"><span class="sp"></span>
     ${(c=>`${installBtn()}<button class="iconbtn" data-act="bell" aria-label="${t("notifs")}${c?`, ${c} ${t("unread")}`:""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${c?`<span class="count num">${c}</span>`:""}</button>`)(unreadCount())}
     <button class="avbtn" data-act="account" aria-label="${t("account")}: ${esc(m.name)}" ${S.view==="account"?'aria-current="page"':""}><span class="av">${avIn(m)}</span></button></header>
@@ -3416,14 +3422,14 @@ async function loadStageData(){
     cachedList("work_logs",{filter:`day >= "${since}"`,sort:"day,at"}).catch(()=>[]),
     pb.collection("crews").getFullList({sort:"name"}).catch(()=>[]),
     pb.send("/api/pc/board",{query:{from:iso(addDays(wk0,-35)),to:WK6}}).catch(()=>null)]);
-  wlogs.length=0;l.forEach(r=>wlogs.push({id:r.id,task:r.task_id||r.task||"",stage:r.stage,user:r.user||"",by:r.by||"",hours:r.hours||0,note:r.note||"",day:r.day,at:r.at||"",wait:r.wait_h||0,title:r.title||"",client:r.client||"",type:r.type||"",rev:r.rev||0,nokpi:!!r.nokpi}));
+  wlogs.length=0;l.forEach(r=>wlogs.push({id:r.id,task:r.task_id||r.task||"",stage:r.stage,user:r.user||"",by:r.by||"",hours:r.hours||0,note:r.note||"",part:!!r.part,pct:r.pct||0,cont:!!r.cont,created:r.created||"",day:r.day,at:r.at||"",wait:r.wait_h||0,title:r.title||"",client:r.client||"",type:r.type||"",rev:r.rev||0,nokpi:!!r.nokpi}));
   crews.length=0;c.forEach(r=>crews.push({id:r.id,name:r.name,type:r.type||"",plan:r.plan||{},owner:r.owner}));
   board=b&&typeof b==="object"?b:null;
 }
 /* finished stages with hours this week, as the old "done tasks" list (doneAt, spent) */
 function weekItems(uid){
-  if(board)return (board[uid]||[]).filter(x=>x.h>0&&x.d>=WK0&&x.d<=WK6).map(x=>({doneAt:x.d,spent:x.h,k:x.k!==false}));
-  return wlogs.filter(l=>l.user===uid&&l.hours>0&&l.day>=WK0&&l.day<=WK6).map(l=>({doneAt:l.day,spent:l.hours,k:!l.nokpi}));
+  if(board)return (board[uid]||[]).filter(x=>(x.h>0||x.c)&&x.d>=WK0&&x.d<=WK6).map(x=>({doneAt:x.d,spent:x.h,k:x.k!==false}));
+  return wlogs.filter(l=>l.user===uid&&(l.hours>0||l.cont)&&l.day>=WK0&&l.day<=WK6).map(l=>({doneAt:l.day,spent:l.hours,k:!l.nokpi&&!l.part}));
 }
 /* workload shown next to names: hours this week, open tasks */
 function loadLabel(u){const h=weekItems(u.id).reduce((a,x)=>a+x.spent,0),n=tasks.filter(k=>isOn(k,u.id)&&k.status!=="done").length;
@@ -3503,7 +3509,7 @@ function stageBlock(k){
   const rows=f.map((s,i)=>{
     const mine=logs.filter(l=>l.stage===s.id),cur=!done&&s.id===k.stage,past=done||(ci>=0&&i<ci);
     const mode=hoursMode(s,k.type);
-    const logLines=mine.map(l=>`<li><b>${esc((U(l.user)||{name:"?"}).name)}</b> · ${mode==="none"&&!l.hours?t("recordOnly").toLowerCase():fmtH(l.hours)} · <span class="muted">${esc(fmtAt(l.at||l.day+"T00:00"))}</span>${l.rev?` <span class="rtag${l.nokpi?" ours":""}" title="${esc(l.nokpi?t("revOursTip"):t("revTag"))}">R${l.rev}</span>`:""}${l.note?` · ${esc(l.note)}`:""}
+    const logLines=mine.map(l=>`<li><b>${esc((U(l.user)||{name:"?"}).name)}</b> · ${mode==="none"&&!l.hours?t("recordOnly").toLowerCase():fmtH(l.hours)} · <span class="muted">${esc(fmtAt(l.at||l.day+"T00:00"))}</span>${l.rev?` <span class="rtag${l.nokpi?" ours":""}" title="${esc(l.nokpi?t("revOursTip"):t("revTag"))}">R${l.rev}</span>`:""}${l.part?` <span class="rtag">${t("dlTag")}${l.pct?" "+l.pct+"%":""}</span>`:""}${l.note?` · ${esc(l.note)}`:""}
       ${canEditLog(l)?`<button type="button" class="linkbtn" data-act="log-edit" data-id="${l.id}">${t("editLog")}</button>`:""}</li>`).join("");
     let who="";
     if(cur){const tm=k.timer&&k.timer.s===s.id&&k.timer.at?k.timer:null;
@@ -3526,13 +3532,13 @@ function stageBlock(k){
 function teamRows(k){const ids=pp([k.to,...(k.helpers||[]),...(S.dlg.extra||[])]);return ids}
 function dFinishTeam(k,s,mode,nx,plan){
   const tm=k.timer&&k.timer.s===k.stage&&k.timer.at?k.timer:null,def=tm?Math.max(0.25,Math.round((Date.now()-tm.at)/900000)/4):((k.estPlan||{})[k.stage]||"");
-  const ids=teamRows(k),others=users.filter(u=>u.active&&!ids.includes(u.id));
-  return `<h2>${fill(t("finishT"),esc(nm(s)))}</h2><p><b>${esc(k.title)}</b><br><span class="cap muted">${t("teamFinishHelp")}</span></p>
+  const ids=teamRows(k),others=users.filter(u=>u.active&&!ids.includes(u.id)),sv=dlSaved(k);
+  return `<h2>${fill(t("finishT"),esc(nm(s)))}</h2><p><b>${esc(k.title)}</b><br><span class="cap muted">${t("teamFinishHelp")}</span></p>${dlSavedNote(k)}
    <form data-form="finish" class="stack" novalidate>
    ${mode==="none"?"":`<div class="samerow"><label class="f">${t("sameHours")}<input type="number" id="fin-same" min="0" max="24" step="0.25" inputmode="decimal" value="${def}"></label>
      <div class="tabs">${[0.5,1,2,3,4].map(h=>`<button type="button" data-act="fin-same" data-h="${h}">${fh(h)}</button>`).join("")}<button type="button" class="btn small" data-act="fin-same">${t("applyAll")}</button></div></div>`}
    <div class="fprows">${ids.map(id=>{const u=U(id)||{name:"?",id};return `<div class="fprow"><label class="c"><input type="checkbox" id="fp-${id}" data-fp="${id}" checked><span class="av">${avIn(u)}</span>${esc(u.name)}</label>
-     ${mode==="none"?`<span class="cap muted">${t("recordOnly")}</span>`:`<input type="number" id="fph-${id}" data-fph="${id}" min="0" max="24" step="0.25" inputmode="decimal" value="${def}" aria-label="${t("colHours")}: ${esc(u.name)}">`}</div>`}).join("")}</div>
+     ${mode==="none"?`<span class="cap muted">${t("recordOnly")}</span>`:`<input type="number" id="fph-${id}" data-fph="${id}" min="0" max="24" step="0.25" inputmode="decimal" value="${sv[id]?"":def}" aria-label="${t("colHours")}: ${esc(u.name)}">`}</div>`}).join("")}</div>
    ${others.length?`<label class="f">${t("addPerson")}<select data-x="finadd"><option value="">${t("pickOne")}</option>${others.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join("")}</select></label>`:""}
    ${finLinkField(k,s)}${finDayField(k)}
    <label class="f">${t("noteQ")}<input type="text" id="fin-note" maxlength="300" autocomplete="off"></label>
@@ -3553,10 +3559,10 @@ function dFinish(){
   const k=tasks.find(x=>x.id===S.dlg.id);if(!k)return `<button class="btn" data-act="close">${t("close")}</button>`;
   const s=ST(k.stage),mode=hoursMode(s,k.type),nx=nextStageOf(k),plan=k.plan||{};
   const tm=k.timer&&k.timer.s===k.stage&&k.timer.at?k.timer:null;
-  const def=tm?Math.max(0.25,Math.round((Date.now()-tm.at)/900000)/4):((k.estPlan||{})[k.stage]||"");
-  return `<h2>${fill(t("finishT"),esc(nm(s)))}</h2><p><b>${esc(k.title)}</b>${tm?`<br><span class="cap muted">${fill(t("timerFrom"),timerText(tm.at))}</span>`:""}</p>
+  const def=tm?Math.max(0.25,Math.round((Date.now()-tm.at)/900000)/4):(dlSaved(k)[S.me]?"":((k.estPlan||{})[k.stage]||""));
+  return `<h2>${fill(t("finishT"),esc(nm(s)))}</h2><p><b>${esc(k.title)}</b>${tm?`<br><span class="cap muted">${fill(t("timerFrom"),timerText(tm.at))}</span>`:""}</p>${dlSavedNote(k)}
    <form data-form="finish" class="stack" novalidate>
-   ${mode==="none"?"":`<label class="f">${t(mode==="optional"?"hoursOptQ":"hoursQ2")}<input type="number" id="fin-h" min="0" max="24" step="0.25" inputmode="decimal" value="${def}"></label>
+   ${mode==="none"?"":`<label class="f">${t(dlSaved(k)[S.me]?"dlLast":mode==="optional"?"hoursOptQ":"hoursQ2")}<input type="number" id="fin-h" min="0" max="24" step="0.25" inputmode="decimal" value="${def}"></label>
      <div class="tabs">${[0.5,1,2,3,4].map(h=>`<button type="button" data-act="fin-h" data-h="${h}">${fh(h)}</button>`).join("")}</div>`}
    ${finLinkField(k,s)}${finDayField(k)}
    <label class="f">${t("noteQ")}<input type="text" id="fin-note" maxlength="300" autocomplete="off"></label>
@@ -3568,11 +3574,11 @@ async function doFinish(){
   const k=tasks.find(x=>x.id===S.dlg.id),s=ST(k.stage),mode=hoursMode(s,k.type),nx=nextStageOf(k);
   const er=m=>{const el=document.getElementById("fin-err");el.textContent=m;el.hidden=!m};
   const hEl=document.getElementById("fin-h"),h=hEl?parseFloat(hEl.value)||0:0,to=val("fin-to"),toList=nx&&isTeam(nx)?pickedTeam("data-fto",nx.id):[];
-  const team=!!document.querySelector(".dlg .fprows");let people=null;
+  const team=!!document.querySelector(".dlg .fprows"),sv=dlSaved(k);let people=null;
   if(team){people=[...document.querySelectorAll(".dlg [data-fp]:checked")].map(c=>{const hi=document.getElementById("fph-"+c.dataset.fp);return {u:c.dataset.fp,h:hi?parseFloat(hi.value)||0:0}});
     if(!people.length){er(t("pickSomeone"));return}
-    if(people.some(x=>x.h<0||x.h>24||(mode==="required"&&!(x.h>0)))){er(t("hoursEach"));return}}
-  else{if(mode==="required"&&!(h>0)){er(t("hoursNeed"));hEl&&hEl.focus();return}
+    if(people.some(x=>x.h<0||x.h>24||(mode==="required"&&!(x.h>0)&&!sv[x.u]))){er(t("hoursEach"));return}}
+  else{if(mode==="required"&&!(h>0)&&!sv[S.me]&&!sv[k.to]){er(t("hoursNeed"));hEl&&hEl.focus();return}
     if(h<0||h>24){er(t("hoursNeed"));return}}
   const lEl=document.getElementById("fin-link"),link=lEl?cleanLink(lEl.value):"";
   if(lEl&&!link){er(t("linkBad"));lEl.focus();return}
@@ -3582,8 +3588,8 @@ async function doFinish(){
   const u=me(),before=doneWeek(S.me).length,back=S.dlg.back;
   try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},link?{link}:{},people?{people}:{})});
     S.dlg=back&&!r.done&&r.to===S.me?{type:"task",id:k.id}:null;await loadAll();
-    const after=doneWeek(S.me).length,hit=k.to===S.me&&r.hours>0&&before<kpiOf(u)&&after>=kpiOf(u);
-    S.bump=k.to===S.me&&r.hours>0;S.celebrate=hit;render();
+    const after=doneWeek(S.me).length,hit=k.to===S.me&&after>before&&before<kpiOf(u)&&after>=kpiOf(u);
+    S.bump=k.to===S.me&&after>before;S.celebrate=hit;render();
     toast(hit?fill(t("kpiYay"),fh(r.hours)):people&&people.length>1?fill(t("finishedTeam"),r.fromName,people.length):r.hours>0?fill(t("finishedT"),r.fromName,fh(r.hours)):fill(t("finishedR"),r.fromName));
   }catch(e){if(btn)btn.disabled=false;er((e&&e.response&&e.response.message)||(e&&e.message)||t("error"))}
 }
@@ -3625,8 +3631,8 @@ function vStageReport(){
   const [a,b]=stRange(),list=wlogs.filter(l=>l.day>=a&&l.day<=b);
   const per=(v,l)=>`<button data-act="st-per" data-v="${v}" aria-pressed="${S.stPer===v}">${t(l)}</button>`;
   const rows=sortedSt().filter(s=>!s.done).map(s=>{const l=list.filter(x=>x.stage===s.id);if(!l.length)return "";
-    const wh=l.filter(x=>x.hours>0),tot=wh.reduce((a,x)=>a+x.hours,0),wait=l.reduce((a,x)=>a+x.wait,0)/l.length;
-    return `<tr><th scope="row"><span class="kdot sc-${s.color||"gray"}"></span> ${esc(nm(s))}</th><td class="num">${l.length}</td><td class="num">${wh.length?Math.round(tot/wh.length*100)/100:"–"}</td><td class="num">${Math.round(tot*10)/10}</td>
+    const fin=l.filter(x=>!x.part),wh=fin.filter(x=>x.hours>0||x.cont),tot=l.reduce((a,x)=>a+x.hours,0),wait=fin.length?fin.reduce((a,x)=>a+x.wait,0)/fin.length:0;
+    return `<tr><th scope="row"><span class="kdot sc-${s.color||"gray"}"></span> ${esc(nm(s))}</th><td class="num">${fin.length}</td><td class="num">${wh.length?Math.round(tot/wh.length*100)/100:"–"}</td><td class="num">${Math.round(tot*10)/10}</td>
       <td class="num">${wait>=24?fill(t("days1"),Math.round(wait/24*10)/10):fill(t("hours1"),Math.round(wait*10)/10)}</td></tr>`}).join("");
   return `<p class="muted">${t("stRep")}</p><div class="tabs" role="group">${per("week","pThisWeek")}${per("month","pThisMonth")}${per("last","pLastMonth")}</div>
    ${rows?`<div class="ctable-wrap"><table class="ctable"><thead><tr><th scope="col">${t("colStage")}</th><th scope="col" class="num">${t("colFinished")}</th><th scope="col" class="num">${t("colAvgH")}</th><th scope="col" class="num">${t("colTotalH")}</th><th scope="col" class="num">${t("colAvgWait")}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">${t("noLogs")}</p>`}`;
@@ -3717,16 +3723,16 @@ Object.assign(T.km,{lbHelp:"សប្តាហ៍នេះ តម្រៀបត
   stagesN:"{a} នៃ {b} ដំណាក់កាល",hoursN:"{a} ម៉ោង",lbHide:"លាក់ពីតារាងពិន្ទុ",lbHideH:"ម៉ោង និង KPI នៅតែរាប់នៅកន្លែងផ្សេងទៀត មានតែការតម្រៀបលំដាប់ទេដែលលាក់។",hiddenRank:"អ្នកត្រូវបានលាក់ពីតារាងពិន្ទុ។ លំដាប់របស់អ្នកនឹងជាលេខ {a} ({b}%)។",hiddenNoKpi:"អ្នកត្រូវបានលាក់ពីតារាងពិន្ទុ។",lbThis:"សប្តាហ៍នេះ",lbLast:"សប្តាហ៍មុន",lbHelpLast:"លទ្ធផលចុងក្រោយសម្រាប់ {a} តម្រៀបតាម % នៃ KPI ប្រចាំសប្តាហ៍ (ដំណាក់កាលបានបញ្ចប់ដែលមានម៉ោង)។",lbFinal:"អ្នកបានបញ្ចប់លេខ {a} ជាមួយ {b}%",lbFinalNo:"អ្នកមិនបានបញ្ចប់ដំណាក់កាលណាមួយក្នុងសប្តាហ៍នោះទេ។",lbWeekOf:"{a} – {b}"});
 
 const STICKERS={champ:"👑",star:"🌟",kpi:"🎯",streak:"🔥",fast:"⚡",hours:"💪",up:"📈"};
-function boardItems(uid){return board?(board[uid]||[]):wlogs.filter(l=>l.user===uid).map(l=>({d:l.day,h:l.hours,w:l.wait,k:!l.nokpi}))}
+function boardItems(uid){return board?(board[uid]||[]):wlogs.filter(l=>l.user===uid).map(l=>({d:l.day,h:l.hours,w:l.wait,k:!l.nokpi&&!l.part,c:l.cont}))}
 // off = 0 this week, -1 last week
 const lbWeek=off=>{const s=addDays(wk0,7*off);return {a:iso(s),b:iso(addDays(s,6)),pa:iso(addDays(s,-7)),pb:iso(addDays(s,-1))}};
 function lbStats(u,off){off=off||0;
   const it=boardItems(u.id),W=lbWeek(off),lw0=W.pa,lw6=W.pb,WK0=W.a,WK6=W.b,end=off?W.b:TODAY;
   // rework for our own mistake (k false) adds hours but no KPI stage
-  const wkAll=it.filter(x=>x.d>=WK0&&x.d<=WK6&&x.h>0),wk=wkAll.filter(x=>x.k!==false),last=it.filter(x=>x.d>=lw0&&x.d<=lw6&&x.h>0&&x.k!==false).length;
+  const wkAll=it.filter(x=>x.d>=WK0&&x.d<=WK6&&(x.h>0||x.c)),wk=wkAll.filter(x=>x.k!==false),last=it.filter(x=>x.d>=lw0&&x.d<=lw6&&(x.h>0||x.c)&&x.k!==false).length;
   const n=wk.length,kpi=kpiOf(u,W.a),pkpi=kpiOf(u,W.pa),pct=kpi?Math.round(n/kpi*100):0,lpct=pkpi?Math.round(last/pkpi*100):0,hrs=wkAll.reduce((a,x)=>a+x.h,0);
   // streak: working days (Monday to Saturday) in a row with a finished stage, counting back from today
-  const days=new Set(it.filter(x=>x.h>0&&x.d<=end).map(x=>x.d));let streak=0,d=new Date(end+"T00:00:00");if(!days.has(end))d=addDays(d,-1);
+  const days=new Set(it.filter(x=>(x.h>0||x.c)&&x.d<=end).map(x=>x.d));let streak=0,d=new Date(end+"T00:00:00");if(!days.has(end))d=addDays(d,-1);
   for(let i=0;i<60;i++){if(d.getDay()===0||(!days.has(iso(d))&&offOn(u.id,iso(d))>=1)){d=addDays(d,-1);continue}if(days.has(iso(d))){streak++;d=addDays(d,-1)}else break}
   const ws=it.filter(x=>x.d>=WK0&&x.d<=WK6&&x.w>0),speed=ws.length>=2?ws.reduce((a,x)=>a+x.w,0)/ws.length:null;
   return {u,n,kpi,pct,lpct,hrs,streak,speed,st:[]};
@@ -4658,7 +4664,7 @@ function vWorkReport(){
     <span class="cap muted">${esc(fmt(a))} – ${esc(fmt(b))}</span><span class="spacer"></span>${logs.length?`<button class="btn small" data-act="wr-csv">${t("exportCsv")}</button><button class="btn small" data-act="wr-pdf">${t("exportPdf")}</button>`:""}</div>`;
   if(w.mode==="person"){
     if(!w.who)return head+`<p class="empty">${t("wrPickPerson")}</p>`;
-    const mine=logs.slice().sort((x,y)=>(y.at||y.day).localeCompare(x.at||x.day)),tot=mine.reduce((s,l)=>s+l.hours,0),wh=mine.filter(l=>l.hours>0);
+    const mine=logs.slice().sort((x,y)=>(y.at||y.day).localeCompare(x.at||x.day)),tot=mine.reduce((s,l)=>s+l.hours,0),wh=mine.filter(l=>!l.part&&(l.hours>0||l.cont));
     const tile=(l,v)=>`<section class="kpi"><span class="lab muted">${l}</span><div class="row"><span class="big num">${v}</span></div></section>`;
     return head+`<div class="tiles">${tile(t("colHours"),wrH(tot))}${tile(t("wrStagesDone"),wh.length)}${tile(t("wrAvg"),wh.length?wrH(tot/wh.length):"–")}${tile(t("colTasks"),new Set(mine.map(l=>l.task)).size)}</div>
      ${mine.length?`<div class="ctable-wrap"><table class="ctable"><thead><tr><th scope="col">${t("wrDate")}</th><th scope="col">${t("wrTask")}</th><th scope="col">${t("wrStage")}</th><th scope="col" class="num">${t("colHours")}</th><th scope="col" class="num">${t("wrInStage")}</th><th scope="col">${t("wrNote")}</th></tr></thead>
@@ -4833,8 +4839,8 @@ const mustReport=u=>u&&u.active&&u.role!=="admin";
 /* the same numbers the server saves when the report is sent: one row per finished stage with hours */
 function buildReport(uid,wk){
   const end=wkEnd(wk),u=U(uid),open=tasks.filter(k=>isOn(k,uid)&&k.status!=="done");
-  const items=wlogs.filter(l=>l.user===uid&&l.hours>0&&l.day>=wk&&l.day<=end).sort((a,b)=>(a.day+a.at).localeCompare(b.day+b.at))
-    .map(l=>({title:l.title||"",stage:nm(ST(l.stage))||"",client:l.client||"",est:0,spent:l.hours,doneAt:l.day,note:l.note||""}));
+  const items=wlogs.filter(l=>l.user===uid&&(l.hours>0||l.cont)&&l.day>=wk&&l.day<=end).sort((a,b)=>(a.day+a.at).localeCompare(b.day+b.at))
+    .map(l=>({title:l.title||"",stage:nm(ST(l.stage))||"",client:l.client||"",est:0,spent:l.hours,doneAt:l.day,note:l.note||"",nokpi:l.nokpi||l.part||undefined,part:l.part||undefined}));
   return {v:2,items,kpi:u?kpiOf(u,wk):0,cap:u?capOf(u,wk):44,off:u?offDays(uid,wk):0,open:open.length,overdue:open.filter(k=>k.due&&k.due<TODAY).length};
 }
 const isV2=sn=>!!sn&&(sn.v===2||(sn.items||[]).some(x=>"stage" in x));
@@ -4853,8 +4859,8 @@ function reportBody(sn,wk){
    ${days.length?`<section class="card"><h2>${t("byDay")}</h2><div class="rpdays">${days.map(x=>{const i=(new Date(x.d+"T00:00:00").getDay()+6)%7;
      return `<div class="rpday ${x.h?"":"zero"}"><span class="rpbar"><i style="height:${x.h/dmax*100}%"></i></span><b class="num">${r2(x.h)}</b><span class="cap muted">${dn[i]} ${+x.d.slice(8)}</span></div>`}).join("")}</div></section>`:""}
    <section class="card"><h2>${t("byClient")}</h2>${rows.length?rows.map(([c,v])=>`<div class="crow"><span>${esc(cn(c)||t("noClientLbl"))}</span><span class="bar hbar"><i style="width:${v/max*100}%"></i></span><span class="num">${fh(v)}</span></div>`).join(""):`<p class="muted">${t("noStagesWk")}</p>`}</section>
-   <section class="card"><h2>${t("doneStages")}</h2>${n?`<div class="tblwrap"><table class="rtbl"><thead><tr><th>${t("rDate")}</th><th>${t("rTask")}</th><th>${t("rStage")}</th><th>${t("rClient")}</th><th class="r">${t("rHoursC")}</th></tr></thead>
-    <tbody>${sn.items.map(x=>`<tr><td class="num" style="white-space:nowrap">${fmt(x.doneAt)}</td><td>${esc(x.title)}${x.note?`<br><span class="cap muted">${esc(x.note)}</span>`:""}</td><td>${esc(x.stage||"–")}</td><td>${x.client?esc(cn(x.client)):"–"}</td><td class="r num">${fh(x.spent)}</td></tr>`).join("")}</tbody>
+   <section class="card"><h2>${t("doneStages")}</h2>${sn.items.length?`<div class="tblwrap"><table class="rtbl"><thead><tr><th>${t("rDate")}</th><th>${t("rTask")}</th><th>${t("rStage")}</th><th>${t("rClient")}</th><th class="r">${t("rHoursC")}</th></tr></thead>
+    <tbody>${sn.items.map(x=>`<tr><td class="num" style="white-space:nowrap">${fmt(x.doneAt)}</td><td>${esc(x.title)}${x.note?`<br><span class="cap muted">${esc(x.note)}</span>`:""}</td><td>${esc(x.stage||"–")}${x.part?` <span class="cap muted">(${t("dlTag")})</span>`:""}</td><td>${x.client?esc(cn(x.client)):"–"}</td><td class="r num">${fh(x.spent)}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td colspan="4">${t("total")}</td><td class="r num">${fh(r2(h))}</td></tr></tfoot></table></div>
     <div class="rlist">${sn.items.map(x=>`<div><b>${esc(x.title)}</b>${x.stage?` · ${esc(x.stage)}`:""}<br><span class="cap muted num">${fmt(x.doneAt)}${x.client?" · "+esc(cn(x.client)):""} · ${fh(x.spent)}</span>${x.note?`<br><span class="cap muted">${esc(x.note)}</span>`:""}</div>`).join("")}
      <div><b>${t("total")}</b>: <span class="num">${fh(r2(h))}</span></div></div>`:`<p class="muted">${t("noStagesWk")}</p>`}</section>
@@ -4863,7 +4869,7 @@ function reportBody(sn,wk){
 /* PDF page: the old layout for old reports, a stage table for new ones */
 function pdfPage(uid,wk,r,sn){
   if(!isV2(sn))return pdfPageV1(uid,wk,r,sn);
-  const conv=Object.assign({},sn,{items:sn.items.map(x=>Object.assign({},x,{title:x.title+(x.stage?" · "+x.stage:""),client:x.client&&clients.some(c=>c.id===x.client)?x.client:"",est:x.spent}))});
+  const conv=Object.assign({},sn,{items:sn.items.map(x=>Object.assign({},x,{title:x.title+(x.stage?" · "+x.stage:"")+(x.part?" ("+t("dlTag")+")":""),client:x.client&&clients.some(c=>c.id===x.client)?x.client:"",est:x.spent}))});
   return pdfPageV1(uid,wk,r,conv);
 }
 
@@ -7764,6 +7770,103 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dat
 
 /* the menu shows how many invoices are overdue */
 {const _nb=navBadge;navBadge=function(v){return v==="money"?invoices.filter(x=>ivDaysLate(x)).length:_nb(v)}}
+
+/* ---------- Save today's work ----------
+   A stage that takes more than one day: each person saves the hours of each day while the task stays where it is.
+   The hours count on that day; KPI still counts once, when the stage is finished. The percent is only for seeing progress. */
+Object.assign(T.en,{dlBtn:"Save today's work",dlT:"Save work: {a}",dlHelp:"The task stays on this stage. Press Finish when it's done.",dlHours:"Hours worked",dlDay:"Day",
+  dlPct:"How far along? (optional)",dlTag:"in progress",dlSaved:"Saved {a}",dlSavedSo:"Already saved: {a}. Add only the hours since then (0 if none).",dlLast:"Hours not saved yet",
+  dlCard:"Save today's work",dlCardH:"Fill the tasks you worked on today.",dlNone:"Enter hours for at least one task.",dlSavedN:"Saved today's work for {a} tasks",dlProg:"Progress {a}%"});
+Object.assign(T.km,{dlBtn:"រក្សាទុកការងារថ្ងៃនេះ",dlT:"រក្សាទុកការងារ៖ {a}",dlHelp:"ភារកិច្ចនៅដំណាក់កាលនេះដដែល។ ចុច បញ្ចប់ ពេលធ្វើរួច។",dlHours:"ម៉ោងបានធ្វើ",dlDay:"ថ្ងៃ",
+  dlPct:"ធ្វើបានប៉ុន្មានហើយ? (ស្រេចចិត្ត)",dlTag:"កំពុងធ្វើ",dlSaved:"បានរក្សាទុក {a}",dlSavedSo:"បានរក្សាទុករួចហើយ៖ {a}។ បញ្ចូលតែម៉ោងបន្ទាប់ពីនោះ (0 បើគ្មាន)។",dlLast:"ម៉ោងមិនទាន់រក្សាទុក",
+  dlCard:"រក្សាទុកការងារថ្ងៃនេះ",dlCardH:"បំពេញភារកិច្ចដែលអ្នកបានធ្វើថ្ងៃនេះ។",dlNone:"សូមបញ្ចូលម៉ោងយ៉ាងហោចណាស់មួយភារកិច្ច។",dlSavedN:"បានរក្សាទុកការងារថ្ងៃនេះ {a} ភារកិច្ច",dlProg:"វឌ្ឍនភាព {a}%"});
+BLOCKING.push("daylog");
+S.dlPick={};
+
+/* daily saves of the task's stage that no Finish has closed yet */
+function dlOpen(k){
+  const l=wlogs.filter(x=>x.task===k.id&&x.stage===k.stage),since=l.filter(x=>!x.part).reduce((a,x)=>x.created>a?x.created:a,"");
+  return l.filter(x=>x.part&&x.created>since);
+}
+function dlSaved(k){const o={};dlOpen(k).forEach(l=>{o[l.user]=(o[l.user]||0)+l.hours});return o}
+function dlSavedNote(k){const o=dlSaved(k),ids=Object.keys(o);if(!ids.length)return "";
+  const txt=ids.length===1&&ids[0]===S.me?fmtH(o[S.me]):ids.map(id=>(U(id)||{name:"?"}).name+" "+fmtH(o[id])).join(", ");
+  return `<p class="note-hint">${fill(t("dlSavedSo"),esc(txt))}</p>`}
+const dlPctOf=k=>{const l=dlOpen(k).filter(x=>x.pct).sort((a,b)=>(a.day+a.created).localeCompare(b.day+b.created));return l.length?l[l.length-1].pct:0};
+const dlMine=(k,day)=>dlOpen(k).find(l=>l.user===S.me&&l.day===day)||null;
+const canDayLog=k=>!!k&&k.status!=="done"&&isOn(k,S.me)&&!!ST(k.stage)&&!!nextStageOf(k)&&hoursMode(ST(k.stage),k.type)!=="none";
+const dlPctBtns=(id,cur)=>`<div class="tabs" role="group" aria-label="${t("dlPct")}">${[25,50,75].map(p=>`<button type="button" data-act="dl-pct" data-id="${id}" data-v="${p}" aria-pressed="${cur===p}">${p}%</button>`).join("")}</div>`;
+const dlPicked=(k,l)=>S.dlPick[k.id]!==undefined?S.dlPick[k.id]:(l?l.pct:0);
+
+/* in the task window, under the Finish button */
+{const _sb=stageBlock;stageBlock=function(k){let h=_sb.apply(this,arguments);const p=dlPctOf(k);
+  if(p&&k.status!=="done")h=h.replace('<ol class="timeline">',`<div class="dlprog"><span class="cap muted">${fill(t("dlProg"),p)}</span><span class="bar"><i style="width:${p}%"></i></span></div><ol class="timeline">`);
+  if(canDayLog(k))h=h.replace("</section>",`<button type="button" class="btn dlbtn" data-act="dl-open" data-id="${k.id}">💾 ${t("dlBtn")}</button></section>`);
+  return h}}
+
+function dDayLog(){
+  const k=tasks.find(x=>x.id===S.dlg.id);if(!k||!canDayLog(k))return `<button class="btn" data-act="close">${t("close")}</button>`;
+  const day=S.dlg.day||TODAY,l=dlMine(k,day),tm=k.timer&&k.timer.s===k.stage&&k.timer.u===S.me&&k.timer.at?k.timer:null;
+  const def=l?l.hours:(tm&&day===TODAY&&Date.now()-tm.at<16*3600000?Math.max(0.25,Math.round((Date.now()-tm.at)/900000)/4):"");
+  return `<h2>${fill(t("dlT"),esc(nm(ST(k.stage))))}</h2><p><b>${esc(k.title)}</b><br><span class="cap muted">${t("dlHelp")}</span></p>
+   <form data-form="daylog" class="stack" novalidate>
+   <label class="f">${t("dlDay")}<input type="date" id="dl-day" min="${minWorkDay()}" max="${TODAY}" value="${day}"></label>
+   <label class="f">${t("dlHours")}<input type="number" id="dl-h" min="0" max="24" step="0.25" inputmode="decimal" value="${def}"></label>
+   <div class="tabs">${[0.5,1,2,3,4].map(h=>`<button type="button" data-act="dl-h" data-h="${h}">${fh(h)}</button>`).join("")}</div>
+   <div class="f"><span class="lab">${t("dlPct")}</span>${dlPctBtns(k.id,dlPicked(k,l))}</div>
+   <label class="f">${t("noteQ")}<input type="text" id="dl-note" maxlength="300" autocomplete="off" value="${esc(l?l.note:"")}"></label>
+   <p class="err" id="dl-err" role="alert" hidden></p>
+   <div class="acts"><button type="button" class="btn" data-act="dl-cancel">${t("cancel")}</button><button class="btn primary">${t("saveT")}</button></div></form>`;
+}
+
+/* My day: every task with hours to save, one button */
+{const _md=vMyDay;vMyDay=function(){const h=_md.apply(this,arguments);
+  const list=tasks.filter(canDayLog).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));if(!list.length)return h;
+  const card=`<section class="card dlcard"><h2>💾 ${t("dlCard")}</h2><p class="cap muted">${t("dlCardH")}</p>
+   <form data-form="daylogs" class="stack" novalidate>${list.map(k=>{const l=dlMine(k,TODAY);
+     return `<div class="dlrow" data-dl="${k.id}"><div class="dlname"><button type="button" class="linkbtn" data-act="open" data-id="${k.id}">${esc(k.title)}</button><span class="cap muted">${esc(nm(ST(k.stage)))}${l?" · ✓ "+fill(t("dlSaved"),fmtH(l.hours)):""}</span></div>
+      <input type="number" id="dlh-${k.id}" min="0" max="24" step="0.25" inputmode="decimal" value="${l?l.hours:""}" placeholder="h" aria-label="${t("dlHours")}: ${esc(k.title)}">
+      ${dlPctBtns(k.id,dlPicked(k,l))}
+      <input type="text" id="dln-${k.id}" maxlength="300" autocomplete="off" value="${esc(l?l.note:"")}" placeholder="${t("noteQ")}" aria-label="${t("noteQ")}: ${esc(k.title)}"></div>`}).join("")}
+    <p class="err" id="dls-err" role="alert" hidden></p><button class="btn primary" style="align-self:flex-start">${t("saveT")}</button></form></section>`;
+  return h.replace('<div class="mdgrid">',card+'<div class="mdgrid">')}}
+
+const dlSend=body=>pb.send("/api/pc/daylog",{method:"POST",body});
+const dlErr=(id,m)=>{const el=document.getElementById(id);if(el){el.textContent=m;el.hidden=!m}};
+const dlMsg=e=>(e&&e.response&&e.response.message)||(e&&e.message)||t("error");
+async function dlSaveOne(){
+  const id=S.dlg.id,k=tasks.find(x=>x.id===id),h=parseFloat(val("dl-h")),day=val("dl-day")||TODAY;
+  if(!(h>0&&h<=24)){dlErr("dl-err",t("hoursNeed"));return}
+  if(day>TODAY||day<minWorkDay()){dlErr("dl-err",fill(t("finDayBad"),isTaskMgr(me())?60:7));return}
+  const btn=document.querySelector('[data-form="daylog"] .primary');if(btn)btn.disabled=true;
+  try{await dlSend({task:id,hours:h,day,pct:dlPicked(k,dlMine(k,day)),note:val("dl-note")});
+    delete S.dlPick[id];S.dlg=S.dlg.back?{type:"task",id}:null;await loadAll();render();toast(fill(t("dlSaved"),fmtH(h)))}
+  catch(e){if(btn)btn.disabled=false;dlErr("dl-err",dlMsg(e))}
+}
+async function dlSaveAll(){
+  const rows=[];
+  for(const el of document.querySelectorAll("[data-dl]")){const id=el.dataset.dl,k=tasks.find(x=>x.id===id),raw=val("dlh-"+id);if(!k||raw==="")continue;
+    const h=parseFloat(raw),l=dlMine(k,TODAY),pct=dlPicked(k,l),note=val("dln-"+id);
+    if(!(h>0&&h<=24)){dlErr("dls-err",k.title+": "+t("hoursNeed"));return}
+    if(!l||l.hours!==h||l.pct!==pct||l.note!==note)rows.push({task:id,hours:h,pct,note,day:TODAY})}
+  if(!rows.length){dlErr("dls-err",t("dlNone"));return}
+  const btn=document.querySelector('[data-form="daylogs"] .primary');if(btn)btn.disabled=true;dlErr("dls-err","");
+  let n=0,bad="";
+  for(const r of rows){try{await dlSend(r);delete S.dlPick[r.task];n++}catch(e){bad=dlMsg(e)}}
+  document.activeElement&&document.activeElement.blur();
+  await loadAll();render();toast(bad||fill(t("dlSavedN"),n));
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(!["dl-open","dl-pct","dl-h","dl-cancel"].includes(a))return;e.preventDefault();e.stopImmediatePropagation();
+  if(a==="dl-open"){delete S.dlPick[b.dataset.id];S.dlg={type:"daylog",id:b.dataset.id,day:TODAY,back:!!(S.dlg&&S.dlg.type==="task")};render();document.getElementById("dl-h")?.focus()}
+  /* press again to take the percent off; no re-render, so typed hours stay */
+  if(a==="dl-pct"){const on=b.getAttribute("aria-pressed")!=="true";b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",on&&x===b));S.dlPick[b.dataset.id]=on?+b.dataset.v:0}
+  if(a==="dl-h"){const i=document.getElementById("dl-h");if(i)i.value=b.dataset.h}
+  if(a==="dl-cancel"){S.dlg=S.dlg.back?{type:"task",id:S.dlg.id}:null;render()}
+},true);
+document.addEventListener("change",e=>{if(e.target.id==="dl-day"&&S.dlg&&S.dlg.type==="daylog"){e.stopImmediatePropagation();S.dlg.day=e.target.value||TODAY;delete S.dlPick[S.dlg.id];render()}},true);
+document.addEventListener("submit",e=>{const f=e.target.dataset&&e.target.dataset.form;if(f!=="daylog"&&f!=="daylogs")return;e.preventDefault();e.stopImmediatePropagation();
+  if(f==="daylog")dlSaveOne();else dlSaveAll()},true);
 
 /* ---------- Don't lose typing: clicking outside a form or pressing Escape asks first ----------
    A form counts as changed once something is typed or picked in it. Fields that save on their own

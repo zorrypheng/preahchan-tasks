@@ -914,3 +914,9 @@ details.more>summary::-webkit-details-marker{display:none}
 .ivdebt{align-items:center}
 .ivpay{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line,#e3ddcf);padding:6px 0}
 .ivpay .cap{flex:1;min-width:140px;overflow-wrap:anywhere}
+/* save today's work */
+.dlprog{display:flex;align-items:center;gap:10px}.dlprog .bar{flex:1}
+.dlbtn{align-self:flex-start}
+.dlrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#e3ddcf)}
+.dlname{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.dlname .linkbtn{text-align:left}
+@media (max-width:760px){.dlrow{grid-template-columns:minmax(0,1fr) 90px}.dlrow .tabs,.dlrow input[type=text]{grid-column:1/-1}}

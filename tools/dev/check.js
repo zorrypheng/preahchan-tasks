@@ -6,6 +6,7 @@
 // 10 monthly report client link: who can make or read it, what the client sees, update and stop
 // 11 client rating after approving through a link
 // 12 invoices: only admins and managers; payments add up; who hasn't paid
+// 13 save today's work: hours count on the day worked, KPI once at Finish, percent is not KPI
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
@@ -203,4 +204,39 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   await A.evaluate(async id=>{await pb.send("/api/pc/invoice",{method:"POST",body:{action:"delete",id}})},made.id);
   await M.evaluate(c=>{S.view="client";S.cid=c;S.ctab="money";S.dlg=null;render()},cid);await M.waitForTimeout(500);
   ok(!M.errs.length&&!P.errs.length&&!A.errs.length,'no errors with invoices '+[...M.errs,...P.errs,...A.errs].slice(0,2).join(' | '));for(const p of [M,P,A])await p.close()}
+ // 13 save today's work
+ {const A=await login(br,'staffa'),O=await login(br,'staffb',{width:390,height:844});
+  const d=await A.evaluate(async()=>{const tt=ttypes.find(x=>(x.statuses||[]).length>=5),stage=tt.statuses[2];
+    const mk=async n=>(await pb.collection("tasks").create({title:n+" "+Date.now(),assignee:S.me,creator:S.me,type:tt.id,stage,status:"todo",due:TODAY,priority:"normal"})).id;
+    const ids=[await mk("Check daily A"),await mk("Check daily B")];await loadAll();
+    return {ids,stage,before:{n:doneWeek(S.me).length,h:hoursWeek(S.me)},old:iso(addDays(new Date(TODAY+"T00:00:00"),-2))}});
+  const [a,b]=d.ids;
+  // task window: save two days ago, then check the task stays and KPI doesn't move
+  await A.evaluate(id=>{S.view="tasks";S.dlg={type:"task",id};render()},a);await A.click(`[data-act="dl-open"][data-id="${a}"]`);
+  await A.fill('#dl-day',d.old);await A.dispatchEvent('#dl-day','change');await A.fill('#dl-h','5');await A.click('.dlg [data-act="dl-pct"][data-v="50"]');await A.fill('#dl-note','rough cut');
+  await A.click('[data-form="daylog"] .primary');await A.waitForTimeout(2500);
+  const one=await A.evaluate(([id,old])=>{const k=tasks.find(x=>x.id===id),l=wlogs.filter(x=>x.task===id);return {stage:k.stage,n:l.length,day:l[0]&&l[0].day===old,h:l[0]&&l[0].hours,pct:l[0]&&l[0].pct,kpi:doneWeek(S.me).length,bar:!!document.querySelector('.dlprog')}},[a,d.old]);
+  ok(one.stage===d.stage&&one.n===1&&one.day&&one.h===5&&one.pct===50&&one.kpi===d.before.n&&one.bar,'a daily save counts on that day, the task stays, no KPI yet '+JSON.stringify(one));
+  // My day: two tasks, one button; saving again the same day replaces
+  await A.evaluate(()=>{S.dlg=null;S.view="myday";render()});await A.fill('#dlh-'+a,'1');await A.fill('#dlh-'+b,'3');await A.click(`[data-dl="${b}"] [data-act="dl-pct"][data-v="25"]`);
+  await A.click('[data-form="daylogs"] .primary');await A.waitForTimeout(2500);await A.fill('#dlh-'+a,'1.5');await A.click('[data-form="daylogs"] .primary');await A.waitForTimeout(2500);
+  const two=await A.evaluate(([a,b])=>({a:wlogs.filter(x=>x.task===a).map(x=>x.hours).sort(),b:wlogs.filter(x=>x.task===b).map(x=>[x.hours,x.pct])}),[a,b]);
+  ok(JSON.stringify(two)===JSON.stringify({a:[1.5,5],b:[[3,25]]}),'My day saves several tasks; saving again the same day replaces '+JSON.stringify(two));
+  const no=await O.evaluate(async id=>{try{await pb.send("/api/pc/daylog",{method:"POST",body:{task:id,hours:1}});return false}catch(e){return true}},a);
+  ok(no,'someone not on the stage cannot save hours on it');
+  // Finish: 0 more hours is fine after saves; counts once for KPI
+  await A.evaluate(id=>{S.dlg={type:"finish",id};render()},a);await A.waitForTimeout(300);
+  const form=await A.evaluate(()=>({h:document.getElementById('fin-h').value,note:document.querySelector('.dlg .note-hint').textContent}));
+  ok(form.h===""&&form.note.includes("6.5"),'Finish shows what is already saved and asks only for the rest '+JSON.stringify(form));
+  await A.evaluate(()=>{const s=document.getElementById('fin-to');if(s)s.value=[...s.options].find(o=>o.value).value;document.querySelector('[data-form="finish"] .primary').click()});await A.waitForTimeout(2500);
+  const fin=await A.evaluate(async([a,d])=>{const k=tasks.find(x=>x.id===a),r=buildReport(S.me,WK0),mine=r.items.filter(x=>x.title===k.title);
+    const board=await pb.send("/api/pc/board",{query:{from:d.old,to:TODAY}});const srv=(await pb.collection("reports").create({user:S.me,week:WK0,status:"pending",snap:{}})).snap;
+    return {moved:k.stage!==d.stage,kpi:doneWeek(S.me).length-d.before.n,h:Math.round((hoursWeek(S.me)-d.before.h)*100)/100,rep:mine.filter(x=>!x.nokpi).length,
+      srvRep:srv.items.filter(x=>x.title===k.title&&!x.nokpi).length,cont:board[S.me].filter(x=>x.c).length>0,old:d.old>=WK0}},[a,d]);
+  ok(fin.moved&&fin.kpi===1&&fin.rep===1&&fin.srvRep===1&&fin.cont&&fin.h===(fin.old?9.5:4.5),'Finish with 0 more hours: KPI +1 only, hours split by day '+JSON.stringify(fin));
+  const req=await A.evaluate(async()=>{const r=await pb.collection("tasks").create({title:"Check no save "+Date.now(),assignee:S.me,creator:S.me,type:ttypes.find(x=>(x.statuses||[]).length>=5).id,stage:ttypes.find(x=>(x.statuses||[]).length>=5).statuses[2],status:"todo",due:TODAY,priority:"normal"});
+    try{await pb.send("/api/pc/finish",{method:"POST",body:{task:r.id,hours:0,to:S.me}});return "allowed"}catch(e){return "refused"}finally{await loadAll()}});
+  ok(req==="refused",'without any saved hours, Finish still asks for hours');
+  await A.evaluate(()=>{S.dlg=null;S.view="myday";render()});await A.waitForTimeout(400);await A.screenshot({path:D+'/myday.png',fullPage:true});
+  await O.evaluate(()=>{S.view="myday";render()});ok(!A.errs.length&&!O.errs.length,'no errors saving work '+[...A.errs,...O.errs].slice(0,2).join(' | '));await A.close();await O.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

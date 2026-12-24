@@ -196,7 +196,7 @@ onRecordUpdateRequest((e) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today || d < pc.addDays(today, -pc.backDays(user))) throw new BadRequestError("Pick a day from the last " + pc.backDays(user) + " days, not in the future.")
   }
   // the round and the KPI flag are set by the server
-  if (role !== "admin") { e.record.set("rev", o.getInt("rev")); e.record.set("nokpi", o.getBool("nokpi")) }
+  if (role !== "admin") { e.record.set("rev", o.getInt("rev")); e.record.set("nokpi", o.getBool("nokpi")); e.record.set("part", o.getBool("part")); e.record.set("cont", o.getBool("cont")) }
   const h = e.record.getFloat("hours")
   if (h < 0 || h > 24) throw new BadRequestError("Hours must be between 0 and 24.")
   e.next()
@@ -308,6 +308,17 @@ routerAdd("POST", "/api/pc/finish", (e) => {
   try { task = e.app.findRecordById("tasks", String(body.task || "")) } catch (err) { throw new NotFoundError("Task not found.") }
   pc.setActor(actor.id)
   try { return e.json(200, pc.finishStage(e.app, actor, task, { hours: body.hours, note: body.note, to: body.to, toList: body.toList, people: body.people, day: body.day, link: body.link })) } finally { pc.setActor("") }
+}, $apis.requireAuth("users"))
+
+// Save today's work: hours for a stage that isn't finished yet
+routerAdd("POST", "/api/pc/daylog", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const body = e.requestInfo().body || {}
+  const actor = e.app.findRecordById("users", e.auth.id)
+  let task
+  try { task = e.app.findRecordById("tasks", String(body.task || "")) } catch (err) { throw new NotFoundError("Task not found.") }
+  pc.setActor(actor.id)
+  try { return e.json(200, pc.dayLog(e.app, actor, task, body)) } finally { pc.setActor("") }
 }, $apis.requireAuth("users"))
 
 // Invoices and payments (admins and managers only; pb_hooks/lib/inv.js checks the role)

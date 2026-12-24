@@ -39,7 +39,7 @@ const TEXT = {
     shootUnsched: "⚠️ <b>Not scheduled yet:</b>", shootAdded: "➕ New shoot: <b>{t}</b> · {w}", shootMoved: "🔄 Shoot changed: <b>{t}</b> → {w}", shootRemoved: "❌ Shoot removed: <b>{t}</b> (was {w})",
     shootTomorrow: "🎬 Tomorrow {time} shoot: <b>{title}</b>{place}{bring}", shootToday: "🎬 Shoots today:", groupOk: "✅ This group is connected. The shooting schedule will be posted here every Sunday at 18:00.", groupBad: "That code is wrong or has expired. Make a new one in Settings → Telegram group.", postToday: "📣 Post today: <b>{title}</b> · {time} · {pf}", teamlog: "{by} finished {s} for the team on <b>{title}</b> · you: {h} h. If that's wrong, fix it in the app today.", teamSame: "Everyone on this stage gets the same hours.", badDay: "Pick a day from the last {n} days, not in the future.", docedit: "✏️ {name} edited the description of <b>{title}</b> through the shared link.", auto: "⚙️ {rule}: <b>{title}</b>", apNeed: "Choose at least one file or write a message.", ap_view: "👀 The client opened the approval link for <b>{title}</b>.", ap_ok: "✅ {name} approved <b>{title}</b> through the link.{fail}", ap_changes: "🔁 {name} asked for changes on <b>{title}</b>: {comment}{fail}", ap_rate: "⭐ {name} rated <b>{title}</b>: {comment}", ap_fail: " It couldn't move on by itself; please do it in the app.", rev: "🔁 Revision {n} for <b>{title}</b> ({s}, due {due}): {note}", revover: "⚠️ <b>{title}</b>: revision {n} is over the {lim} included for {client}. Charge or free? Decide in the task.", revNotReview: "Only a review stage can send a task back for changes.", revNote: "Write what needs to change.", revStage: "Pick an earlier stage to send it back to.", revWhyFree: "Write why this round is free.", prop_view1: "👀 <b>{client}</b> opened your proposal for the first time.", prop_view: "👀 <b>{client}</b> opened the proposal again ({n} views).", prop_accept: "🎉 <b>{client}</b> accepted the proposal! Signed by {name}{pkg}.", prop_ask: "💬 {name} (<b>{client}</b>) about the proposal: {msg}", prop_follow: "⏰ <b>{client}</b> last opened the proposal on {day} and hasn't answered. Time to follow up.", prop_unopened: "⏰ <b>{client}</b> hasn't opened the proposal sent on {day}. Check that they received the link.", prop_expired: "⌛ The proposal for <b>{client}</b> has expired. Make a new link if they are still interested.", hbook: "📘 {by} updated the handbook ({title}). Please read it in the app and confirm.", backupdue: "💾 Time for the weekly backup: open the app → Backup → Download spreadsheet.", sbask: "🎞 {by} asks you to approve the storyboard of <b>{title}</b>.", cpask: "✍️ {by} asks you to approve the captions / script of <b>{title}</b>.", cpok: "✅ {by} approved a caption / script of <b>{title}</b>.", sbok: "✅ {by} approved the storyboard of <b>{title}</b>.", shotsMust: "{n} must-have shots are not marked Shot or Skipped yet (in the task, under Shot list). A manager can finish anyway.", shotsLine: "{n} shots", shotsMustL: "must-have: {a}", gearmiss: "🎒 {by} checked in the equipment of <b>{title}</b>. Not right: {items}", gearback: "🎒 Please check in the equipment you took for <b>{title}</b>: in the task, under Equipment → Check in.", gearlate: "🎒 Equipment for <b>{title}</b> is still out ({by}). The shoot was {day}.", gearOut: "Check in the equipment first (in the task, under Equipment). A manager can finish anyway.", gearIsOut: "The equipment is out. Check it in first.", gearNotOut: "This equipment is not checked out.", gearWhoIn: "Only the person who checked it out, or a manager, can check it in.", gearNone: "Tick at least one item.", gearBadItem: "An item on the list no longer exists. Open the list again.", gearPendingItem: "An item on the list is still waiting for approval. Remove it or ask a manager to approve it.", gearReqWait: "This item is still waiting for approval.", gearReqSame: "That is already the number we have.", gearReqNone: "There is nothing to approve.", gearreq: "🎒 {by} asks to add <b>{name}</b> ×{qty}{note}. Approve it in Equipment.", gearreqmore: "🎒 {by} asks for more <b>{name}</b>: {from} → {qty}{note}. Approve it in Equipment.", gearok: "✅ {by} approved <b>{name}</b> ({qty}).", gearno: "❌ {by} didn't approve <b>{name}</b>{note}.", projectsH: "Your projects:", lateN: "{n} overdue", finish: "Finish: {s}", turn: "{by} finished {prev}. Your turn: <b>{title}</b> · {s}\nDue {due}",
     pickInApp: "Open the app to choose who does the next stage.", finishedStage: "Finished {s} · {h} h logged", finishedRec: "Finished {s}",
-    nudge: "Today you logged {h} h across {n} stages.", nudgeNone: "You haven't logged any hours today. Anything missing?", nudgeOk: "Thanks! Anything missing? You can still log it in the app.",
+    nudgeSave: "Worked on these today? Save your hours in My day:", nudge: "Today you logged {h} h across {n} stages.", nudgeNone: "You haven't logged any hours today. Anything missing?", nudgeOk: "Thanks! Anything missing? You can still log it in the app.",
     hoursNeeded: "Enter the hours you spent.", nextNeeded: "Choose who does the next stage.", notYours: "Only the person on this stage, or a manager, can finish it.",
     next: "Next: {s}", movedTo: "Moved to {s}", cantMove: "Your position can't move tasks to {s}.", lastStep: "This task is already at its last status.",
     linkNeeded: "Add the link to the published post before this task leaves {s}.", linkBad: "That is not a web link. Paste the address of the post (it starts with https://).", linkInApp: "Open the app and add the link to the published post to finish this stage.",
@@ -80,7 +80,7 @@ const TEXT = {
     shootUnsched: "⚠️ <b>មិនទាន់កំណត់ថ្ងៃ៖</b>", shootAdded: "➕ ការថតថ្មី៖ <b>{t}</b> · {w}", shootMoved: "🔄 ផ្លាស់ប្តូរការថត៖ <b>{t}</b> → {w}", shootRemoved: "❌ លុបការថត៖ <b>{t}</b> (ពីមុន {w})",
     shootTomorrow: "🎬 ថ្ងៃស្អែក {time} ថត៖ <b>{title}</b>{place}{bring}", shootToday: "🎬 ការថតថ្ងៃនេះ៖", groupOk: "✅ ក្រុមនេះបានភ្ជាប់។ កាលវិភាគថតនឹងផ្ញើនៅទីនេះរៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង 18:00។", groupBad: "លេខកូដខុស ឬផុតកំណត់។ បង្កើតថ្មីនៅ ការកំណត់ → ក្រុម Telegram។", postToday: "📣 ប៉ុស្តិ៍ថ្ងៃនេះ៖ <b>{title}</b> · {time} · {pf}", teamlog: "{by} បានបញ្ចប់ {s} ជំនួសក្រុមលើ <b>{title}</b> · អ្នក៖ {h} ម៉ោង។ បើខុស សូមកែក្នុងកម្មវិធីថ្ងៃនេះ។", teamSame: "អ្នកទាំងអស់ក្នុងដំណាក់កាលនេះទទួលម៉ោងដូចគ្នា។", badDay: "សូមជ្រើសថ្ងៃក្នុងរយៈ {n} ថ្ងៃចុងក្រោយ មិនមែនថ្ងៃអនាគតទេ។", docedit: "✏️ {name} បានកែការពិពណ៌នានៃ <b>{title}</b> តាមតំណដែលបានចែករំលែក។", auto: "⚙️ {rule}៖ <b>{title}</b>", apNeed: "សូមជ្រើសឯកសារយ៉ាងហោចណាស់មួយ ឬសរសេរសារ។", ap_view: "👀 អតិថិជនបានបើកតំណអនុម័តសម្រាប់ <b>{title}</b>។", ap_ok: "✅ {name} បានអនុម័ត <b>{title}</b> តាមតំណ។{fail}", ap_changes: "🔁 {name} ស្នើឱ្យកែ <b>{title}</b>៖ {comment}{fail}", ap_rate: "⭐ {name} បានវាយតម្លៃ <b>{title}</b>៖ {comment}", ap_fail: " វាមិនអាចបន្តដោយខ្លួនឯងបានទេ សូមធ្វើក្នុងកម្មវិធី។", rev: "🔁 ការកែលើកទី {n} សម្រាប់ <b>{title}</b> ({s}, កំណត់ {due})៖ {note}", revover: "⚠️ <b>{title}</b>៖ ការកែលើកទី {n} លើសពី {lim} ដងដែលរួមបញ្ចូលសម្រាប់ {client}។ គិតថ្លៃ ឬឥតគិតថ្លៃ? សម្រេចក្នុងភារកិច្ច។", revNotReview: "មានតែដំណាក់កាលពិនិត្យប៉ុណ្ណោះដែលអាចបញ្ជូនភារកិច្ចត្រឡប់ទៅកែ។", revNote: "សូមសរសេរអ្វីដែលត្រូវកែ។", revStage: "សូមជ្រើសដំណាក់កាលមុនដើម្បីបញ្ជូនត្រឡប់។", revWhyFree: "សូមសរសេរមូលហេតុដែលលើកនេះឥតគិតថ្លៃ។", prop_view1: "👀 <b>{client}</b> បានបើកសំណើរបស់អ្នកជាលើកដំបូង។", prop_view: "👀 <b>{client}</b> បានបើកសំណើម្តងទៀត ({n} ដង)។", prop_accept: "🎉 <b>{client}</b> បានទទួលយកសំណើ! ចុះហត្ថលេខាដោយ {name}{pkg}។", prop_ask: "💬 {name} (<b>{client}</b>) អំពីសំណើ៖ {msg}", prop_follow: "⏰ <b>{client}</b> បានបើកសំណើចុងក្រោយថ្ងៃ {day} ហើយមិនទាន់ឆ្លើយ។ ដល់ពេលតាមដាន។", prop_unopened: "⏰ <b>{client}</b> មិនទាន់បើកសំណើដែលបានផ្ញើថ្ងៃ {day}។ សូមពិនិត្យថាពួកគេបានទទួលតំណ។", prop_expired: "⌛ សំណើសម្រាប់ <b>{client}</b> បានផុតកំណត់។ បង្កើតតំណថ្មី បើពួកគេនៅចាប់អារម្មណ៍។", hbook: "📘 {by} បានកែសៀវភៅណែនាំ ({title})។ សូមអានក្នុងកម្មវិធី ហើយបញ្ជាក់។", backupdue: "💾 ដល់ពេលបម្រុងទុកប្រចាំសប្តាហ៍៖ បើកកម្មវិធី → បម្រុងទុក → ទាញយកសៀវភៅបញ្ជី។", sbask: "🎞 {by} សុំឱ្យអ្នកអនុម័តស្តូរីបតនៃ <b>{title}</b>។", cpask: "✍️ {by} សុំឱ្យអ្នកអនុម័ត caption / ស្គ្រីបនៃ <b>{title}</b>។", cpok: "✅ {by} បានអនុម័ត caption / ស្គ្រីបនៃ <b>{title}</b>។", sbok: "✅ {by} បានអនុម័តស្តូរីបតនៃ <b>{title}</b>។", shotsMust: "ការថតចាំបាច់ {n} មិនទាន់សម្គាល់ថា ថតរួច ឬ រំលង (ក្នុងភារកិច្ច ផ្នែក បញ្ជីការថត)។ អ្នកគ្រប់គ្រងអាចបញ្ចប់ដដែល។", shotsLine: "{n} ការថត", shotsMustL: "ចាំបាច់៖ {a}", gearmiss: "🎒 {by} បានប្រគល់ឧបករណ៍នៃ <b>{title}</b>។ មិនត្រឹមត្រូវ៖ {items}", gearback: "🎒 សូមប្រគល់ឧបករណ៍ដែលអ្នកបានយកសម្រាប់ <b>{title}</b>៖ ក្នុងភារកិច្ច ផ្នែក ឧបករណ៍ → ប្រគល់។", gearlate: "🎒 ឧបករណ៍សម្រាប់ <b>{title}</b> នៅមិនទាន់ប្រគល់ ({by})។ ការថតគឺ {day}។", gearOut: "សូមប្រគល់ឧបករណ៍ជាមុនសិន (ក្នុងភារកិច្ច ផ្នែក ឧបករណ៍)។ អ្នកគ្រប់គ្រងអាចបញ្ចប់ដដែល។", gearIsOut: "ឧបករណ៍កំពុងនៅខាងក្រៅ។ សូមប្រគល់ជាមុនសិន។", gearNotOut: "ឧបករណ៍នេះមិនទាន់បានយកចេញទេ។", gearWhoIn: "មានតែអ្នកដែលបានយកចេញ ឬអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលអាចប្រគល់។", gearNone: "សូមធីកយ៉ាងហោចណាស់មួយ។", gearBadItem: "ឧបករណ៍មួយក្នុងបញ្ជីលែងមានហើយ។ សូមបើកបញ្ជីម្តងទៀត។", gearPendingItem: "ឧបករណ៍មួយក្នុងបញ្ជីកំពុងរង់ចាំការអនុម័ត។ សូមដកវាចេញ ឬសុំអ្នកគ្រប់គ្រងអនុម័ត។", gearReqWait: "ឧបករណ៍នេះកំពុងរង់ចាំការអនុម័ត។", gearReqSame: "នោះជាចំនួនដែលយើងមានស្រាប់។", gearReqNone: "គ្មានអ្វីត្រូវអនុម័តទេ។", gearreq: "🎒 {by} សុំបន្ថែម <b>{name}</b> ×{qty}{note}។ សូមអនុម័តនៅ ឧបករណ៍។", gearreqmore: "🎒 {by} សុំបន្ថែម <b>{name}</b>៖ {from} → {qty}{note}។ សូមអនុម័តនៅ ឧបករណ៍។", gearok: "✅ {by} បានអនុម័ត <b>{name}</b> ({qty})។", gearno: "❌ {by} មិនបានអនុម័ត <b>{name}</b>{note}។", projectsH: "គម្រោងរបស់អ្នក៖", lateN: "ហួសកំណត់ {n}", finish: "បញ្ចប់៖ {s}", turn: "{by} បានបញ្ចប់ {prev}។ វេនរបស់អ្នក៖ <b>{title}</b> · {s}\nកំណត់ {due}",
     pickInApp: "បើកកម្មវិធីដើម្បីជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", finishedStage: "បានបញ្ចប់ {s} · បានកត់ត្រា {h} ម៉ោង", finishedRec: "បានបញ្ចប់ {s}",
-    nudge: "ថ្ងៃនេះអ្នកបានកត់ត្រា {h} ម៉ោង ក្នុង {n} ដំណាក់កាល។", nudgeNone: "ថ្ងៃនេះអ្នកមិនទាន់កត់ត្រាម៉ោងទេ។ មានអ្វីខ្វះទេ?", nudgeOk: "អរគុណ! មានអ្វីខ្វះទេ? អ្នកនៅតែអាចកត់ត្រាក្នុងកម្មវិធី។",
+    nudgeSave: "បានធ្វើការលើភារកិច្ចទាំងនេះថ្ងៃនេះទេ? សូមរក្សាទុកម៉ោងនៅ ថ្ងៃនេះរបស់ខ្ញុំ៖", nudge: "ថ្ងៃនេះអ្នកបានកត់ត្រា {h} ម៉ោង ក្នុង {n} ដំណាក់កាល។", nudgeNone: "ថ្ងៃនេះអ្នកមិនទាន់កត់ត្រាម៉ោងទេ។ មានអ្វីខ្វះទេ?", nudgeOk: "អរគុណ! មានអ្វីខ្វះទេ? អ្នកនៅតែអាចកត់ត្រាក្នុងកម្មវិធី។",
     hoursNeeded: "សូមបញ្ចូលម៉ោងដែលអ្នកបានចំណាយ។", nextNeeded: "សូមជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", notYours: "មានតែអ្នកនៅដំណាក់កាលនេះ ឬអ្នកគ្រប់គ្រងទេ ដែលអាចបញ្ចប់វាបាន។",
     next: "បន្ទាប់៖ {s}", movedTo: "បានផ្លាស់ទៅ {s}", cantMove: "តួនាទីរបស់អ្នកមិនអាចផ្លាស់ភារកិច្ចទៅ {s} បានទេ។", lastStep: "ភារកិច្ចនេះនៅស្ថានភាពចុងក្រោយហើយ។",
     linkNeeded: "សូមបញ្ចូលតំណប៉ុស្តិ៍ដែលបានបង្ហោះ មុនពេលភារកិច្ចចេញពី {s}។", linkBad: "នេះមិនមែនជាតំណគេហទំព័រទេ។ សូមបិទភ្ជាប់អាសយដ្ឋានប៉ុស្តិ៍ (ចាប់ផ្តើមដោយ https://)។", linkInApp: "បើកកម្មវិធី ហើយបញ្ចូលតំណប៉ុស្តិ៍ដែលបានបង្ហោះ ដើម្បីបញ្ចប់ដំណាក់កាលនេះ។",
@@ -153,13 +153,13 @@ module.exports = {
   buildSnap(app, userId, week) {
     const end = this.addDays(week, 6)
     const user = app.findRecordById("users", userId)
-    const logs = app.findRecordsByFilter("work_logs", "user = {:u} && day >= {:a} && day <= {:b} && hours > 0", "day,at", 2000, 0, { u: userId, a: week, b: end })
+    const logs = app.findRecordsByFilter("work_logs", "user = {:u} && day >= {:a} && day <= {:b} && (hours > 0 || cont = true)", "day,at", 2000, 0, { u: userId, a: week, b: end })
     const today = this.ict().date
     const wk = require(`${__hooks}/lib/leave.js`).week(app, user, week)
     const open = app.findRecordsByFilter("tasks", "(assignee = {:u} || helpers ~ {:u}) && status != 'done'", "", 1000, 0, { u: userId })
     return {
       v: 2,
-      items: logs.map((l) => ({ title: l.getString("title"), stage: l.getString("stage") ? this.stageName(app, l.getString("stage"), "en") : "", client: l.getString("client"), est: 0, spent: l.getFloat("hours"), doneAt: l.getString("day"), note: l.getString("note"), nokpi: l.getBool("nokpi") || undefined })),
+      items: logs.map((l) => ({ title: l.getString("title"), stage: l.getString("stage") ? this.stageName(app, l.getString("stage"), "en") : "", client: l.getString("client"), est: 0, spent: l.getFloat("hours"), doneAt: l.getString("day"), note: l.getString("note"), nokpi: l.getBool("nokpi") || l.getBool("part") || undefined, part: l.getBool("part") || undefined })),
       kpi: wk.kpi, cap: wk.cap, off: wk.off,
       open: open.length, overdue: open.filter((k) => k.getString("due") && k.getString("due") < today).length
     }
@@ -383,6 +383,40 @@ module.exports = {
     } catch (e) {}
     return today
   },
+  // daily saves of a stage that no Finish has closed yet
+  openParts(app, taskId, stageId) {
+    const done = app.findRecordsByFilter("work_logs", "task_id = {:t} && stage = {:s} && part = false", "-created", 1, 0, { t: taskId, s: stageId })
+    const since = done.length ? done[0].getString("created") : ""
+    return app.findRecordsByFilter("work_logs", "task_id = {:t} && stage = {:s} && part = true && created > {:c}", "created", 500, 0, { t: taskId, s: stageId, c: since })
+  },
+  // Save today's work: one log per person and day; saving again the same day replaces it. The task doesn't move.
+  dayLog(app, actor, task, opts) {
+    const lang = this.lang(actor), flow = this.taskFlow(app, task)
+    const cur = flow.find((s) => s.id === task.getString("stage"))
+    if (!cur || cur.getBool("done") || task.getString("status") === "done") throw new BadRequestError(this.t(lang, "lastStep"))
+    if ([task.getString("assignee")].concat(task.getStringSlice("helpers")).indexOf(actor.id) < 0) throw new ForbiddenError(this.t(lang, "notYours"))
+    if (this.hoursMode(app, cur, flow) === "none") throw new BadRequestError(this.t(lang, "hoursNeeded"))
+    const h = Math.round((parseFloat(opts.hours) || 0) * 100) / 100
+    if (!(h > 0 && h <= 24)) throw new BadRequestError(this.t(lang, "hoursNeeded"))
+    const pct = [25, 50, 75].indexOf(Number(opts.pct)) >= 0 ? Number(opts.pct) : 0
+    const now = this.ict(), day = this.workDay(app, actor, task, cur, opts.day || now.date)
+    let log = this.openParts(app, task.id, cur.id).find((l) => l.getString("user") === actor.id && l.getString("day") === day)
+    if (log) {
+      if (!this.isMgrRole(actor) && String(log.getString("at")).slice(0, 10) !== now.date) throw new ForbiddenError("You can only change a log on the day it was made. Ask a manager.")
+    } else {
+      log = new Record(app.findCollectionByNameOrId("work_logs"))
+      const rv = jsonOf(task, "rev")
+      if (rv && rv.open && rv.n) { log.set("rev", rv.n); if (rv.reason === "ours" && cur.id !== rv.from) log.set("nokpi", true) }
+      log.set("part", true); log.set("task", task.id); log.set("task_id", task.id); log.set("stage", cur.id)
+      log.set("user", actor.id); log.set("by", actor.id); log.set("day", day); log.set("at", now.stamp)
+    }
+    log.set("hours", h); log.set("pct", pct); log.set("note", String(opts.note || "").substring(0, 300))
+    log.set("title", task.getString("title").substring(0, 200)); log.set("client", task.getString("client")); log.set("type", task.getString("type"))
+    app.save(log)
+    const tm = jsonOf(task, "timer")
+    if (tm && tm.u === actor.id && tm.s === cur.id) { task.set("timer", null); app.save(task) }
+    return { id: log.id, hours: h, day: day }
+  },
   // actor: the user clicking Finish. opts: { hours, note, to }
   // The people a plan entry names: a team stage stores a list, a one-person stage one id
   planPeople(v) { return (Array.isArray(v) ? v : (v ? [v] : [])).map(String).filter((x, i, arr) => x && arr.indexOf(x) === i) },
@@ -420,9 +454,11 @@ module.exports = {
       ? opts.people.map((x) => ({ u: String(x && x.u || ""), h: clean(x && x.h) })).filter((x, k, arr) => x.u && arr.findIndex((y) => y.u === x.u) === k)
       : this.planPeople([worker].concat(helpers)).map((u) => ({ u: u, h: clean(opts.hours) }))
     if (!people.length) throw new BadRequestError(this.t(lang, "hoursNeeded"))
+    const saved = {}
+    this.openParts(app, task.id, cur.id).forEach((l) => { saved[l.getString("user")] = true })
     people.forEach((x) => {
       // a client approving through the link logs 0 hours; the person can add their hours to the log afterwards
-      if (x.h < 0 || x.h > 24 || (mode === "required" && !(x.h > 0) && !opts.client)) throw new BadRequestError(this.t(lang, "hoursNeeded"))
+      if (x.h < 0 || x.h > 24 || (mode === "required" && !(x.h > 0) && !opts.client && !saved[x.u])) throw new BadRequestError(this.t(lang, "hoursNeeded"))
       try { app.findRecordById("users", x.u) } catch (e) { throw new BadRequestError(this.t(lang, "hoursNeeded")) }
     })
     const plan = this.planOf(task)
@@ -438,7 +474,7 @@ module.exports = {
     // time in this stage: since the previous finish on this task, or since the task was created
     let since = String(task.getString("created") || "")
     try {
-      const prev = app.findRecordsByFilter("work_logs", "task_id = {:t}", "-created", 1, 0, { t: task.id })
+      const prev = app.findRecordsByFilter("work_logs", "task_id = {:t} && part = false", "-created", 1, 0, { t: task.id })
       if (prev.length) since = prev[0].getString("created")
     } catch (e) {}
     let waitH = 0
@@ -451,6 +487,7 @@ module.exports = {
       if (inRev) { log.set("rev", rv.n); if (rv.reason === "ours" && cur.id !== rv.from) log.set("nokpi", true) }
       log.set("task", task.id); log.set("task_id", task.id); log.set("stage", cur.id)
       log.set("user", x.u); log.set("by", actor.id)
+      if (saved[x.u]) log.set("cont", true)
       log.set("hours", x.h); log.set("note", String(opts.note || "").substring(0, 300))
       log.set("day", day); log.set("at", now.stamp); log.set("wait_h", waitH)
       log.set("title", task.getString("title").substring(0, 200)); log.set("client", task.getString("client")); log.set("type", task.getString("type"))
@@ -489,7 +526,11 @@ module.exports = {
   boardStats(app, from, to) {
     const out = {}
     app.findRecordsByFilter("work_logs", "day >= {:a} && day <= {:b} && user != ''", "day", 20000, 0, { a: from, b: to }).forEach((l) => {
-      const u = l.getString("user"); (out[u] = out[u] || []).push(l.getBool("nokpi") ? { d: l.getString("day"), h: l.getFloat("hours"), w: l.getFloat("wait_h"), k: false } : { d: l.getString("day"), h: l.getFloat("hours"), w: l.getFloat("wait_h") })
+      const u = l.getString("user"), x = { d: l.getString("day"), h: l.getFloat("hours"), w: l.getFloat("wait_h") }
+      // a daily save adds hours, not a finished stage
+      if (l.getBool("nokpi") || l.getBool("part")) x.k = false
+      if (l.getBool("cont")) x.c = true
+      ;(out[u] = out[u] || []).push(x)
     })
     return out
   },
@@ -655,9 +696,14 @@ module.exports = {
         const logs = app.findRecordsByFilter("work_logs", "user = {:u} && day = {:d}", "", 200, 0, { u: u.id, d: today })
         const lang = this.lang(u), h = logs.reduce((a, l) => a + l.getFloat("hours"), 0)
         const text = logs.length ? fill(this.t(lang, "nudge"), { h: round2(h), n: logs.length }) + "\n" + this.t(lang, "nudgeOk") : this.t(lang, "nudgeNone")
+        const waiting = app.findRecordsByFilter("tasks", "(assignee = {:u} || helpers ~ {:u}) && status != 'done'", "due", 100, 0, { u: u.id }).filter((k) => {
+          const flow = this.taskFlow(app, k), cur = flow.find((s) => s.id === k.getString("stage"))
+          return cur && this.hoursMode(app, cur, flow) !== "none" && !logs.some((l) => l.getString("task_id") === k.id)
+        }).slice(0, 5)
+        const more = waiting.length ? "\n" + this.t(lang, "nudgeSave") + "\n" + waiting.map((k) => "• " + esc(k.getString("title"))).join("\n") : ""
         const rows = []
         const open = this.openButton(app, lang); if (open) rows.push(open)
-        this.send(u, text, rows)
+        this.send(u, text + more, rows)
       } catch (e) { console.log("nudge failed for " + u.id + ": " + e) }
     })
   },
@@ -841,7 +887,7 @@ module.exports = {
     const done = app.findRecordsByFilter("work_logs", "user = {:u} && day >= {:a} && day <= {:b} && hours > 0", "", 2000, 0, { u: user.id, a: ws, b: we })
     const h = done.reduce((a, k) => a + k.getFloat("hours"), 0)
     const w = require(`${__hooks}/lib/leave.js`).week(app, user, ws)
-    return fill(this.t(lang, "kpi"), { n: done.length, kpi: w.kpi, h: round2(h), cap: w.cap })
+    return fill(this.t(lang, "kpi"), { n: app.findRecordsByFilter("work_logs", "user = {:u} && day >= {:a} && day <= {:b} && part = false && (hours > 0 || cont = true)", "", 2000, 0, { u: user.id, a: ws, b: we }).length, kpi: w.kpi, h: round2(h), cap: w.cap })
   },
 
   // Morning summary, Monday to Saturday at 08:00 Cambodia time
@@ -1270,7 +1316,7 @@ module.exports = {
       opts.sort((a, b) => a - b)
       const btns = opts.map((h) => ({ text: h + " h", callback_data: "h:" + k.id + ":" + h }))
       const kb = [btns.slice(0, 3), btns.slice(3)]
-      if (mode === "optional") kb.push([{ text: "0 h", callback_data: "h:" + k.id + ":0" }])
+      if (mode === "optional" || this.openParts(app, k.id, cur.id).some((l) => l.getString("user") === user.id)) kb.push([{ text: "0 h", callback_data: "h:" + k.id + ":0" }])
       answer("")
       const team = k.getStringSlice("helpers").length ? "\n" + this.t(lang, "teamSame") : ""
       this.tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: fill(this.t(lang, "hoursQ"), { title: esc(k.getString("title") + " · " + ((lang === "km" && cur.getString("name_km")) || cur.getString("name"))) }) + team, reply_markup: { inline_keyboard: kb.filter((r) => r.length) } })

@@ -58,7 +58,7 @@ function vWorkReport(){
     <span class="cap muted">${esc(fmt(a))} – ${esc(fmt(b))}</span><span class="spacer"></span>${logs.length?`<button class="btn small" data-act="wr-csv">${t("exportCsv")}</button><button class="btn small" data-act="wr-pdf">${t("exportPdf")}</button>`:""}</div>`;
   if(w.mode==="person"){
     if(!w.who)return head+`<p class="empty">${t("wrPickPerson")}</p>`;
-    const mine=logs.slice().sort((x,y)=>(y.at||y.day).localeCompare(x.at||x.day)),tot=mine.reduce((s,l)=>s+l.hours,0),wh=mine.filter(l=>l.hours>0);
+    const mine=logs.slice().sort((x,y)=>(y.at||y.day).localeCompare(x.at||x.day)),tot=mine.reduce((s,l)=>s+l.hours,0),wh=mine.filter(l=>!l.part&&(l.hours>0||l.cont));
     const tile=(l,v)=>`<section class="kpi"><span class="lab muted">${l}</span><div class="row"><span class="big num">${v}</span></div></section>`;
     return head+`<div class="tiles">${tile(t("colHours"),wrH(tot))}${tile(t("wrStagesDone"),wh.length)}${tile(t("wrAvg"),wh.length?wrH(tot/wh.length):"–")}${tile(t("colTasks"),new Set(mine.map(l=>l.task)).size)}</div>
      ${mine.length?`<div class="ctable-wrap"><table class="ctable"><thead><tr><th scope="col">${t("wrDate")}</th><th scope="col">${t("wrTask")}</th><th scope="col">${t("wrStage")}</th><th scope="col" class="num">${t("colHours")}</th><th scope="col" class="num">${t("wrInStage")}</th><th scope="col">${t("wrNote")}</th></tr></thead>

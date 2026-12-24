@@ -22,8 +22,8 @@ const mustReport=u=>u&&u.active&&u.role!=="admin";
 /* the same numbers the server saves when the report is sent: one row per finished stage with hours */
 function buildReport(uid,wk){
   const end=wkEnd(wk),u=U(uid),open=tasks.filter(k=>isOn(k,uid)&&k.status!=="done");
-  const items=wlogs.filter(l=>l.user===uid&&l.hours>0&&l.day>=wk&&l.day<=end).sort((a,b)=>(a.day+a.at).localeCompare(b.day+b.at))
-    .map(l=>({title:l.title||"",stage:nm(ST(l.stage))||"",client:l.client||"",est:0,spent:l.hours,doneAt:l.day,note:l.note||""}));
+  const items=wlogs.filter(l=>l.user===uid&&(l.hours>0||l.cont)&&l.day>=wk&&l.day<=end).sort((a,b)=>(a.day+a.at).localeCompare(b.day+b.at))
+    .map(l=>({title:l.title||"",stage:nm(ST(l.stage))||"",client:l.client||"",est:0,spent:l.hours,doneAt:l.day,note:l.note||"",nokpi:l.nokpi||l.part||undefined,part:l.part||undefined}));
   return {v:2,items,kpi:u?kpiOf(u,wk):0,cap:u?capOf(u,wk):44,off:u?offDays(uid,wk):0,open:open.length,overdue:open.filter(k=>k.due&&k.due<TODAY).length};
 }
 const isV2=sn=>!!sn&&(sn.v===2||(sn.items||[]).some(x=>"stage" in x));
@@ -42,8 +42,8 @@ function reportBody(sn,wk){
    ${days.length?`<section class="card"><h2>${t("byDay")}</h2><div class="rpdays">${days.map(x=>{const i=(new Date(x.d+"T00:00:00").getDay()+6)%7;
      return `<div class="rpday ${x.h?"":"zero"}"><span class="rpbar"><i style="height:${x.h/dmax*100}%"></i></span><b class="num">${r2(x.h)}</b><span class="cap muted">${dn[i]} ${+x.d.slice(8)}</span></div>`}).join("")}</div></section>`:""}
    <section class="card"><h2>${t("byClient")}</h2>${rows.length?rows.map(([c,v])=>`<div class="crow"><span>${esc(cn(c)||t("noClientLbl"))}</span><span class="bar hbar"><i style="width:${v/max*100}%"></i></span><span class="num">${fh(v)}</span></div>`).join(""):`<p class="muted">${t("noStagesWk")}</p>`}</section>
-   <section class="card"><h2>${t("doneStages")}</h2>${n?`<div class="tblwrap"><table class="rtbl"><thead><tr><th>${t("rDate")}</th><th>${t("rTask")}</th><th>${t("rStage")}</th><th>${t("rClient")}</th><th class="r">${t("rHoursC")}</th></tr></thead>
-    <tbody>${sn.items.map(x=>`<tr><td class="num" style="white-space:nowrap">${fmt(x.doneAt)}</td><td>${esc(x.title)}${x.note?`<br><span class="cap muted">${esc(x.note)}</span>`:""}</td><td>${esc(x.stage||"–")}</td><td>${x.client?esc(cn(x.client)):"–"}</td><td class="r num">${fh(x.spent)}</td></tr>`).join("")}</tbody>
+   <section class="card"><h2>${t("doneStages")}</h2>${sn.items.length?`<div class="tblwrap"><table class="rtbl"><thead><tr><th>${t("rDate")}</th><th>${t("rTask")}</th><th>${t("rStage")}</th><th>${t("rClient")}</th><th class="r">${t("rHoursC")}</th></tr></thead>
+    <tbody>${sn.items.map(x=>`<tr><td class="num" style="white-space:nowrap">${fmt(x.doneAt)}</td><td>${esc(x.title)}${x.note?`<br><span class="cap muted">${esc(x.note)}</span>`:""}</td><td>${esc(x.stage||"–")}${x.part?` <span class="cap muted">(${t("dlTag")})</span>`:""}</td><td>${x.client?esc(cn(x.client)):"–"}</td><td class="r num">${fh(x.spent)}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td colspan="4">${t("total")}</td><td class="r num">${fh(r2(h))}</td></tr></tfoot></table></div>
     <div class="rlist">${sn.items.map(x=>`<div><b>${esc(x.title)}</b>${x.stage?` · ${esc(x.stage)}`:""}<br><span class="cap muted num">${fmt(x.doneAt)}${x.client?" · "+esc(cn(x.client)):""} · ${fh(x.spent)}</span>${x.note?`<br><span class="cap muted">${esc(x.note)}</span>`:""}</div>`).join("")}
      <div><b>${t("total")}</b>: <span class="num">${fh(r2(h))}</span></div></div>`:`<p class="muted">${t("noStagesWk")}</p>`}</section>
@@ -52,7 +52,7 @@ function reportBody(sn,wk){
 /* PDF page: the old layout for old reports, a stage table for new ones */
 function pdfPage(uid,wk,r,sn){
   if(!isV2(sn))return pdfPageV1(uid,wk,r,sn);
-  const conv=Object.assign({},sn,{items:sn.items.map(x=>Object.assign({},x,{title:x.title+(x.stage?" · "+x.stage:""),client:x.client&&clients.some(c=>c.id===x.client)?x.client:"",est:x.spent}))});
+  const conv=Object.assign({},sn,{items:sn.items.map(x=>Object.assign({},x,{title:x.title+(x.stage?" · "+x.stage:"")+(x.part?" ("+t("dlTag")+")":""),client:x.client&&clients.some(c=>c.id===x.client)?x.client:"",est:x.spent}))});
   return pdfPageV1(uid,wk,r,conv);
 }
 
