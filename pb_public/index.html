@@ -1603,7 +1603,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.dlg){S.dlg=null;r
 Object.assign(T.en,{
  n_tasks:"Tasks",n_team:"Team",n_notes:"Notes",n_docs:"Files",n_board:"Ranking",n_dash:"Dashboard",n_users:"Users",
  notes:"Notes",docs:"Files",account:"Account",notifs:"Notifications",markAll:"Mark all as read",noNotifs:"You're all caught up.",unread:"unread",unreadOne:"New",
- tA:"{a} assigned you a task: {b}",tC:"{a} commented on {b}",tO:"Overdue: {b}",tD:"Due tomorrow: {b}",tF:"{a} shared a company file: {b}",tN:"{a} shared a note with you: {b}",tK:"Weekly KPI: you completed {a} of {b} tasks. Please read and confirm.",
+ tA:"{a} assigned you a task: {b}",tC:"{a} commented on {b}",tO:"Overdue: {b}",tD:"Due tomorrow: {b}",tDon:"Due {a}: {b}",tF:"{a} shared a company file: {b}",tN:"{a} shared a note with you: {b}",tK:"Weekly KPI: you completed {a} of {b} tasks. Please read and confirm.",
  confirmKpi:"I have read and confirm",confirmedOn:"Confirmed",kpiConfirmed:"KPI confirmed",kpiNotConfirmed:"KPI not confirmed",confirmThanks:"Thanks. Your weekly KPI is confirmed.",
  company:"Company",clientsTab:"Clients",myFiles:"My files",allClients:"All clients",search:"Search",type:"Type",upload:"Upload file",maxSize:"Up to 2 GB per file.",
  companyOnly:"Only managers and the admin can upload company files. Everyone can view and download them.",pickClient:"Choose a client folder to upload a file.",
@@ -1627,7 +1627,7 @@ Object.assign(T.en,{
 Object.assign(T.km,{
  n_tasks:"ភារកិច្ច",n_team:"ក្រុម",n_notes:"កំណត់ចំណាំ",n_docs:"ឯកសារ",n_board:"ចំណាត់ថ្នាក់",n_dash:"ផ្ទាំង",n_users:"អ្នកប្រើ",
  notes:"កំណត់ចំណាំ",docs:"ឯកសារ",account:"គណនី",notifs:"ការជូនដំណឹង",markAll:"សម្គាល់ថាបានអានទាំងអស់",noNotifs:"អ្នកបានមើលអស់ហើយ។",unread:"មិនទាន់អាន",unreadOne:"ថ្មី",
- tA:"{a} បានចាត់ភារកិច្ចឱ្យអ្នក៖ {b}",tC:"{a} បានផ្តល់មតិលើ {b}",tO:"ហួសកំណត់៖ {b}",tD:"កំណត់ថ្ងៃស្អែក៖ {b}",tF:"{a} បានចែករំលែកឯកសារក្រុមហ៊ុន៖ {b}",tN:"{a} បានចែករំលែកកំណត់ចំណាំជាមួយអ្នក៖ {b}",tK:"KPI ប្រចាំសប្តាហ៍៖ អ្នកបានបញ្ចប់ {a} នៃ {b} ភារកិច្ច។ សូមអាន និងបញ្ជាក់។",
+ tA:"{a} បានចាត់ភារកិច្ចឱ្យអ្នក៖ {b}",tC:"{a} បានផ្តល់មតិលើ {b}",tO:"ហួសកំណត់៖ {b}",tD:"កំណត់ថ្ងៃស្អែក៖ {b}",tDon:"កំណត់ថ្ងៃ {a}៖ {b}",tF:"{a} បានចែករំលែកឯកសារក្រុមហ៊ុន៖ {b}",tN:"{a} បានចែករំលែកកំណត់ចំណាំជាមួយអ្នក៖ {b}",tK:"KPI ប្រចាំសប្តាហ៍៖ អ្នកបានបញ្ចប់ {a} នៃ {b} ភារកិច្ច។ សូមអាន និងបញ្ជាក់។",
  confirmKpi:"ខ្ញុំបានអាន និងបញ្ជាក់",confirmedOn:"បានបញ្ជាក់",kpiConfirmed:"បានបញ្ជាក់ KPI",kpiNotConfirmed:"មិនទាន់បញ្ជាក់ KPI",confirmThanks:"អរគុណ។ KPI ប្រចាំសប្តាហ៍របស់អ្នកត្រូវបានបញ្ជាក់។",
  company:"ក្រុមហ៊ុន",clientsTab:"អតិថិជន",myFiles:"ឯកសាររបស់ខ្ញុំ",allClients:"អតិថិជនទាំងអស់",search:"ស្វែងរក",type:"ប្រភេទ",upload:"ផ្ទុកឯកសារឡើង",maxSize:"រហូតដល់ 2 GB ក្នុងមួយឯកសារ។",
  companyOnly:"មានតែអ្នកគ្រប់គ្រង និងអ្នកគ្រប់គ្រងប្រព័ន្ធទេដែលអាចផ្ទុកឯកសារក្រុមហ៊ុនឡើង។ គ្រប់គ្នាអាចមើល និងទាញយកបាន។",pickClient:"សូមជ្រើសរើសថតអតិថិជន ដើម្បីផ្ទុកឯកសារឡើង។",
@@ -1798,7 +1798,7 @@ function nText(n){
   const p=n.p,tk=p.task&&tasks.find(k=>k.id===p.task),tt=tk?"<b>"+esc(tk.title)+"</b>":"",by=p.by?esc(U(p.by).name):"";
   switch(n.kind){
    case "assigned":return fill(t("tA"),by,tt);case "comment":return fill(t("tC"),by,tt);
-   case "overdue":return fill(t("tO"),"",tt);case "dueTom":return fill(t("tD"),"",tt);
+   case "overdue":return fill(t("tO"),"",tt);case "dueTom":return p.due?fill(t("tDon"),fmt(p.due),tt):fill(t("tD"),"",tt);
    case "file":return fill(t("tF"),by,"<b>"+esc(p.name)+"</b>");
    case "note":{const nt=notes.find(x=>x.id===p.note);return fill(t("tN"),by,"<b>"+(nt?esc(nt.title||t("notes")):"")+"</b>")}
    case "kpi":{const u=me();return fill(t("tK"),doneWeek(u.id).length,u.kpi)}
@@ -7935,6 +7935,17 @@ function keepRender(){
   boxes.forEach(([c,l,tp])=>{const el=[...document.querySelectorAll(".kboard,.main,[data-keepscroll]")].find(x=>x.className===c);if(el){el.scrollLeft=l;el.scrollTop=tp}});
   if(fid){const el=document.getElementById(fid);if(el){try{el.focus({preventScroll:true});if(sel&&el.setSelectionRange)el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
+/* ---------- A new day ----------
+   TODAY, this week and the default work day are fixed when the page loads, so an app left open overnight
+   reloads itself. It waits while something is typed or a window other than a task is open, and while offline. */
+const unsavedText=()=>[...document.querySelectorAll("#app input[id],#app textarea[id]")].some(el=>el.type!=="file"&&textField(el)&&el.value!==el.defaultValue);
+function newDay(){
+  if(!S.me||iso(new Date())===TODAY||navigator.onLine===false)return;
+  if(S.dlg&&(S.dlg.type!=="task"||S.dlg.editing||S.dlg.busy))return;
+  if(userBusy()||unsavedText())return;
+  location.reload()}
+setInterval(newDay,15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)newDay()});
 
 /* Start */
 setTimeout(()=>{DL=dlObj();},0);

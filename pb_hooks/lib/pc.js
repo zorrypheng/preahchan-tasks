@@ -890,17 +890,27 @@ module.exports = {
     return fill(this.t(lang, "kpi"), { n: app.findRecordsByFilter("work_logs", "user = {:u} && day >= {:a} && day <= {:b} && part = false && (hours > 0 || cont = true)", "", 2000, 0, { u: user.id, a: ws, b: we }).length, kpi: w.kpi, h: round2(h), cap: w.cap })
   },
 
+  // A day the morning job sends on: not Sunday, not a public holiday
+  workMorning(app, day) { return new Date(day + "T00:00:00Z").getUTCDay() !== 0 && !this.isHoliday(app, day) },
+  // the nearest such day before (step -1) or after (step 1) a date
+  nextMorning(app, day, step) {
+    for (let i = 0; i < 30; i++) { day = this.addDays(day, step); if (this.workMorning(app, day)) break }
+    return day
+  },
+
   // Morning summary, Monday to Saturday at 08:00 Cambodia time
   morning(app) {
-    const now = this.ict(), today = now.date, yesterday = this.addDays(today, -1), tomorrow = this.addDays(today, 1)
+    const now = this.ict(), today = now.date
+    // Sundays and holidays have no morning run, so cover every date since the last one and up to the next one
+    const last = this.nextMorning(app, today, -1), next = this.nextMorning(app, today, 1), tomorrow = this.addDays(today, 1)
     const users = this.activeUsers(app)
     users.forEach((u) => {
       try {
-        // in-app notices: tasks that became overdue yesterday, and tasks due tomorrow
-        app.findRecordsByFilter("tasks", "assignee = {:u} && status != 'done' && due = {:d}", "", 100, 0, { u: u.id, d: yesterday })
+        // in-app notices: tasks that became overdue since the last morning, and tasks due before the next one
+        app.findRecordsByFilter("tasks", "assignee = {:u} && status != 'done' && due >= {:a} && due < {:d}", "due", 100, 0, { u: u.id, a: last, d: today })
           .forEach((k) => this.notify(app, u.id, "overdue", { task: k.id, quiet: true }))
-        app.findRecordsByFilter("tasks", "assignee = {:u} && status != 'done' && due = {:d}", "", 100, 0, { u: u.id, d: tomorrow })
-          .forEach((k) => this.notify(app, u.id, "dueTom", { task: k.id, quiet: true }))
+        app.findRecordsByFilter("tasks", "assignee = {:u} && status != 'done' && due > {:d} && due <= {:b}", "due", 100, 0, { u: u.id, d: today, b: next })
+          .forEach((k) => this.notify(app, u.id, "dueTom", { task: k.id, due: k.getString("due") === tomorrow ? "" : k.getString("due"), quiet: true }))
         if (!u.getString("tg_chat")) return
         // no morning message on a day off
         if (require(`${__hooks}/lib/leave.js`).offOn(app, u.id, today) >= 1) return

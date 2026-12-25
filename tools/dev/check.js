@@ -7,6 +7,7 @@
 // 11 client rating after approving through a link
 // 12 invoices: only admins and managers; payments add up; who hasn't paid
 // 13 save today's work: hours count on the day worked, KPI once at Finish, percent is not KPI
+// 14 a repeating task's next copy keeps its description and project; an app left open overnight reloads itself
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
@@ -239,4 +240,21 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   ok(req==="refused",'without any saved hours, Finish still asks for hours');
   await A.evaluate(()=>{S.dlg=null;S.view="myday";render()});await A.waitForTimeout(400);await A.screenshot({path:D+'/myday.png',fullPage:true});
   await O.evaluate(()=>{S.view="myday";render()});ok(!A.errs.length&&!O.errs.length,'no errors saving work '+[...A.errs,...O.errs].slice(0,2).join(' | '));await A.close();await O.close()}
+ // 14 repeating copy keeps the details; a new day reloads the screen, but not over typing
+ {const A=await login(br,'adm1');
+  const r=await A.evaluate(async()=>{const pj=await pb.collection("projects").create({client:clients[0].id,created_by:S.me,name:"Check repeat "+Date.now(),status:"active",lead:S.me,milestones:[{id:"m1",name:"Phase"}]});
+    const title="Check repeat "+Date.now(),body="<h3>List</h3><ul><li>one</li></ul>";
+    const k=await pb.collection("tasks").create({title,body,desc:"List one",assignee:S.me,creator:S.me,project:pj.id,milestone:"m1",platforms:["tiktok"],status:"todo",due:TODAY,priority:"normal",repeat:true,repeat_rule:"weekly",post_link:"https://example.com/x"});
+    await pb.collection("tasks").update(k.id,{status:"done",done_at:TODAY});
+    const next=(await pb.collection("tasks").getFullList({filter:pb.filter("title={:t} && id!={:id}",{t:title,id:k.id})}))[0];
+    await pb.collection("tasks").delete(next.id);await pb.collection("tasks").delete(k.id);await pb.collection("projects").delete(pj.id);
+    return {body:next.body===body,project:next.project===pj.id,ms:next.milestone==="m1",pf:String(next.platforms)==="tiktok"}});
+  ok(r.body&&r.project&&r.ms&&r.pf,'the next copy of a repeating task keeps description, project, milestone, platforms '+JSON.stringify(r));
+  await A.evaluate(()=>{S.dlg=null;S.view="myday";render();window.__old=1});
+  await A.evaluate(()=>{const i=document.createElement('input');i.id='nd-probe';document.getElementById('app').appendChild(i);i.value='typed'});
+  const next=new Date(Date.now()+86400000);await A.clock.setFixedTime(next);await A.evaluate(()=>newDay());await A.waitForTimeout(1500);
+  ok(await A.evaluate(()=>window.__old===1),'a new day does not reload over something typed');
+  await A.evaluate(()=>{document.getElementById('nd-probe').remove();newDay()}).catch(()=>{});await A.waitForFunction(()=>!window.__old&&typeof S!=="undefined"&&S.me,null,{timeout:30000});
+  ok(await A.evaluate(()=>TODAY===iso(new Date())),'left open overnight, the app reloads with the right day');
+  ok(!A.errs.length,'no errors after the new day '+A.errs.slice(0,2).join(' | '));await A.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

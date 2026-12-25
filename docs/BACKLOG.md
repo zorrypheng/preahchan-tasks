@@ -18,6 +18,7 @@ Nothing waiting.
 - After every push: run the NAS update, then ask staff to reload the app once.
 
 ## Done (recent)
+- Fixes: a repeating task's next copy keeps the formatted description, project, milestone, helpers, platforms and storyboard settings; an app left open overnight reloads itself on the new day (never over typing or an open form); late and due-soon notices also cover tasks due around Sundays and public holidays.
 - Save today's work: editors (any stage with hours) save hours each day while the task stays in place, from the task or from My day (several tasks, one Save); optional 25/50/75% and note. Hours count on the day worked; KPI still counts once at Finish. The 17:30 Telegram reminder names the tasks still missing today's hours.
 - Invoices and payments: "Payments" page (admin and manager only) with who hasn't paid, overdue and received this month, a tab on each client, part payments. US dollars, 14 days to pay by default, only an admin deletes. Possible next steps if wanted: Telegram reminder when an invoice becomes overdue, a printable invoice PDF, create invoices from each client's monthly package, riel.
 - Client satisfaction rating: after approving through a client link the client can give 1 to 5 stars and a comment (optional). Team sees it on the task; admins and managers see each client's average and an overall average; 3 stars or less also notifies them. Possible next steps if wanted: a monthly satisfaction trend, or asking for a rating when work is approved outside the link.

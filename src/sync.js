@@ -42,3 +42,14 @@ function keepRender(){
   boxes.forEach(([c,l,tp])=>{const el=[...document.querySelectorAll(".kboard,.main,[data-keepscroll]")].find(x=>x.className===c);if(el){el.scrollLeft=l;el.scrollTop=tp}});
   if(fid){const el=document.getElementById(fid);if(el){try{el.focus({preventScroll:true});if(sel&&el.setSelectionRange)el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
+/* ---------- A new day ----------
+   TODAY, this week and the default work day are fixed when the page loads, so an app left open overnight
+   reloads itself. It waits while something is typed or a window other than a task is open, and while offline. */
+const unsavedText=()=>[...document.querySelectorAll("#app input[id],#app textarea[id]")].some(el=>el.type!=="file"&&textField(el)&&el.value!==el.defaultValue);
+function newDay(){
+  if(!S.me||iso(new Date())===TODAY||navigator.onLine===false)return;
+  if(S.dlg&&(S.dlg.type!=="task"||S.dlg.editing||S.dlg.busy))return;
+  if(userBusy()||unsavedText())return;
+  location.reload()}
+setInterval(newDay,15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)newDay()});
