@@ -222,13 +222,13 @@ async function doFinish(){
     if(people.some(x=>x.h<0||x.h>24||(mode==="required"&&!(x.h>0)&&!sv[x.u]))){er(t("hoursEach"));return}}
   else{if(mode==="required"&&!(h>0)&&!sv[S.me]&&!sv[k.to]){er(t("hoursNeed"));hEl&&hEl.focus();return}
     if(h<0||h>24){er(t("hoursNeed"));return}}
-  const lEl=document.getElementById("fin-link"),link=lEl?cleanLink(lEl.value):"";
-  if(lEl&&!link){er(t("linkBad"));lEl.focus();return}
+  const lk=s.needsLink?readLinks("fin",k):{data:{}};
+  if(lk.err){er(lk.err);lk.el.focus();return}
   const day=val("fin-day")||TODAY;if(day>TODAY||day<minWorkDay()){er(fill(t("finDayBad"),isTaskMgr(me())?60:7));return}
   if(nx&&!nx.done&&!(isTeam(nx)?toList.length:to)){er(t("nextNeed"));return}
   const btn=document.querySelector('[data-form="finish"] .primary');if(btn)btn.disabled=true;
   const u=me(),before=doneWeek(S.me).length,back=S.dlg.back;
-  try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},link?{link}:{},people?{people}:{})});
+  try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},lk.data,people?{people}:{})});
     S.dlg=back&&!r.done&&r.to===S.me?{type:"task",id:k.id}:null;await loadAll();
     const after=doneWeek(S.me).length,hit=k.to===S.me&&after>before&&before<kpiOf(u)&&after>=kpiOf(u);
     S.bump=k.to===S.me&&after>before;S.celebrate=hit;render();

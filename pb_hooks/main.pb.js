@@ -102,6 +102,15 @@ routerAdd("POST", "/api/pc/due", (e) => {
   } finally { pc.setActor("") }
 }, $apis.requireAuth("users"))
 
+// "Not posting" is an admin's or manager's call, also on a new task; links per platform must match it
+onRecordCreateRequest((e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  if (e.auth && e.auth.collection().name === "users") {
+    if (["admin", "manager"].indexOf(e.auth.getString("role")) < 0) e.record.set("no_post", "")
+    if (pc.jsonOf(e.record, "post_links")) e.record.set("post_links", pc.cleanLinks(pc.jsonOf(e.record, "post_links"), pc.lang(e.auth)))
+  }
+  e.next()
+}, "tasks")
 // Keep the simple done/not-done status in step with the workflow status, on every save
 onRecordCreate((e) => {
   try { require(`${__hooks}/lib/pc.js`).syncStage(e.app, e.record, true) } catch (err) { console.log("stage sync (create): " + err) }
@@ -350,7 +359,7 @@ routerAdd("POST", "/api/pc/finish", (e) => {
   let task
   try { task = e.app.findRecordById("tasks", String(body.task || "")) } catch (err) { throw new NotFoundError("Task not found.") }
   pc.setActor(actor.id)
-  try { return e.json(200, pc.finishStage(e.app, actor, task, { hours: body.hours, note: body.note, to: body.to, toList: body.toList, people: body.people, day: body.day, link: body.link })) } finally { pc.setActor("") }
+  try { return e.json(200, pc.finishStage(e.app, actor, task, { hours: body.hours, note: body.note, to: body.to, toList: body.toList, people: body.people, day: body.day, link: body.link, platforms: body.platforms, links: body.links })) } finally { pc.setActor("") }
 }, $apis.requireAuth("users"))
 
 // Save today's work: hours for a stage that isn't finished yet

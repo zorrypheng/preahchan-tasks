@@ -34,7 +34,7 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
 th{background:var(--soft);font-weight:600}
 td:first-child{white-space:nowrap}
 .proj{display:block;font-size:12px;font-weight:400;color:var(--muted)}
-.post{display:inline-block;padding:2px 0;font-weight:500;color:#1d4ed8}
+.post{display:inline-block;margin-right:14px;padding:2px 0;font-weight:500;color:#1d4ed8}
 .asof{font-size:12px;color:var(--muted);margin:18px 0 0}
 .print{display:block;margin:14px auto 0;font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1px solid #dcdfea;border-radius:999px;padding:10px 20px;cursor:pointer}
 .center{text-align:center;color:var(--muted);padding:60px 0}
@@ -57,8 +57,10 @@ const main=document.getElementById("main");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const msg=(en,km)=>{main.innerHTML=`<p class="center">${en}<br>${km}</p>`};
 /* under a work name: its project and the published post */
-const info=(v,view)=>{const p=v&&v[0],link=v&&/^https?:\/\//i.test(v[1]||"")?v[1]:"";
-  return (p?`<span class="proj">${esc(p)}</span>`:"")+(link?`<a class="post" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(view)}</a>`:"")};
+const info=(v,view)=>{const p=v&&v[0];
+  /* a copy made before there were several links holds one address */
+  const links=v&&Array.isArray(v[1])?v[1]:v&&v[1]?[[view,v[1]]]:[];
+  return (p?`<span class="proj">${esc(p)}</span>`:"")+links.filter(l=>/^https?:\/\//i.test(l[1]||"")).map(l=>`<a class="post" href="${esc(l[1])}" target="_blank" rel="noopener noreferrer">${esc(l[0])}</a>`).join("")};
 function show(d){
   const r=d.report;document.documentElement.lang=d.lang==="km"?"km":"en";document.body.className=d.lang==="km"?"km":"";
   document.title=r.title+" · "+r.month+" · Preahchan Digital";

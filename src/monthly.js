@@ -7,13 +7,13 @@
 Object.assign(T.en,{tMonthly:"Monthly report",mrHelp:"A report to send to the client. It has no staff names, hours, costs or internal notes. Check the preview, then make a client link (or download the PDF) and send it yourself.",
   mrMonth:"Month",mrLang:"Report language",mrNote:"Message to the client (optional)",mrNotePh:"e.g. Thank you for a great month. Next month we focus on…",mrNotOver:"This month isn't finished yet, so the numbers can still change.",
   mrTitle:"Monthly report",mrDone:"Completed",mrWait:"Waiting for you",mrHold:"On hold",mrComing:"Coming up",mrPkg:"Your monthly package",mrDoneH:"Completed work",mrWaitH:"Waiting for your approval",
-  mrTask:"Delivery",mrShoot:"Shoot",mrPost:"Post",mrNow:"In progress",mrNothing:"Nothing to show for this month.",mrAsOf:"Waiting, on hold and coming up show how things stand on {a}.",mrDate:"Date",mrWhat:"Work",mrType:"Type",mrReason:"Reason",mrSince:"Since",mrForClient:"Prepared for {a}",mrPdf:"Download PDF",mrView:"View post ↗",mrProjH:"Project progress",mrProjN:"{a} of {b} done",
+  mrTask:"Delivery",mrShoot:"Shoot",mrPost:"Post",mrNow:"In progress",mrNothing:"Nothing to show for this month.",mrAsOf:"Waiting, on hold and coming up show how things stand on {a}.",mrDate:"Date",mrWhat:"Work",mrType:"Type",mrReason:"Reason",mrSince:"Since",mrForClient:"Prepared for {a}",mrPdf:"Download PDF",mrView:"View post ↗",mrViewOn:"View on {a} ↗",mrProjH:"Project progress",mrProjN:"{a} of {b} done",
   mrMake:"🔗 Make client link",mrLinkT:"Client link",mrLinkHelp:"The client opens it without logging in. It shows the report as it was when you last made or updated it: press Update link to send newer numbers, a new message or another language to the same link.",
   mrUpd:"Update link",mrShared:"Shared copy from {a}",mrMade:"Link ready. Copy it and send it to the client.",mrUpdated:"Link updated",mrStopQ:"Stop this link? The client won't be able to open it any more."});
 Object.assign(T.km,{tMonthly:"របាយការណ៍ប្រចាំខែ",mrHelp:"របាយការណ៍សម្រាប់ផ្ញើទៅអតិថិជន។ គ្មានឈ្មោះបុគ្គលិក ម៉ោងធ្វើការ ថ្លៃចំណាយ ឬកំណត់ចំណាំផ្ទៃក្នុងទេ។ សូមពិនិត្យមើលជាមុន រួចទាញយក PDF ហើយផ្ញើដោយខ្លួនឯង។",
   mrMonth:"ខែ",mrLang:"ភាសារបាយការណ៍",mrNote:"សារទៅអតិថិជន (ស្រេចចិត្ត)",mrNotePh:"ឧ. សូមអរគុណសម្រាប់ខែដ៏ល្អ។ ខែក្រោយយើងផ្តោតលើ…",mrNotOver:"ខែនេះមិនទាន់ចប់ទេ ដូច្នេះតួលេខអាចផ្លាស់ប្តូរ។",
   mrTitle:"របាយការណ៍ប្រចាំខែ",mrDone:"បានបញ្ចប់",mrWait:"រង់ចាំអ្នក",mrHold:"ផ្អាក",mrComing:"ការងារខាងមុខ",mrPkg:"កញ្ចប់ប្រចាំខែរបស់អ្នក",mrDoneH:"ការងារបានបញ្ចប់",mrWaitH:"រង់ចាំការអនុម័តរបស់អ្នក",
-  mrTask:"ប្រគល់ការងារ",mrShoot:"ការថត",mrPost:"ប៉ុស្តិ៍",mrNow:"កំពុងធ្វើ",mrNothing:"មិនមានអ្វីត្រូវបង្ហាញសម្រាប់ខែនេះទេ។",mrAsOf:"ការងាររង់ចាំ ផ្អាក និងខាងមុខ គឺគិតត្រឹម {a}។",mrDate:"កាលបរិច្ឆេទ",mrWhat:"ការងារ",mrType:"ប្រភេទ",mrReason:"ហេតុផល",mrSince:"ចាប់ពី",mrForClient:"រៀបចំសម្រាប់ {a}",mrPdf:"ទាញយក PDF",mrView:"មើលប៉ុស្តិ៍ ↗",mrProjH:"វឌ្ឍនភាពគម្រោង",mrProjN:"បានធ្វើ {a} នៃ {b}",
+  mrTask:"ប្រគល់ការងារ",mrShoot:"ការថត",mrPost:"ប៉ុស្តិ៍",mrNow:"កំពុងធ្វើ",mrNothing:"មិនមានអ្វីត្រូវបង្ហាញសម្រាប់ខែនេះទេ។",mrAsOf:"ការងាររង់ចាំ ផ្អាក និងខាងមុខ គឺគិតត្រឹម {a}។",mrDate:"កាលបរិច្ឆេទ",mrWhat:"ការងារ",mrType:"ប្រភេទ",mrReason:"ហេតុផល",mrSince:"ចាប់ពី",mrForClient:"រៀបចំសម្រាប់ {a}",mrPdf:"ទាញយក PDF",mrView:"មើលប៉ុស្តិ៍ ↗",mrViewOn:"មើលលើ {a} ↗",mrProjH:"វឌ្ឍនភាពគម្រោង",mrProjN:"បានធ្វើ {a} នៃ {b}",
   mrMake:"🔗 បង្កើតតំណសម្រាប់អតិថិជន",mrLinkT:"តំណសម្រាប់អតិថិជន",mrLinkHelp:"អតិថិជនបើកមើលដោយមិនចាំបាច់ចូលគណនី។ តំណបង្ហាញរបាយការណ៍ដូចពេលអ្នកបង្កើត ឬធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ ចុច «ធ្វើបច្ចុប្បន្នភាពតំណ» ដើម្បីផ្ញើតួលេខថ្មី សារថ្មី ឬភាសាផ្សេង ទៅតំណដដែល។",
   mrUpd:"ធ្វើបច្ចុប្បន្នភាពតំណ",mrShared:"ច្បាប់ចែករំលែកកាលពី {a}",mrMade:"តំណរួចរាល់។ សូមចម្លង ហើយផ្ញើទៅអតិថិជន។",mrUpdated:"បានធ្វើបច្ចុប្បន្នភាពតំណ",mrStopQ:"បញ្ឈប់តំណនេះ? អតិថិជននឹងមិនអាចបើកវាបានទៀតទេ។"});
 
@@ -62,7 +62,11 @@ function mrData(c,m){
 }
 /* under a work name: its project (when all the tasks of the row share it) and the published post */
 function mrInfo(ks,shoot){const ids=[...new Set(ks.map(k=>k.project||""))],p=ids.length===1&&projects.find(x=>x.id===ids[0]);
-  return [p?p.name:"",shoot?"":cleanLink(ks[0].postLink)]}
+  return [p?p.name:"",shoot?[]:mrLinks(ks[0])]}
+/* [words, address] for each published post of a task; none when it was marked "Not posting" */
+function mrLinks(k){if(k.noPost)return [];
+  const per=(k.platforms||[]).map(p=>[fill(t("mrViewOn"),t("pf_"+p)),pfLink(p,(k.postLinks||{})[p])]).filter(x=>x[1]);
+  if(per.length)return per;const one=cleanLink(k.postLink);return one?[[t("mrView"),one]]:[]}
 
 /* the report as plain text in the current language: the preview, the PDF and the client link all come from this.
    It goes to the client, so nothing internal may be added here. */
@@ -86,7 +90,7 @@ function mrSheet(c,m,width){
   const r=mrDoc(c,m);
   const td="padding:3px 8px;border-bottom:1px solid #e3ddcf;vertical-align:top;text-align:left",th=td+";background:#f7f4ec;font-weight:600";
   const h2=x=>`<h3 style="font-size:14px;margin:18px 0 6px;color:#14213d">${esc(x)}</h3>`;
-  const info=([p,link])=>`${p?`<div style="color:#55607a;font-size:10px">${esc(p)}</div>`:""}${link?`<div><a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8">${esc(r.view)}</a></div>`:""}`;
+  const info=([p,links])=>`${p?`<div style="color:#55607a;font-size:10px">${esc(p)}</div>`:""}${links.map(([l,u])=>`<div><a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8">${esc(l)}</a></div>`).join("")}`;
   const pairs=(title,l)=>l.length?`<div data-brk>${h2(title)}${l.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-bottom:1px solid #e3ddcf"><span>${esc(k)}</span><b style="white-space:nowrap">${esc(v)}</b></div>`).join("")}</div>`:"";
   const table=x=>`<div data-brk>${h2(x.title)}</div><table style="width:100%;border-collapse:collapse;font-size:11px;line-height:1.4"><thead><tr data-brk>${x.head.map(v=>`<th style="${th}">${esc(v)}</th>`).join("")}</tr></thead><tbody>${x.rows.map((row,n)=>`<tr data-brk>${row.map((v,i)=>`<td style="${td}${i?"":";white-space:nowrap"}">${esc(v)}${i===1?info(x.info[n]):""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   const tile=([l,v])=>`<div style="flex:1 1 110px;background:#f7f4ec;border-radius:8px;padding:10px 12px"><div style="font-size:11px;color:#55607a">${esc(l)}</div><div style="font-size:22px;font-weight:700;line-height:1.3">${esc(v)}</div></div>`;

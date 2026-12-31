@@ -51,7 +51,7 @@ const TEXT = {
     nudgeSave: "Worked on these today? Save your hours in My day:", nudge: "Today you logged {h} h across {n} stages.", nudgeNone: "You haven't logged any hours today. Anything missing?", nudgeOk: "Thanks! Anything missing? You can still log it in the app.",
     hoursNeeded: "Enter the hours you spent.", nextNeeded: "Choose who does the next stage.", notYours: "Only the person on this stage, or a manager, can finish it.",
     next: "Next: {s}", movedTo: "Moved to {s}", cantMove: "Your position can't move tasks to {s}.", lastStep: "This task is already at its last status.",
-    linkNeeded: "Add the link to the published post before this task leaves {s}.", linkBad: "That is not a web link. Paste the address of the post (it starts with https://).", linkInApp: "Open the app and add the link to the published post to finish this stage.",
+    linkNeeded: "Add the link to the published post before this task leaves {s}.", pfNeeded: "Choose where it was posted and add the link before this task leaves {s}.", linkPfNeeded: "Add the {p} post link before this task leaves {s}.", linkPfBad: "That is not a {p} link. Paste the address of the post on {p}.", noPostMgr: "Only an admin or manager can mark a task as not posting.", linkBad: "That is not a web link. Paste the address of the post (it starts with https://).", linkInApp: "Open the app and add the link to the published post to finish this stage.",
     handoff: "<b>{title}</b> is now at {s}. Open the app to hand it to someone who handles {s}."
   },
   km: {
@@ -101,7 +101,7 @@ const TEXT = {
     nudgeSave: "បានធ្វើការលើភារកិច្ចទាំងនេះថ្ងៃនេះទេ? សូមរក្សាទុកម៉ោងនៅ ថ្ងៃនេះរបស់ខ្ញុំ៖", nudge: "ថ្ងៃនេះអ្នកបានកត់ត្រា {h} ម៉ោង ក្នុង {n} ដំណាក់កាល។", nudgeNone: "ថ្ងៃនេះអ្នកមិនទាន់កត់ត្រាម៉ោងទេ។ មានអ្វីខ្វះទេ?", nudgeOk: "អរគុណ! មានអ្វីខ្វះទេ? អ្នកនៅតែអាចកត់ត្រាក្នុងកម្មវិធី។",
     hoursNeeded: "សូមបញ្ចូលម៉ោងដែលអ្នកបានចំណាយ។", nextNeeded: "សូមជ្រើសអ្នកធ្វើដំណាក់កាលបន្ទាប់។", notYours: "មានតែអ្នកនៅដំណាក់កាលនេះ ឬអ្នកគ្រប់គ្រងទេ ដែលអាចបញ្ចប់វាបាន។",
     next: "បន្ទាប់៖ {s}", movedTo: "បានផ្លាស់ទៅ {s}", cantMove: "តួនាទីរបស់អ្នកមិនអាចផ្លាស់ភារកិច្ចទៅ {s} បានទេ។", lastStep: "ភារកិច្ចនេះនៅស្ថានភាពចុងក្រោយហើយ។",
-    linkNeeded: "សូមបញ្ចូលតំណប៉ុស្តិ៍ដែលបានបង្ហោះ មុនពេលភារកិច្ចចេញពី {s}។", linkBad: "នេះមិនមែនជាតំណគេហទំព័រទេ។ សូមបិទភ្ជាប់អាសយដ្ឋានប៉ុស្តិ៍ (ចាប់ផ្តើមដោយ https://)។", linkInApp: "បើកកម្មវិធី ហើយបញ្ចូលតំណប៉ុស្តិ៍ដែលបានបង្ហោះ ដើម្បីបញ្ចប់ដំណាក់កាលនេះ។",
+    pfNeeded: "សូមជ្រើសបណ្តាញ ហើយបញ្ចូលតំណ មុនពេលភារកិច្ចចេញពី {s}។", linkPfNeeded: "សូមបញ្ចូលតំណប៉ុស្តិ៍ {p} មុនពេលភារកិច្ចចេញពី {s}។", linkPfBad: "នេះមិនមែនជាតំណ {p} ទេ។ សូមបិទភ្ជាប់អាសយដ្ឋានប៉ុស្តិ៍លើ {p}។", noPostMgr: "មានតែអ្នកគ្រប់គ្រងប្រព័ន្ធ ឬអ្នកគ្រប់គ្រងទេ ដែលអាចកំណត់ថាមិនបង្ហោះ។", linkNeeded: "សូមបញ្ចូលតំណប៉ុស្តិ៍ដែលបានបង្ហោះ មុនពេលភារកិច្ចចេញពី {s}។", linkBad: "នេះមិនមែនជាតំណគេហទំព័រទេ។ សូមបិទភ្ជាប់អាសយដ្ឋានប៉ុស្តិ៍ (ចាប់ផ្តើមដោយ https://)។", linkInApp: "បើកកម្មវិធី ហើយបញ្ចូលតំណប៉ុស្តិ៍ដែលបានបង្ហោះ ដើម្បីបញ្ចប់ដំណាក់កាលនេះ។",
     handoff: "<b>{title}</b> ឥឡូវនៅ {s}។ សូមបើកកម្មវិធីដើម្បីប្រគល់ទៅអ្នកទទួលខុសត្រូវ {s}។"
   }
 }
@@ -278,10 +278,52 @@ module.exports = {
     if (/^[\w-]+(\.[\w-]+)+([\/?#]\S*)?$/.test(v)) v = "https://" + v
     return v.length <= 500 && /^https?:\/\/[^\s\/?#]+\.[^\s]+$/i.test(v) ? v : ""
   },
-  // A stage marked "needs the post link" can't be passed, by finishing or by any forward move, until the task has one
+  // the web addresses that belong to each platform (src/postlink.js has the same list)
+  PF_HOSTS: { facebook: ["facebook.com", "fb.com", "fb.watch", "fb.me"], instagram: ["instagram.com", "instagr.am"], tiktok: ["tiktok.com"], telegram: ["t.me", "telegram.me"] },
+  pfLink(p, v) {
+    const link = this.cleanLink(v)
+    if (!link) return ""
+    const host = link.replace(/^https?:\/\//i, "").split(/[\/?#]/)[0].toLowerCase().replace(/:\d+$/, "")
+    return host.indexOf("@") < 0 && (this.PF_HOSTS[p] || []).some((h) => host === h || host.endsWith("." + h)) ? link : ""
+  },
+  isPostType(app, task) { try { return !!task.getString("type") && app.findRecordById("task_types", task.getString("type")).getBool("posts") } catch (e) { return false } },
+  // one link per platform as sent by the app; a wrong one is refused
+  cleanLinks(links, lang) {
+    const out = {}
+    Object.keys(this.PF_HOSTS).forEach((p) => {
+      const v = String((links || {})[p] || "").trim()
+      if (!v) return
+      out[p] = this.pfLink(p, v)
+      if (!out[p]) throw new BadRequestError(fill(this.t(lang, "linkPfBad"), { p: this.PLATFORM[p] }))
+    })
+    return out
+  },
+  // the old single link follows the first platform's, so everything that reads post_link keeps working
+  firstLink(task) {
+    const links = jsonOf(task, "post_links") || {}
+    const p = task.getStringSlice("platforms").find((x) => links[x])
+    return p ? links[p] : ""
+  },
+  // why the task can't leave a stage that needs the post link ("" when it can)
+  linkGate(app, task, stage, lang) {
+    if (task.getString("no_post")) return ""
+    const s = (lang === "km" && stage.getString("name_km")) || stage.getString("name")
+    if (!this.isPostType(app, task)) return this.cleanLink(task.getString("post_link")) ? "" : fill(this.t(lang, "linkNeeded"), { s: s })
+    const pfs = task.getStringSlice("platforms"), links = jsonOf(task, "post_links") || {}
+    if (!pfs.length) return fill(this.t(lang, "pfNeeded"), { s: s })
+    const missing = pfs.filter((p) => !this.pfLink(p, links[p] || task.getString("post_link")))
+    return missing.length ? fill(this.t(lang, "linkPfNeeded"), { s: s, p: missing.map((p) => this.PLATFORM[p] || p).join(", ") }) : ""
+  },
+  // A stage marked "needs the post link" can't be passed, by finishing or by any forward move, until the link is there
   checkLink(app, r, auth) {
     const o = r.original(), lang = this.lang(auth), raw = r.getString("post_link")
-    if (raw && raw !== o.getString("post_link")) {
+    if (r.getString("no_post") !== o.getString("no_post") && ["admin", "manager"].indexOf(auth.getString("role")) < 0) throw new ForbiddenError(this.t(lang, "noPostMgr"))
+    // an empty JSON field reads as "null" or "", so compare what it holds
+    const linksOf = (x) => { const v = jsonOf(x, "post_links") || {}; return JSON.stringify(Object.keys(this.PF_HOSTS).map((p) => v[p] || "")) }
+    if (linksOf(r) !== linksOf(o)) {
+      r.set("post_links", this.cleanLinks(jsonOf(r, "post_links"), lang))
+      r.set("post_link", this.firstLink(r))
+    } else if (raw && raw !== o.getString("post_link")) {
       const link = this.cleanLink(raw)
       if (!link) throw new BadRequestError(this.t(lang, "linkBad"))
       r.set("post_link", link)
@@ -291,7 +333,8 @@ module.exports = {
     if (r.getString("status") === "done" && o.getString("status") !== "done") ti = flow.findIndex((s) => s.getBool("done"))
     if (ci < 0 || ti <= ci) return
     const gate = flow.slice(ci, ti).find((s) => s.getBool("needs_link"))
-    if (gate && !this.cleanLink(r.getString("post_link"))) throw new BadRequestError(fill(this.t(lang, "linkNeeded"), { s: (lang === "km" && gate.getString("name_km")) || gate.getString("name") }))
+    const why = gate ? this.linkGate(app, r, gate, lang) : ""
+    if (why) throw new BadRequestError(why)
   },
   nextButton(app, task, lang) {
     if (task.getString("status") === "done") return null
@@ -460,10 +503,17 @@ module.exports = {
       try { open = app.findRecordsByFilter("shots", "task = {:t} && must = true && status != 'shot' && status != 'skip'", "", 500, 0, { t: task.id }).length } catch (e) {}
       if (open) throw new BadRequestError(fill(this.t(lang, "shotsMust"), { n: open }))
     }
-    if (cur.getBool("needs_link")) {
-      const link = this.cleanLink(opts.link || task.getString("post_link"))
-      if (!link) throw new BadRequestError(opts.link ? this.t(lang, "linkBad") : fill(this.t(lang, "linkNeeded"), { s: (lang === "km" && cur.getString("name_km")) || cur.getString("name") }))
-      task.set("post_link", link)
+    if (cur.getBool("needs_link") && !task.getString("no_post")) {
+      if (this.isPostType(app, task)) {
+        if (Array.isArray(opts.platforms)) task.set("platforms", Object.keys(this.PF_HOSTS).filter((p) => opts.platforms.indexOf(p) >= 0))
+        if (opts.links) { task.set("post_links", this.cleanLinks(opts.links, lang)); task.set("post_link", this.firstLink(task)) }
+      } else if (opts.link) {
+        const link = this.cleanLink(opts.link)
+        if (!link) throw new BadRequestError(this.t(lang, "linkBad"))
+        task.set("post_link", link)
+      }
+      const why = this.linkGate(app, task, cur, lang)
+      if (why) throw new BadRequestError(why)
     }
     const mode = this.hoursMode(app, cur, flow)
     const clean = (h) => { h = Math.round((parseFloat(h) || 0) * 100) / 100; return mode === "none" ? 0 : h }
@@ -1334,7 +1384,7 @@ module.exports = {
         this.tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: esc(k.getString("title")) + "\n" + this.t(lang, "pickInApp"), reply_markup: { inline_keyboard: open ? [open] : [] } })
         return
       }
-      if (cur.getBool("needs_link") && !this.cleanLink(k.getString("post_link"))) {
+      if (cur.getBool("needs_link") && this.linkGate(app, k, cur, lang)) {
         answer(this.t(lang, "linkInApp"))
         const open = this.openButton(app, lang)
         this.tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: esc(k.getString("title")) + "\n" + this.t(lang, "linkInApp"), reply_markup: { inline_keyboard: open ? [open] : [] } })

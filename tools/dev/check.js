@@ -3,6 +3,7 @@
 // 3 Finish takes a task through every stage   4 two people at once: typing kept, changes and deletes arrive
 // 5 position limit   6 leave and the fairer KPI   7 creative standards   8 captions: who sees them, approval
 // 9 Ready to post can't be left without the post link (server, Finish, move/drag, task window)
+// 9b task types that get posted: platform, one matching link each, "Not posting"
 // 10 monthly report client link: who can make or read it, what the client sees, update and stop
 // 11 client rating after approving through a link
 // 12 invoices: only admins and managers; payments add up; who hasn't paid
@@ -13,7 +14,7 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
 let bad=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)bad++};
-async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280,height:900}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280,height:900},timezoneId:'Asia/Phnom_Penh'});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
   await p.goto(B+'/');await p.fill('#li-user',u);await p.fill('#li-pw',PW);await p.click('.login .primary');
   await p.waitForFunction(()=>typeof S!=="undefined"&&S.me,null,{timeout:30000});await p.waitForTimeout(4000);return p}
 (async()=>{const br=await chromium.launch();
@@ -105,8 +106,11 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   ok(await A.locator('.cpcard').count()===1&&!A.errs.length,'captions open from the task '+A.errs.slice(0,2).join(' | '));
   await M.evaluate(async id=>{await pb.collection("tasks").delete(id)},x.task);for(const p of [A,M,O])await p.close()}
  // 9 the post link: no way past Ready to post without it
- {const M=await login(br,'mgr1'),P=await login(br,'staffa');
-  const d=await M.evaluate(async()=>{const tt=ttypes.find(x=>{const f=flowOf(x.id),i=f.findIndex(s=>s.needsLink);return i>0&&i<f.length-2});if(!tt)return null;const f=flowOf(tt.id),g=f.findIndex(s=>s.needsLink);
+ {const M=await login(br,'adm1'),P=await login(br,'staffa');
+  const d=await M.evaluate(async()=>{const has=x=>{const f=flowOf(x.id),i=f.findIndex(s=>s.needsLink);return i>0&&i<f.length-2};
+    let tt=ttypes.find(x=>!x.posts&&has(x));const like=ttypes.find(has);
+    if(!tt&&like){const r=await pb.collection("task_types").create({name:"Check one link",statuses:like.statuses});await loadAll();tt=ttypes.find(x=>x.id===r.id)}
+    if(!tt)return null;const f=flowOf(tt.id),g=f.findIndex(s=>s.needsLink);
     const a=users.find(u=>u.name==="staffa").id,mk=async()=>(await pb.collection("tasks").create({title:"Check link "+Date.now()+Math.random(),assignee:a,creator:S.me,type:tt.id,stage:f[g].id,status:"doing",due:TODAY,priority:"normal"})).id;
     const ids=[await mk(),await mk(),await mk()];await loadAll();return {ids,gate:f[g].id,before:f[g-1].id,next:f[g+1].id,done:f[f.length-1].id}});
   ok(!!d,'Ready to post is marked as needing the post link');
@@ -135,6 +139,34 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
     ok((await M.evaluate(async id=>(await pb.collection("tasks").getOne(id)).post_link,d.ids[2]))==="https://example.com/p/4",'the link can be corrected in the task window');
     await M.evaluate(()=>{S.dlg=null;render()});await M.evaluate(async d=>{for(const id of d.ids)await pb.collection("tasks").delete(id)},d)}
   ok(!M.errs.length&&!P.errs.length,'no errors with the post link '+[...M.errs,...P.errs].slice(0,2).join(' | '));await M.close();await P.close()}
+ // 9b a task type that gets posted: a platform, one matching link each, "Not posting" for admins and managers
+ {const M=await login(br,'adm1'),P=await login(br,'staffa');
+  const d=await M.evaluate(async()=>{const gate=statuses.find(s=>s.needsLink),done=statuses.find(s=>s.done),first=sortedSt()[0];
+    const ty=await pb.collection("task_types").create({name:"Check posted "+Date.now(),statuses:[first.id,gate.id,done.id],posts:true});
+    const u=users.find(u=>u.name==="staffa").id,cl=clients.find(c=>c.name==="Test Cafe");
+    const mk=async(title)=>(await pb.collection("tasks").create({title,assignee:u,creator:S.me,client:cl.id,type:ty.id,stage:gate.id,status:"todo",due:TODAY,priority:"normal"})).id;
+    const ids=[await mk("Check ugc video"),await mk("Check ugc dropped")];await loadAll();return {ty:ty.id,ids,gate:gate.id,done:done.id}});
+  await P.evaluate(async()=>{await loadAll()});
+  const srv=await P.evaluate(async d=>{const id=d.ids[0],no=body=>pb.collection("tasks").update(id,body).then(()=>false,()=>true),fin=extra=>pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:id,hours:1},extra)}).then(()=>false,()=>true);
+    return {bare:await fin({}),oneLink:await fin({link:"https://facebook.com/p/1"}),wrong:await fin({platforms:["tiktok"],links:{tiktok:"https://facebook.com/p/1"}}),
+      half:await fin({platforms:["facebook","tiktok"],links:{facebook:"https://facebook.com/p/1"}}),spoof:await no({post_links:{facebook:"https://facebook.com.example.net/p"}}),
+      move:await no({platforms:["facebook"],stage:d.done}),np:await no({no_post:"client posts it"})}},d);
+  ok(Object.values(srv).every(Boolean),'posted type: no platform, a missing or wrong link, and staff "Not posting" are refused '+JSON.stringify(srv));
+  await P.evaluate(d=>{S.dlg={type:"finish",id:d.ids[0]};render()},d);await P.waitForSelector('[data-lkpf="facebook"]');
+  await P.check('[data-lkpf="facebook"]');await P.check('[data-lkpf="tiktok"]');await P.fill('#fin-link-facebook','facebook.com/p/9');await P.fill('#fin-link-tiktok','https://vt.tiktok.com/abc');
+  await P.fill('#fin-h','1');await P.click('[data-form="finish"] .primary');await P.waitForTimeout(2500);
+  const k=await M.evaluate(async id=>(await pb.collection("tasks").getOne(id)),d.ids[0]);
+  ok(k.stage===d.done&&k.platforms.length===2&&k.post_links.tiktok==="https://vt.tiktok.com/abc"&&k.post_link==="https://facebook.com/p/9",'Finish saves one link per platform and moves on');
+  await M.evaluate(async d=>{await loadAll();S.dlg={type:"task",id:d.ids[1]};render()},d);await M.click('[data-act="np-new"]');await M.fill('#np-why','Client posts it');await M.click('[data-act="np-save"]');await M.waitForTimeout(2500);
+  const np=await M.evaluate(async d=>{await pb.collection("tasks").update(d.ids[1],{stage:d.done});return await pb.collection("tasks").getOne(d.ids[1])},d);
+  ok(np.no_post==="Client posts it"&&np.stage===d.done,'"Not posting" lets a manager move the task on without a link');
+  const doc=await M.evaluate(async()=>{await loadAll();const c=clients.find(c=>c.name==="Test Cafe");S.mr.month=mrMonths()[0];return JSON.stringify(mrIn("en",()=>mrDoc(c,mrMonths()[0])))});
+  ok(doc.includes("View on Facebook")&&doc.includes("View on TikTok")&&!doc.includes("Client posts it"),'the report has a link per platform and no "Not posting" reason');
+  const form=await M.evaluate(d=>{S.dlg={type:"new"};render();return !!document.getElementById("nt-type")},d);
+  await M.fill('#nt-title','Check needs platform');await M.selectOption('#nt-type',d.ty);await M.click('[data-form="task"] .primary');await M.waitForTimeout(800);
+  ok(form&&/Platform/i.test(await M.textContent('#nt-err')),'Add task asks for a platform on a posted type');
+  await M.evaluate(async d=>{S.dlg=null;render();for(const id of d.ids)await pb.collection("tasks").delete(id);await pb.collection("task_types").delete(d.ty)},d);
+  ok(!M.errs.length&&!P.errs.length,'no errors with posted types '+[...M.errs,...P.errs].slice(0,2).join(' | '));await M.close();await P.close()}
  // 10 monthly report client link
  {const M=await login(br,'mgr1'),P=await login(br,'staffa');
   const cid=await M.evaluate(async()=>{const c=clients.find(x=>x.name==="Test Cafe");S.view="client";S.cid=c.id;S.ctab="report";render();await mrLoad();render();

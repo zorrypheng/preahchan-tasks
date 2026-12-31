@@ -16,7 +16,8 @@ module.exports = {
       pkgTitle: str(d.pkgTitle, 100), pkg: list(d.pkg, 40).map((x) => row(x, 2, 200)),
       projTitle: str(d.projTitle, 100), proj: list(d.proj, 40).map((x) => row(x, 2, 200)), view: str(d.view, 60),
       sections: list(d.sections, 4).map((s) => ({ title: str((s || {}).title, 100), head: row((s || {}).head, 3, 60), rows: list((s || {}).rows, 300).map((x) => row(x, 3, 500)),
-        info: list((s || {}).info, 300).map((x) => [str(list(x, 2)[0], 200), pc.cleanLink(str(list(x, 2)[1], 500))]) })),
+        info: list((s || {}).info, 300).map((x) => [str(list(x, 2)[0], 200),
+          list(list(x, 2)[1], 4).map((l) => [str(list(l, 2)[0], 80), pc.cleanLink(str(list(l, 2)[1], 500))]).filter((l) => l[1])]) })),
       asOf: str(d.asOf, 200),
     }
   },

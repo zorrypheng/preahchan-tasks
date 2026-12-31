@@ -18,7 +18,8 @@ Nothing waiting.
 - After every push: run the NAS update, then ask staff to reload the app once.
 
 ## Done (recent)
-- Monthly report: project name under each work, project progress near the top, "View post" link where a task has a post link (client link, preview and PDF). Possible next step if wanted: several post links per task (one per platform).
+- Posted task types: "This gets posted" tick on a task type (UGC ticked). Those tasks need a platform, and one matching link per platform before leaving "Ready to post"; admins and managers can mark "Not posting" with a reason; the monthly report shows a link per platform.
+- Monthly report: project name under each work, project progress near the top, "View post" link where a task has a post link (client link, preview and PDF).
 - Due date extensions: "Change date" on the task (and on Calendar drag) with a warning and a required reason; staff ask and a boss approves, in the app or with Telegram buttons (switch in Settings → Due dates); history on the task, "Extended N×" label, monthly list in Timesheet → Date changes. History goes when a finished task is cleared after 6 months.
 - Fixes: a repeating task's next copy keeps the formatted description, project, milestone, helpers, platforms and storyboard settings; an app left open overnight reloads itself on the new day (never over typing or an open form); late and due-soon notices also cover tasks due around Sundays and public holidays.
 - Save today's work: editors (any stage with hours) save hours each day while the task stays in place, from the task or from My day (several tasks, one Save); optional 25/50/75% and note. Hours count on the day worked; KPI still counts once at Finish. The 17:30 Telegram reminder names the tasks still missing today's hours.

@@ -133,7 +133,8 @@ button.prow{cursor:pointer}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:20px;font-weight:600;min-width:0}
 label.c{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;font-weight:600}
 label.c input{width:20px;height:20px;accent-color:var(--brand)}
-input[type=text],input[type=password],input[type=date],input[type=number],select,textarea{min-height:44px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface-raised);padding:8px 12px;font-weight:400;font-size:15px;width:100%;max-width:100%}
+input[type=text],input[type=password],input[type=date],input[type=url],input[type=number],select,textarea{min-height:44px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface-raised);padding:8px 12px;font-weight:400;font-size:15px;width:100%;max-width:100%}
+input[type=url][hidden]{display:none}
 input[type=number]{width:88px}
 textarea{min-height:80px;resize:vertical}
 
@@ -2156,7 +2157,7 @@ async function loadAll(){
     g("statuses",{sort:"sort"}).catch(()=>[]),g("task_types",{sort:"name"}).catch(()=>[]),g("positions",{sort:"name"}).catch(()=>[]),
     g("attachments",{sort:"created"}).catch(()=>[]),ensureFileToken(),loadTemplates(),loadCosts(),loadStageData(),loadClientData(),loadCalData(),loadLeave(),loadInvoices()]);
   statuses.length=0;sts.forEach(r=>statuses.push({id:r.id,name:r.name,name_km:r.name_km||"",color:r.color||"gray",sort:r.sort||0,done:!!r.done,hours:r.hours||"",pos:r.pos||"",workers:r.workers||[],team:!!r.team,scheduled:!!r.scheduled,review:!!r.review,needsLink:!!r.needs_link}));
-  ttypes.length=0;tts.forEach(r=>ttypes.push({id:r.id,name:r.name,name_km:r.name_km||"",statuses:r.statuses||[],est:r.est||0}));
+  ttypes.length=0;tts.forEach(r=>ttypes.push({id:r.id,name:r.name,name_km:r.name_km||"",statuses:r.statuses||[],est:r.est||0,posts:!!r.posts}));
   positions.length=0;pos.forEach(r=>positions.push({id:r.id,name:r.name,name_km:r.name_km||"",types:r.types||[],statuses:r.statuses||[]}));
   users.length=0;us.forEach(r=>users.push({id:r.id,name:r.name||r.username,username:r.username,role:r.role||"staff",kpi:r.kpi||0,cap:r.cap||44,active:!!r.active,lang:r.lang||"",tg:!!r.tg_on,positions:r.positions||[],supervisors:r.supervisors||[],lbHide:!!r.lb_hide,photo:r.avatar?pb.files.getURL(r,r.avatar,{thumb:"256x256"}):""}));
   clients.length=0;cl.forEach(r=>clients.push({id:r.id,name:r.name,by:r.created_by,status:r.status||"active",logo:r.logo?pb.files.getURL(r,r.logo,{thumb:"256x256"}):"",
@@ -2164,7 +2165,7 @@ async function loadAll(){
   const known=new Set(users.map(u=>u.id));
   tasks.length=0;ts.forEach(r=>{if(!known.has(r.assignee)||!known.has(r.creator))return;
     tasks.push({id:r.id,title:r.title,desc:r.desc||"",to:r.assignee,by:r.creator,client:r.client||"",due:r.due||TODAY,prio:r.priority||"normal",status:r.status||"todo",
-      est:r.est||0,spent:r.status==="done"?(r.spent||0):null,doneAt:r.status==="done"?(r.done_at||TODAY):null,repeat:!!r.repeat,comments:[],type:r.type||"",stage:r.stage||"",body:r.body||"",dueLog:Array.isArray(r.due_log)?r.due_log:[],dueReq:r.due_req&&r.due_req.id?r.due_req:null,delBy:r.del_by||"",delReason:r.del_reason||"",shareToken:r.share_token||"",shareTeam:r.share_team||"",sharePublic:r.share_public||"",shareExp:r.share_exp||"",shareNoFiles:!!r.share_nofiles,shareNoLinks:!!r.share_nolinks,delAt:r.del_at||"",plan:r.plan||{},estPlan:r.est_plan||{},timer:r.timer||null,project:r.project||"",milestone:r.milestone||"",repeatRule:r.repeat_rule||"",helpers:r.helpers||[],flow:Array.isArray(r.flow)?r.flow:null,postAt:r.post_at||"",postLink:r.post_link||"",hold:r.hold_note||"",holdAt:r.hold_at||"",platforms:r.platforms||[],sched:r.sched&&typeof r.sched==="object"?r.sched:{},gear:r.gear&&typeof r.gear==="object"?r.gear:{},sbTarget:r.sb_target||0,sbRatio:r.sb_ratio||"",sbOkBy:r.sb_ok_by||"",sbOkAt:r.sb_ok_at||"",rev:r.rev&&typeof r.rev==="object"?r.rev:null})});
+      est:r.est||0,spent:r.status==="done"?(r.spent||0):null,doneAt:r.status==="done"?(r.done_at||TODAY):null,repeat:!!r.repeat,comments:[],type:r.type||"",stage:r.stage||"",body:r.body||"",dueLog:Array.isArray(r.due_log)?r.due_log:[],dueReq:r.due_req&&r.due_req.id?r.due_req:null,delBy:r.del_by||"",delReason:r.del_reason||"",shareToken:r.share_token||"",shareTeam:r.share_team||"",sharePublic:r.share_public||"",shareExp:r.share_exp||"",shareNoFiles:!!r.share_nofiles,shareNoLinks:!!r.share_nolinks,delAt:r.del_at||"",plan:r.plan||{},estPlan:r.est_plan||{},timer:r.timer||null,project:r.project||"",milestone:r.milestone||"",repeatRule:r.repeat_rule||"",helpers:r.helpers||[],flow:Array.isArray(r.flow)?r.flow:null,postAt:r.post_at||"",postLink:r.post_link||"",hold:r.hold_note||"",holdAt:r.hold_at||"",platforms:r.platforms||[],postLinks:r.post_links&&typeof r.post_links==="object"?r.post_links:{},noPost:r.no_post||"",sched:r.sched&&typeof r.sched==="object"?r.sched:{},gear:r.gear&&typeof r.gear==="object"?r.gear:{},sbTarget:r.sb_target||0,sbRatio:r.sb_ratio||"",sbOkBy:r.sb_ok_by||"",sbOkAt:r.sb_ok_at||"",rev:r.rev&&typeof r.rev==="object"?r.rev:null})});
   attachments.length=0;att.forEach(r=>attachments.push({id:r.id,task:r.task,owner:r.owner,kind:r.kind,url:r.url||"",name:r.name||r.file||"",size:r.size||0,rec:r}));
   cm.forEach(c=>{const k=tasks.find(x=>x.id===c.task);if(k&&known.has(c.author))k.comments.push({by:c.author,text:c.text,at:locStamp(c.created)})});
   docs.length=0;for(const k in docGroups)delete docGroups[k];
@@ -2377,6 +2378,7 @@ document.addEventListener("submit",async e=>{
     if(!title){er(t("titleReq"));return}
     const est=parseFloat(val("nt-est"));
     const need=[["nt-type","type",!!val("nt-type")],["nt-client","client",!!val("nt-client")],["nt-due","due",!!val("nt-due")],["nt-est","est",est>0],["nt-prio","prio",!!val("nt-prio")]];
+    if(isPostType(val("nt-type"))&&!readPlatforms("nt").length)need.push(["nt-pf-facebook","platformsT",false]);
     need.forEach(([id,,ok])=>{const el=document.getElementById(id);if(el)el.setAttribute("aria-invalid",ok?"false":"true")});
     const miss=need.filter(x=>!x[2]);if(miss.length){er(fill(t("fillIn"),miss.map(x=>t(x[1])).join(", ")));document.getElementById(miss[0][0]).focus();return}
     const btn=e.target.querySelector(".primary");if(btn)btn.disabled=true;
@@ -2676,6 +2678,8 @@ function dStEdit(){const d=S.dlg.draft;return `<h2>${d.id?t("editT"):t("addStatu
   <div class="stack" style="gap:4px"><span class="lab">${t("workersT")}</span><span class="cap muted">${t("workersHelp")}</span>${checks(positions,"workers",d.workers)}</div>${sdActs()}`}
 function dTtEdit(){const d=S.dlg.draft;return `<h2>${d.id?t("editT"):t("addType")}</h2>${nameFields(d)}
   <label class="f">${t("estDefault")}<input type="number" min="0" max="99" step="0.25" data-sd="est" value="${d.est||""}" style="max-width:160px"></label>
+  <label class="c"><input type="checkbox" data-sd-b="posts" ${d.posts?"checked":""}>${t("ttPosts")}</label>
+  <span class="cap muted">${fill(t("ttPostsH"),esc(sortedSt().filter(s=>s.needsLink).map(nm).join(", ")||"–"))}</span>
   <div class="stack" style="gap:4px"><span class="lab">${t("workflowSteps")}</span>${checks(sortedSt(),"statuses",d.statuses)}</div>${sdActs()}`}
 function dPoEdit(){const d=S.dlg.draft;return `<h2>${d.id?t("editT"):t("addPosition")}</h2>${nameFields(d)}
   <div class="stack" style="gap:4px"><span class="lab">${t("typesWorked")}</span>${checks(ttypes,"types",d.types)}</div>
@@ -2702,7 +2706,7 @@ async function doMove(k,stageId,extra){
 }
 function draftFor(kind,id){
   if(kind==="stEdit"){const s=ST(id)||{name:"",name_km:"",color:"gray",done:false};return {id:s.id||null,name:s.name,name_km:s.name_km||"",color:s.color||"gray",done:!!s.done,hours:s.hours||"",pos:s.pos||"",team:!!s.team,scheduled:!!s.scheduled,review:!!s.review,needsLink:!!s.needsLink,workers:[...(s.workers||(s.pos?[s.pos]:[]))]}}
-  if(kind==="ttEdit"){const x=TT(id)||{name:"",name_km:"",statuses:[],est:0};return {id:x.id||null,name:x.name,name_km:x.name_km||"",statuses:[...(x.statuses||[])],est:x.est||""}}
+  if(kind==="ttEdit"){const x=TT(id)||{name:"",name_km:"",statuses:[],est:0};return {posts:!!x.posts,id:x.id||null,name:x.name,name_km:x.name_km||"",statuses:[...(x.statuses||[])],est:x.est||""}}
   const p=PO(id)||{name:"",name_km:"",types:[],statuses:[]};return {id:p.id||null,name:p.name,name_km:p.name_km||"",types:[...p.types],statuses:[...p.statuses]};
 }
 async function saveDraft(){
@@ -2711,7 +2715,7 @@ async function saveDraft(){
   const col=kind==="stEdit"?"statuses":kind==="ttEdit"?"task_types":"positions";
   const data={name:d.name.trim(),name_km:(d.name_km||"").trim()};
   if(kind==="stEdit"){data.color=d.color;data.done=!!d.done;data.hours=d.hours||"";data.team=!!d.team;data.scheduled=!!d.scheduled;data.review=!!d.review;data.needs_link=!d.done&&!!d.needsLink;data.workers=positions.filter(p=>d.workers.includes(p.id)).map(p=>p.id);if(!d.id)data.sort=(sortedSt().slice(-1)[0]?.sort||0)+10}
-  if(kind==="ttEdit"){data.statuses=sortedSt().filter(s=>d.statuses.includes(s.id)).map(s=>s.id);data.est=parseFloat(d.est)||0}
+  if(kind==="ttEdit"){data.statuses=sortedSt().filter(s=>d.statuses.includes(s.id)).map(s=>s.id);data.est=parseFloat(d.est)||0;data.posts=!!d.posts}
   if(kind==="poEdit"){data.types=d.types;data.statuses=d.statuses}
   try{d.id?await pb.collection(col).update(d.id,data):await pb.collection(col).create(data);S.dlg=null;S.arm=null;await refresh(true);toast(t("savedT"))}
   catch(e){er.textContent=(e&&e.response&&e.response.data&&e.response.data.name)?e.response.data.name.message:((e&&e.message)||"Error");er.hidden=false}
@@ -3580,13 +3584,13 @@ async function doFinish(){
     if(people.some(x=>x.h<0||x.h>24||(mode==="required"&&!(x.h>0)&&!sv[x.u]))){er(t("hoursEach"));return}}
   else{if(mode==="required"&&!(h>0)&&!sv[S.me]&&!sv[k.to]){er(t("hoursNeed"));hEl&&hEl.focus();return}
     if(h<0||h>24){er(t("hoursNeed"));return}}
-  const lEl=document.getElementById("fin-link"),link=lEl?cleanLink(lEl.value):"";
-  if(lEl&&!link){er(t("linkBad"));lEl.focus();return}
+  const lk=s.needsLink?readLinks("fin",k):{data:{}};
+  if(lk.err){er(lk.err);lk.el.focus();return}
   const day=val("fin-day")||TODAY;if(day>TODAY||day<minWorkDay()){er(fill(t("finDayBad"),isTaskMgr(me())?60:7));return}
   if(nx&&!nx.done&&!(isTeam(nx)?toList.length:to)){er(t("nextNeed"));return}
   const btn=document.querySelector('[data-form="finish"] .primary');if(btn)btn.disabled=true;
   const u=me(),before=doneWeek(S.me).length,back=S.dlg.back;
-  try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},link?{link}:{},people?{people}:{})});
+  try{const r=await pb.send("/api/pc/finish",{method:"POST",body:Object.assign({task:k.id,hours:h,note:val("fin-note"),to,toList,day},lk.data,people?{people}:{})});
     S.dlg=back&&!r.done&&r.to===S.me?{type:"task",id:k.id}:null;await loadAll();
     const after=doneWeek(S.me).length,hit=k.to===S.me&&after>before&&before<kpiOf(u)&&after>=kpiOf(u);
     S.bump=k.to===S.me&&after>before;S.celebrate=hit;render();
@@ -7135,38 +7139,89 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 
 /* ---------- The published post link ----------
    A stage with statuses.needs_link ("Ready to post") can't be left without a link to the published post:
-   Finish asks for it, and so does every other forward move. The server checks the same (pc.checkLink). */
-Object.assign(T.en,{linkStage:"🔗 Needs the published post link before the task can move on",linkT:"Link to the published post",linkH:"Paste the address of the post on Facebook, TikTok, Instagram…",linkOpen:"Open ↗",linkBad:"Paste the web address of the post (https://…).",linkSaved:"Link saved",linkMoveT:"Add the post link",linkMoveGo:"Save and move to {a}"});
-Object.assign(T.km,{linkStage:"🔗 ត្រូវមានតំណប៉ុស្តិ៍ដែលបានបង្ហោះ មុនពេលភារកិច្ចទៅបន្ត",linkT:"តំណប៉ុស្តិ៍ដែលបានបង្ហោះ",linkH:"បិទភ្ជាប់អាសយដ្ឋានប៉ុស្តិ៍លើ Facebook, TikTok, Instagram…",linkOpen:"បើក ↗",linkBad:"សូមបិទភ្ជាប់អាសយដ្ឋានប៉ុស្តិ៍ (https://…)។",linkSaved:"បានរក្សាទុកតំណ",linkMoveT:"បញ្ចូលតំណប៉ុស្តិ៍",linkMoveGo:"រក្សាទុក ហើយផ្លាស់ទៅ {a}"});
+   Finish asks for it, and so does every other forward move. For a task type that gets posted (task_types.posts)
+   it is one link per chosen platform (tasks.post_links), each matching its platform. Admins and managers can
+   mark a task "Not posting" with a reason. The server checks the same (pc.linkGate). */
+Object.assign(T.en,{linkStage:"🔗 Needs the published post link before the task can move on",linkT:"Link to the published post",linkH:"Paste the address of the post on Facebook, TikTok, Instagram…",linkOpen:"Open ↗",linkBad:"Paste the web address of the post (https://…).",linkSaved:"Link saved",linkMoveT:"Add the post link",linkMoveGo:"Save and move to {a}",
+  ttPosts:"📣 This gets posted (needs a platform and a post link for each one)",ttPostsH:"The links are asked when a task leaves: {a}. Include that stage in the steps below.",
+  linkPfT:"Where was it posted?",linkPfH:"Tick each platform and paste the link of the post there.",linkPfNone:"Tick at least one platform.",linkPfBad:"Paste the {a} link (an address on {a}).",linkPfTask:"Tick the platforms below, then paste the link of each post here.",linkOn:"{a} link",
+  noPostB:"Not posting",noPostWhy:"Why won't it be posted?",noPostSeen:"Only the team sees this reason.",noPostSave:"Mark as not posting",noPostNeed:"Please write a short reason.",noPostOn:"Not posting: {a}",noPostUndo:"Undo",noPostSaved:"Marked as not posting",noPostCleared:"It will be posted again"});
+Object.assign(T.km,{linkStage:"🔗 ត្រូវមានតំណប៉ុស្តិ៍ដែលបានបង្ហោះ មុនពេលភារកិច្ចទៅបន្ត",linkT:"តំណប៉ុស្តិ៍ដែលបានបង្ហោះ",linkH:"បិទភ្ជាប់អាសយដ្ឋានប៉ុស្តិ៍លើ Facebook, TikTok, Instagram…",linkOpen:"បើក ↗",linkBad:"សូមបិទភ្ជាប់អាសយដ្ឋានប៉ុស្តិ៍ (https://…)។",linkSaved:"បានរក្សាទុកតំណ",linkMoveT:"បញ្ចូលតំណប៉ុស្តិ៍",linkMoveGo:"រក្សាទុក ហើយផ្លាស់ទៅ {a}",
+  ttPosts:"📣 ការងារនេះត្រូវបង្ហោះ (ត្រូវមានបណ្តាញ និងតំណប៉ុស្តិ៍សម្រាប់បណ្តាញនីមួយៗ)",ttPostsH:"តំណត្រូវបានសួរនៅពេលភារកិច្ចចេញពី៖ {a}។ សូមបញ្ចូលដំណាក់កាលនោះក្នុងជំហានខាងក្រោម។",
+  linkPfT:"បានបង្ហោះនៅណា?",linkPfH:"ធីកបណ្តាញនីមួយៗ ហើយបិទភ្ជាប់តំណប៉ុស្តិ៍នៅទីនោះ។",linkPfNone:"សូមធីកបណ្តាញយ៉ាងហោចមួយ។",linkPfBad:"សូមបិទភ្ជាប់តំណ {a} (អាសយដ្ឋានលើ {a})។",linkPfTask:"ធីកបណ្តាញខាងក្រោម រួចបិទភ្ជាប់តំណប៉ុស្តិ៍នីមួយៗនៅទីនេះ។",linkOn:"តំណ {a}",
+  noPostB:"មិនបង្ហោះ",noPostWhy:"ហេតុអ្វីមិនបង្ហោះ?",noPostSeen:"មានតែក្រុមការងារទេដែលឃើញហេតុផលនេះ។",noPostSave:"កំណត់ថាមិនបង្ហោះ",noPostNeed:"សូមសរសេរហេតុផលខ្លីៗ។",noPostOn:"មិនបង្ហោះ៖ {a}",noPostUndo:"ត្រឡប់វិញ",noPostSaved:"បានកំណត់ថាមិនបង្ហោះ",noPostCleared:"នឹងត្រូវបង្ហោះវិញ"});
 
 /* "" when the text is not a web address; "https://" is added when it was left out */
 function cleanLink(v){v=String(v||"").trim();if(/^[\w-]+(\.[\w-]+)+([\/?#]\S*)?$/.test(v))v="https://"+v;return v.length<=500&&/^https?:\/\/[^\s\/?#]+\.[^\s]+$/i.test(v)?v:""}
-/* moving forward to this stage passes a stage that needs the link, and there is none yet */
+/* the web addresses that belong to each platform (the server has the same list) */
+const PF_HOSTS={facebook:["facebook.com","fb.com","fb.watch","fb.me"],instagram:["instagram.com","instagr.am"],tiktok:["tiktok.com"],telegram:["t.me","telegram.me"]};
+function pfLink(p,v){const link=cleanLink(v);if(!link)return "";const host=link.replace(/^https?:\/\//i,"").split(/[\/?#]/)[0].toLowerCase().replace(/:\d+$/,"");
+  return !host.includes("@")&&(PF_HOSTS[p]||[]).some(h=>host===h||host.endsWith("."+h))?link:""}
+const isPostType=id=>!!(TT(id)||{}).posts;
+/* what a platform's box starts with: its saved link, or the old single link when it belongs there */
+const pfValue=(k,p)=>(k.postLinks||{})[p]||pfLink(p,k.postLink);
+const linkDone=k=>!!k.noPost||(isPostType(k.type)?!!(k.platforms||[]).length&&k.platforms.every(p=>pfLink(p,pfValue(k,p))):!!cleanLink(k.postLink));
+/* moving forward to this stage passes a stage that needs the link, and it isn't there yet */
 function linkMissing(k,target){const f=taskFlowOf(k),ci=f.findIndex(s=>s.id===k.stage),ti=f.findIndex(s=>s.id===target);
-  return ci>=0&&ti>ci&&f.slice(ci,ti).some(s=>s.needsLink)&&!cleanLink(k.postLink)}
+  return ci>=0&&ti>ci&&f.slice(ci,ti).some(s=>s.needsLink)&&!linkDone(k)}
 const linkInput=(id,v,extra)=>`<input type="url" inputmode="url" id="${id}" maxlength="500" autocomplete="off" placeholder="https://" value="${esc(v||"")}" ${extra||""}>`;
-function finLinkField(k,s){return s&&s.needsLink?`<label class="f">${t("linkT")}${linkInput("fin-link",k.postLink)}<span class="note-hint">${t("linkH")}</span></label>`:""}
+/* the fields inside Finish ("fin") and the move dialog ("lm") */
+function linkFields(px,k){if(k.noPost)return `<p class="cap muted">${fill(t("noPostOn"),esc(k.noPost))}</p>`;
+  if(!isPostType(k.type))return `<label class="f">${t("linkT")}${linkInput(px+"-link",k.postLink)}<span class="note-hint">${t("linkH")}</span></label>`;
+  return `<div class="stack" style="gap:8px"><span class="lab">${t("linkPfT")}</span><span class="note-hint">${t("linkPfH")}</span>${PLATFORMS.map(p=>{const on=(k.platforms||[]).includes(p);return `<div class="stack" style="gap:4px"><label class="c"><input type="checkbox" data-lkpf="${p}" data-px="${px}" ${on?"checked":""}>${t("pf_"+p)}</label>
+    <input type="url" inputmode="url" id="${px}-link-${p}" maxlength="500" autocomplete="off" placeholder="https://" aria-label="${fill(t("linkOn"),t("pf_"+p))}" value="${esc(pfValue(k,p))}" ${on?"":"hidden"}></div>`}).join("")}</div>`}
+/* what those fields say: {data} to send, or {err, el} to show */
+function readLinks(px,k){
+  if(k.noPost)return {data:{}};
+  if(!isPostType(k.type)){const el=document.getElementById(px+"-link");if(!el)return {data:{}};const link=cleanLink(el.value);return link?{data:{link}}:{err:t("linkBad"),el}}
+  const boxes=[...document.querySelectorAll(`.dlg [data-lkpf][data-px="${px}"]`)];if(!boxes.length)return {data:{}};
+  const platforms=boxes.filter(c=>c.checked).map(c=>c.dataset.lkpf),links={};if(!platforms.length)return {err:t("linkPfNone"),el:boxes[0]};
+  for(const p of platforms){const el=document.getElementById(px+"-link-"+p),link=pfLink(p,el.value);if(!link)return {err:fill(t("linkPfBad"),t("pf_"+p)),el};links[p]=link}
+  return {data:{platforms,links}}}
+function finLinkField(k,s){return s&&s.needsLink?linkFields("fin",k):""}
 /* task window: shown from the stage that needs it onwards */
-function linkBox(k){const f=taskFlowOf(k),gi=f.findIndex(s=>s.needsLink),ci=f.findIndex(s=>s.id===k.stage),href=cleanLink(k.postLink);
-  if(!k.postLink&&(gi<0||(ci<gi&&k.status!=="done")))return "";
-  return `<div class="apbox"><label class="f">🔗 ${t("linkT")}${linkInput("tk-link",k.postLink,`data-ch="postlink" data-id="${k.id}"`)}<span class="note-hint">${t("linkH")}</span></label>
-    ${href?`<a class="btn small" href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="align-self:flex-start">${t("linkOpen")}</a>`:""}</div>`}
+function linkBox(k){const f=taskFlowOf(k),gi=f.findIndex(s=>s.needsLink),ci=f.findIndex(s=>s.id===k.stage),post=isPostType(k.type),has=!!k.postLink||Object.keys(k.postLinks||{}).length>0,mgr=isMgr(me());
+  if(!has&&!k.noPost&&(gi<0||(ci<gi&&k.status!=="done")))return "";
+  const open=href=>href?`<a class="btn small" href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="align-self:flex-start">${t("linkOpen")}</a>`:"";
+  if(k.noPost)return `<div class="apbox"><div class="apopen"><span>${fill(t("noPostOn"),esc(k.noPost))}</span>${mgr?`<span class="row-acts"><button type="button" class="btn small" data-act="np-undo" data-id="${k.id}">${t("noPostUndo")}</button></span>`:""}</div></div>`;
+  const fields=!post?`<label class="f">🔗 ${t("linkT")}${linkInput("tk-link",k.postLink,`data-ch="postlink" data-id="${k.id}"`)}<span class="note-hint">${t("linkH")}</span></label>${open(cleanLink(k.postLink))}`
+    :!(k.platforms||[]).length?`<p class="cap muted">🔗 ${t("linkPfTask")}</p>`
+    :k.platforms.map(p=>`<label class="f">🔗 ${fill(t("linkOn"),t("pf_"+p))}${linkInput("tk-link-"+p,pfValue(k,p),`data-ch="postlink" data-id="${k.id}" data-pf="${p}"`)}</label>${open(pfLink(p,pfValue(k,p)))}`).join("");
+  const np=!mgr||k.status==="done"||gi<0?"":S.npEdit!==k.id?`<button type="button" class="linkbtn" data-act="np-new" data-id="${k.id}" style="align-self:flex-start">${t("noPostB")}</button>`
+    :`<label class="f">${t("noPostWhy")}<input type="text" id="np-why" maxlength="200" autocomplete="off"><span class="cap muted">${t("noPostSeen")}</span></label><p class="err" id="np-err" role="alert" hidden></p>
+      <div class="row-acts"><button type="button" class="btn small primary" data-act="np-save" data-id="${k.id}">${t("noPostSave")}</button><button type="button" class="btn small" data-act="np-cancel">${t("cancel")}</button></div>`;
+  return `<div class="apbox">${fields}${np}</div>`}
 {const _sb=stageBlock;stageBlock=function(k){return _sb(k)+linkBox(k)}}
 function dLinkMove(){const k=tasks.find(x=>x.id===S.dlg.id),s=ST(S.dlg.stage);if(!k||!s)return `<button class="btn" data-act="close">${t("close")}</button>`;
   return `<h2>${t("linkMoveT")}</h2><p><b>${esc(k.title)}</b></p>
-   <form data-form="linkmove" class="stack" novalidate><label class="f">${t("linkT")}${linkInput("lm-link",k.postLink)}<span class="note-hint">${t("linkH")}</span></label>
+   <form data-form="linkmove" class="stack" novalidate>${linkFields("lm",k)}
    <p class="err" id="lm-err" role="alert" hidden></p>
    <div class="acts"><button type="button" class="btn" data-act="lm-cancel">${t("cancel")}</button><button class="btn primary">${fill(t("linkMoveGo"),esc(nm(s)))}</button></div></form>`}
 BLOCKING.push("linkmove");
 const linkBack=(d)=>d.back?{type:"task",id:d.id}:null;
 document.addEventListener("click",e=>{const b=e.target.closest('[data-act="lm-cancel"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();S.dlg=linkBack(S.dlg);dlgDirty=false;render()},true);
 document.addEventListener("submit",e=>{if(e.target.dataset.form!=="linkmove")return;e.preventDefault();e.stopImmediatePropagation();
-  const k=tasks.find(x=>x.id===S.dlg.id),sid=S.dlg.stage,link=cleanLink((document.getElementById("lm-link")||{}).value);
-  if(!link){const er=document.getElementById("lm-err");er.textContent=t("linkBad");er.hidden=false;return}
-  S.dlg=linkBack(S.dlg);dlgDirty=false;doMove(k,sid,{post_link:link})},true);
-document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.ch!=="postlink")return;e.stopImmediatePropagation();
-  const v=el.value.trim(),link=cleanLink(v);if(v&&!link){toast(t("linkBad"));return}
-  dlgDirty=false;run(()=>pb.collection("tasks").update(el.dataset.id,{post_link:link}),t("linkSaved"))},true);
+  const k=tasks.find(x=>x.id===S.dlg.id),sid=S.dlg.stage,r=readLinks("lm",k);
+  if(r.err){const er=document.getElementById("lm-err");er.textContent=r.err;er.hidden=false;r.el.focus();return}
+  const d=r.data,extra=d.links?{platforms:d.platforms,post_links:d.links}:d.link?{post_link:d.link}:{};
+  S.dlg=linkBack(S.dlg);dlgDirty=false;doMove(k,sid,extra)},true);
+/* a ticked platform shows its link box */
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset)return;
+  if(el.dataset.lkpf){const i=document.getElementById(el.dataset.px+"-link-"+el.dataset.lkpf);if(i){i.hidden=!el.checked;if(el.checked)i.focus()}return}
+  if(el.dataset.ch!=="postlink")return;e.stopImmediatePropagation();
+  const k=tasks.find(x=>x.id===el.dataset.id),p=el.dataset.pf,v=el.value.trim(),link=p?pfLink(p,v):cleanLink(v);
+  if(v&&!link){toast(p?fill(t("linkPfBad"),t("pf_"+p)):t("linkBad"));return}
+  let data={post_link:link};
+  if(p){const links={};(k.platforms||[]).forEach(x=>{const y=x===p?link:pfValue(k,x);if(y)links[x]=y});data={post_links:links}}
+  dlgDirty=false;run(()=>pb.collection("tasks").update(k.id,data),t("linkSaved"))},true);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(!["np-new","np-cancel","np-save","np-undo"].includes(a))return;e.preventDefault();e.stopImmediatePropagation();
+  if(a==="np-new"){S.npEdit=b.dataset.id;render();const i=document.getElementById("np-why");if(i)i.focus();return}
+  if(a==="np-cancel"){S.npEdit="";dlgDirty=false;render();return}
+  if(a==="np-undo"){run(()=>pb.collection("tasks").update(b.dataset.id,{no_post:""}),t("noPostCleared"));return}
+  const why=document.getElementById("np-why").value.trim();
+  if(!why){const er=document.getElementById("np-err");er.textContent=t("noPostNeed");er.hidden=false;return}
+  S.npEdit="";dlgDirty=false;run(()=>pb.collection("tasks").update(b.dataset.id,{no_post:why}),t("noPostSaved"))},true);
 
 /* ---------- Monthly client report: one short report per client per month, to send to the client ----------
    A tab on the client profile for admins and managers: work completed in the month, package progress, and, as of
@@ -7177,13 +7232,13 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
 Object.assign(T.en,{tMonthly:"Monthly report",mrHelp:"A report to send to the client. It has no staff names, hours, costs or internal notes. Check the preview, then make a client link (or download the PDF) and send it yourself.",
   mrMonth:"Month",mrLang:"Report language",mrNote:"Message to the client (optional)",mrNotePh:"e.g. Thank you for a great month. Next month we focus on…",mrNotOver:"This month isn't finished yet, so the numbers can still change.",
   mrTitle:"Monthly report",mrDone:"Completed",mrWait:"Waiting for you",mrHold:"On hold",mrComing:"Coming up",mrPkg:"Your monthly package",mrDoneH:"Completed work",mrWaitH:"Waiting for your approval",
-  mrTask:"Delivery",mrShoot:"Shoot",mrPost:"Post",mrNow:"In progress",mrNothing:"Nothing to show for this month.",mrAsOf:"Waiting, on hold and coming up show how things stand on {a}.",mrDate:"Date",mrWhat:"Work",mrType:"Type",mrReason:"Reason",mrSince:"Since",mrForClient:"Prepared for {a}",mrPdf:"Download PDF",mrView:"View post ↗",mrProjH:"Project progress",mrProjN:"{a} of {b} done",
+  mrTask:"Delivery",mrShoot:"Shoot",mrPost:"Post",mrNow:"In progress",mrNothing:"Nothing to show for this month.",mrAsOf:"Waiting, on hold and coming up show how things stand on {a}.",mrDate:"Date",mrWhat:"Work",mrType:"Type",mrReason:"Reason",mrSince:"Since",mrForClient:"Prepared for {a}",mrPdf:"Download PDF",mrView:"View post ↗",mrViewOn:"View on {a} ↗",mrProjH:"Project progress",mrProjN:"{a} of {b} done",
   mrMake:"🔗 Make client link",mrLinkT:"Client link",mrLinkHelp:"The client opens it without logging in. It shows the report as it was when you last made or updated it: press Update link to send newer numbers, a new message or another language to the same link.",
   mrUpd:"Update link",mrShared:"Shared copy from {a}",mrMade:"Link ready. Copy it and send it to the client.",mrUpdated:"Link updated",mrStopQ:"Stop this link? The client won't be able to open it any more."});
 Object.assign(T.km,{tMonthly:"របាយការណ៍ប្រចាំខែ",mrHelp:"របាយការណ៍សម្រាប់ផ្ញើទៅអតិថិជន។ គ្មានឈ្មោះបុគ្គលិក ម៉ោងធ្វើការ ថ្លៃចំណាយ ឬកំណត់ចំណាំផ្ទៃក្នុងទេ។ សូមពិនិត្យមើលជាមុន រួចទាញយក PDF ហើយផ្ញើដោយខ្លួនឯង។",
   mrMonth:"ខែ",mrLang:"ភាសារបាយការណ៍",mrNote:"សារទៅអតិថិជន (ស្រេចចិត្ត)",mrNotePh:"ឧ. សូមអរគុណសម្រាប់ខែដ៏ល្អ។ ខែក្រោយយើងផ្តោតលើ…",mrNotOver:"ខែនេះមិនទាន់ចប់ទេ ដូច្នេះតួលេខអាចផ្លាស់ប្តូរ។",
   mrTitle:"របាយការណ៍ប្រចាំខែ",mrDone:"បានបញ្ចប់",mrWait:"រង់ចាំអ្នក",mrHold:"ផ្អាក",mrComing:"ការងារខាងមុខ",mrPkg:"កញ្ចប់ប្រចាំខែរបស់អ្នក",mrDoneH:"ការងារបានបញ្ចប់",mrWaitH:"រង់ចាំការអនុម័តរបស់អ្នក",
-  mrTask:"ប្រគល់ការងារ",mrShoot:"ការថត",mrPost:"ប៉ុស្តិ៍",mrNow:"កំពុងធ្វើ",mrNothing:"មិនមានអ្វីត្រូវបង្ហាញសម្រាប់ខែនេះទេ។",mrAsOf:"ការងាររង់ចាំ ផ្អាក និងខាងមុខ គឺគិតត្រឹម {a}។",mrDate:"កាលបរិច្ឆេទ",mrWhat:"ការងារ",mrType:"ប្រភេទ",mrReason:"ហេតុផល",mrSince:"ចាប់ពី",mrForClient:"រៀបចំសម្រាប់ {a}",mrPdf:"ទាញយក PDF",mrView:"មើលប៉ុស្តិ៍ ↗",mrProjH:"វឌ្ឍនភាពគម្រោង",mrProjN:"បានធ្វើ {a} នៃ {b}",
+  mrTask:"ប្រគល់ការងារ",mrShoot:"ការថត",mrPost:"ប៉ុស្តិ៍",mrNow:"កំពុងធ្វើ",mrNothing:"មិនមានអ្វីត្រូវបង្ហាញសម្រាប់ខែនេះទេ។",mrAsOf:"ការងាររង់ចាំ ផ្អាក និងខាងមុខ គឺគិតត្រឹម {a}។",mrDate:"កាលបរិច្ឆេទ",mrWhat:"ការងារ",mrType:"ប្រភេទ",mrReason:"ហេតុផល",mrSince:"ចាប់ពី",mrForClient:"រៀបចំសម្រាប់ {a}",mrPdf:"ទាញយក PDF",mrView:"មើលប៉ុស្តិ៍ ↗",mrViewOn:"មើលលើ {a} ↗",mrProjH:"វឌ្ឍនភាពគម្រោង",mrProjN:"បានធ្វើ {a} នៃ {b}",
   mrMake:"🔗 បង្កើតតំណសម្រាប់អតិថិជន",mrLinkT:"តំណសម្រាប់អតិថិជន",mrLinkHelp:"អតិថិជនបើកមើលដោយមិនចាំបាច់ចូលគណនី។ តំណបង្ហាញរបាយការណ៍ដូចពេលអ្នកបង្កើត ឬធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ ចុច «ធ្វើបច្ចុប្បន្នភាពតំណ» ដើម្បីផ្ញើតួលេខថ្មី សារថ្មី ឬភាសាផ្សេង ទៅតំណដដែល។",
   mrUpd:"ធ្វើបច្ចុប្បន្នភាពតំណ",mrShared:"ច្បាប់ចែករំលែកកាលពី {a}",mrMade:"តំណរួចរាល់។ សូមចម្លង ហើយផ្ញើទៅអតិថិជន។",mrUpdated:"បានធ្វើបច្ចុប្បន្នភាពតំណ",mrStopQ:"បញ្ឈប់តំណនេះ? អតិថិជននឹងមិនអាចបើកវាបានទៀតទេ។"});
 
@@ -7232,7 +7287,11 @@ function mrData(c,m){
 }
 /* under a work name: its project (when all the tasks of the row share it) and the published post */
 function mrInfo(ks,shoot){const ids=[...new Set(ks.map(k=>k.project||""))],p=ids.length===1&&projects.find(x=>x.id===ids[0]);
-  return [p?p.name:"",shoot?"":cleanLink(ks[0].postLink)]}
+  return [p?p.name:"",shoot?[]:mrLinks(ks[0])]}
+/* [words, address] for each published post of a task; none when it was marked "Not posting" */
+function mrLinks(k){if(k.noPost)return [];
+  const per=(k.platforms||[]).map(p=>[fill(t("mrViewOn"),t("pf_"+p)),pfLink(p,(k.postLinks||{})[p])]).filter(x=>x[1]);
+  if(per.length)return per;const one=cleanLink(k.postLink);return one?[[t("mrView"),one]]:[]}
 
 /* the report as plain text in the current language: the preview, the PDF and the client link all come from this.
    It goes to the client, so nothing internal may be added here. */
@@ -7256,7 +7315,7 @@ function mrSheet(c,m,width){
   const r=mrDoc(c,m);
   const td="padding:3px 8px;border-bottom:1px solid #e3ddcf;vertical-align:top;text-align:left",th=td+";background:#f7f4ec;font-weight:600";
   const h2=x=>`<h3 style="font-size:14px;margin:18px 0 6px;color:#14213d">${esc(x)}</h3>`;
-  const info=([p,link])=>`${p?`<div style="color:#55607a;font-size:10px">${esc(p)}</div>`:""}${link?`<div><a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8">${esc(r.view)}</a></div>`:""}`;
+  const info=([p,links])=>`${p?`<div style="color:#55607a;font-size:10px">${esc(p)}</div>`:""}${links.map(([l,u])=>`<div><a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8">${esc(l)}</a></div>`).join("")}`;
   const pairs=(title,l)=>l.length?`<div data-brk>${h2(title)}${l.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-bottom:1px solid #e3ddcf"><span>${esc(k)}</span><b style="white-space:nowrap">${esc(v)}</b></div>`).join("")}</div>`:"";
   const table=x=>`<div data-brk>${h2(x.title)}</div><table style="width:100%;border-collapse:collapse;font-size:11px;line-height:1.4"><thead><tr data-brk>${x.head.map(v=>`<th style="${th}">${esc(v)}</th>`).join("")}</tr></thead><tbody>${x.rows.map((row,n)=>`<tr data-brk>${row.map((v,i)=>`<td style="${td}${i?"":";white-space:nowrap"}">${esc(v)}${i===1?info(x.info[n]):""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   const tile=([l,v])=>`<div style="flex:1 1 110px;background:#f7f4ec;border-radius:8px;padding:10px 12px"><div style="font-size:11px;color:#55607a">${esc(l)}</div><div style="font-size:22px;font-weight:700;line-height:1.3">${esc(v)}</div></div>`;

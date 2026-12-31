@@ -248,6 +248,8 @@ function dStEdit(){const d=S.dlg.draft;return `<h2>${d.id?t("editT"):t("addStatu
   <div class="stack" style="gap:4px"><span class="lab">${t("workersT")}</span><span class="cap muted">${t("workersHelp")}</span>${checks(positions,"workers",d.workers)}</div>${sdActs()}`}
 function dTtEdit(){const d=S.dlg.draft;return `<h2>${d.id?t("editT"):t("addType")}</h2>${nameFields(d)}
   <label class="f">${t("estDefault")}<input type="number" min="0" max="99" step="0.25" data-sd="est" value="${d.est||""}" style="max-width:160px"></label>
+  <label class="c"><input type="checkbox" data-sd-b="posts" ${d.posts?"checked":""}>${t("ttPosts")}</label>
+  <span class="cap muted">${fill(t("ttPostsH"),esc(sortedSt().filter(s=>s.needsLink).map(nm).join(", ")||"–"))}</span>
   <div class="stack" style="gap:4px"><span class="lab">${t("workflowSteps")}</span>${checks(sortedSt(),"statuses",d.statuses)}</div>${sdActs()}`}
 function dPoEdit(){const d=S.dlg.draft;return `<h2>${d.id?t("editT"):t("addPosition")}</h2>${nameFields(d)}
   <div class="stack" style="gap:4px"><span class="lab">${t("typesWorked")}</span>${checks(ttypes,"types",d.types)}</div>
@@ -274,7 +276,7 @@ async function doMove(k,stageId,extra){
 }
 function draftFor(kind,id){
   if(kind==="stEdit"){const s=ST(id)||{name:"",name_km:"",color:"gray",done:false};return {id:s.id||null,name:s.name,name_km:s.name_km||"",color:s.color||"gray",done:!!s.done,hours:s.hours||"",pos:s.pos||"",team:!!s.team,scheduled:!!s.scheduled,review:!!s.review,needsLink:!!s.needsLink,workers:[...(s.workers||(s.pos?[s.pos]:[]))]}}
-  if(kind==="ttEdit"){const x=TT(id)||{name:"",name_km:"",statuses:[],est:0};return {id:x.id||null,name:x.name,name_km:x.name_km||"",statuses:[...(x.statuses||[])],est:x.est||""}}
+  if(kind==="ttEdit"){const x=TT(id)||{name:"",name_km:"",statuses:[],est:0};return {posts:!!x.posts,id:x.id||null,name:x.name,name_km:x.name_km||"",statuses:[...(x.statuses||[])],est:x.est||""}}
   const p=PO(id)||{name:"",name_km:"",types:[],statuses:[]};return {id:p.id||null,name:p.name,name_km:p.name_km||"",types:[...p.types],statuses:[...p.statuses]};
 }
 async function saveDraft(){
@@ -283,7 +285,7 @@ async function saveDraft(){
   const col=kind==="stEdit"?"statuses":kind==="ttEdit"?"task_types":"positions";
   const data={name:d.name.trim(),name_km:(d.name_km||"").trim()};
   if(kind==="stEdit"){data.color=d.color;data.done=!!d.done;data.hours=d.hours||"";data.team=!!d.team;data.scheduled=!!d.scheduled;data.review=!!d.review;data.needs_link=!d.done&&!!d.needsLink;data.workers=positions.filter(p=>d.workers.includes(p.id)).map(p=>p.id);if(!d.id)data.sort=(sortedSt().slice(-1)[0]?.sort||0)+10}
-  if(kind==="ttEdit"){data.statuses=sortedSt().filter(s=>d.statuses.includes(s.id)).map(s=>s.id);data.est=parseFloat(d.est)||0}
+  if(kind==="ttEdit"){data.statuses=sortedSt().filter(s=>d.statuses.includes(s.id)).map(s=>s.id);data.est=parseFloat(d.est)||0;data.posts=!!d.posts}
   if(kind==="poEdit"){data.types=d.types;data.statuses=d.statuses}
   try{d.id?await pb.collection(col).update(d.id,data):await pb.collection(col).create(data);S.dlg=null;S.arm=null;await refresh(true);toast(t("savedT"))}
   catch(e){er.textContent=(e&&e.response&&e.response.data&&e.response.data.name)?e.response.data.name.message:((e&&e.message)||"Error");er.hidden=false}
