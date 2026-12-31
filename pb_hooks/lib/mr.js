@@ -14,7 +14,9 @@ module.exports = {
       title: str(d.title, 100), month: str(d.month, 60), prepared: str(d.prepared, 300), note: str(d.note, 1000),
       tiles: list(d.tiles, 4).map((x) => row(x, 2, 60)), empty: str(d.empty, 200),
       pkgTitle: str(d.pkgTitle, 100), pkg: list(d.pkg, 40).map((x) => row(x, 2, 200)),
-      sections: list(d.sections, 4).map((s) => ({ title: str((s || {}).title, 100), head: row((s || {}).head, 3, 60), rows: list((s || {}).rows, 300).map((x) => row(x, 3, 500)) })),
+      projTitle: str(d.projTitle, 100), proj: list(d.proj, 40).map((x) => row(x, 2, 200)), view: str(d.view, 60),
+      sections: list(d.sections, 4).map((s) => ({ title: str((s || {}).title, 100), head: row((s || {}).head, 3, 60), rows: list((s || {}).rows, 300).map((x) => row(x, 3, 500)),
+        info: list((s || {}).info, 300).map((x) => [str(list(x, 2)[0], 200), pc.cleanLink(str(list(x, 2)[1], 500))]) })),
       asOf: str(d.asOf, 200),
     }
   },

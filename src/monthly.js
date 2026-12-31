@@ -7,13 +7,13 @@
 Object.assign(T.en,{tMonthly:"Monthly report",mrHelp:"A report to send to the client. It has no staff names, hours, costs or internal notes. Check the preview, then make a client link (or download the PDF) and send it yourself.",
   mrMonth:"Month",mrLang:"Report language",mrNote:"Message to the client (optional)",mrNotePh:"e.g. Thank you for a great month. Next month we focus on…",mrNotOver:"This month isn't finished yet, so the numbers can still change.",
   mrTitle:"Monthly report",mrDone:"Completed",mrWait:"Waiting for you",mrHold:"On hold",mrComing:"Coming up",mrPkg:"Your monthly package",mrDoneH:"Completed work",mrWaitH:"Waiting for your approval",
-  mrTask:"Delivery",mrShoot:"Shoot",mrPost:"Post",mrNow:"In progress",mrNothing:"Nothing to show for this month.",mrAsOf:"Waiting, on hold and coming up show how things stand on {a}.",mrDate:"Date",mrWhat:"Work",mrType:"Type",mrReason:"Reason",mrSince:"Since",mrForClient:"Prepared for {a}",mrPdf:"Download PDF",
+  mrTask:"Delivery",mrShoot:"Shoot",mrPost:"Post",mrNow:"In progress",mrNothing:"Nothing to show for this month.",mrAsOf:"Waiting, on hold and coming up show how things stand on {a}.",mrDate:"Date",mrWhat:"Work",mrType:"Type",mrReason:"Reason",mrSince:"Since",mrForClient:"Prepared for {a}",mrPdf:"Download PDF",mrView:"View post ↗",mrProjH:"Project progress",mrProjN:"{a} of {b} done",
   mrMake:"🔗 Make client link",mrLinkT:"Client link",mrLinkHelp:"The client opens it without logging in. It shows the report as it was when you last made or updated it: press Update link to send newer numbers, a new message or another language to the same link.",
   mrUpd:"Update link",mrShared:"Shared copy from {a}",mrMade:"Link ready. Copy it and send it to the client.",mrUpdated:"Link updated",mrStopQ:"Stop this link? The client won't be able to open it any more."});
 Object.assign(T.km,{tMonthly:"របាយការណ៍ប្រចាំខែ",mrHelp:"របាយការណ៍សម្រាប់ផ្ញើទៅអតិថិជន។ គ្មានឈ្មោះបុគ្គលិក ម៉ោងធ្វើការ ថ្លៃចំណាយ ឬកំណត់ចំណាំផ្ទៃក្នុងទេ។ សូមពិនិត្យមើលជាមុន រួចទាញយក PDF ហើយផ្ញើដោយខ្លួនឯង។",
   mrMonth:"ខែ",mrLang:"ភាសារបាយការណ៍",mrNote:"សារទៅអតិថិជន (ស្រេចចិត្ត)",mrNotePh:"ឧ. សូមអរគុណសម្រាប់ខែដ៏ល្អ។ ខែក្រោយយើងផ្តោតលើ…",mrNotOver:"ខែនេះមិនទាន់ចប់ទេ ដូច្នេះតួលេខអាចផ្លាស់ប្តូរ។",
   mrTitle:"របាយការណ៍ប្រចាំខែ",mrDone:"បានបញ្ចប់",mrWait:"រង់ចាំអ្នក",mrHold:"ផ្អាក",mrComing:"ការងារខាងមុខ",mrPkg:"កញ្ចប់ប្រចាំខែរបស់អ្នក",mrDoneH:"ការងារបានបញ្ចប់",mrWaitH:"រង់ចាំការអនុម័តរបស់អ្នក",
-  mrTask:"ប្រគល់ការងារ",mrShoot:"ការថត",mrPost:"ប៉ុស្តិ៍",mrNow:"កំពុងធ្វើ",mrNothing:"មិនមានអ្វីត្រូវបង្ហាញសម្រាប់ខែនេះទេ។",mrAsOf:"ការងាររង់ចាំ ផ្អាក និងខាងមុខ គឺគិតត្រឹម {a}។",mrDate:"កាលបរិច្ឆេទ",mrWhat:"ការងារ",mrType:"ប្រភេទ",mrReason:"ហេតុផល",mrSince:"ចាប់ពី",mrForClient:"រៀបចំសម្រាប់ {a}",mrPdf:"ទាញយក PDF",
+  mrTask:"ប្រគល់ការងារ",mrShoot:"ការថត",mrPost:"ប៉ុស្តិ៍",mrNow:"កំពុងធ្វើ",mrNothing:"មិនមានអ្វីត្រូវបង្ហាញសម្រាប់ខែនេះទេ។",mrAsOf:"ការងាររង់ចាំ ផ្អាក និងខាងមុខ គឺគិតត្រឹម {a}។",mrDate:"កាលបរិច្ឆេទ",mrWhat:"ការងារ",mrType:"ប្រភេទ",mrReason:"ហេតុផល",mrSince:"ចាប់ពី",mrForClient:"រៀបចំសម្រាប់ {a}",mrPdf:"ទាញយក PDF",mrView:"មើលប៉ុស្តិ៍ ↗",mrProjH:"វឌ្ឍនភាពគម្រោង",mrProjN:"បានធ្វើ {a} នៃ {b}",
   mrMake:"🔗 បង្កើតតំណសម្រាប់អតិថិជន",mrLinkT:"តំណសម្រាប់អតិថិជន",mrLinkHelp:"អតិថិជនបើកមើលដោយមិនចាំបាច់ចូលគណនី។ តំណបង្ហាញរបាយការណ៍ដូចពេលអ្នកបង្កើត ឬធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ ចុច «ធ្វើបច្ចុប្បន្នភាពតំណ» ដើម្បីផ្ញើតួលេខថ្មី សារថ្មី ឬភាសាផ្សេង ទៅតំណដដែល។",
   mrUpd:"ធ្វើបច្ចុប្បន្នភាពតំណ",mrShared:"ច្បាប់ចែករំលែកកាលពី {a}",mrMade:"តំណរួចរាល់។ សូមចម្លង ហើយផ្ញើទៅអតិថិជន។",mrUpdated:"បានធ្វើបច្ចុប្បន្នភាពតំណ",mrStopQ:"បញ្ឈប់តំណនេះ? អតិថិជននឹងមិនអាចបើកវាបានទៀតទេ។"});
 
@@ -46,31 +46,38 @@ function mrData(c,m){
   const waiting=open.filter(k=>!k.hold&&(ST(k.stage)||{}).review).sort((a,b)=>a.due.localeCompare(b.due));
   /* coming up: to the end of the month after the report's month */
   const y=+m.slice(0,4),mo=+m.slice(5,7),end=iso(new Date(y,mo+1,0)),ahead=d=>d>=TODAY&&d<=end;
-  const coming=open.filter(k=>!k.hold&&!waiting.includes(k)&&k.due<=end).map(k=>({day:k.due<TODAY?"":k.due,title:k.title,kind:"mrTask"}));
+  const coming=open.filter(k=>!k.hold&&!waiting.includes(k)&&k.due<=end).map(k=>({day:k.due<TODAY?"":k.due,title:k.title,kind:"mrTask",ks:[k]}));
   const stages=new Set(schedStagesOf(sortedSt()).map(s=>s.id)),shoots=new Map();
   ks.forEach(k=>{if(k.hold)return;
     Object.entries(schedOfTask(k)).forEach(([sid,x])=>{if(k.status==="done"||!stages.has(sid)||!x||!x.at||!ahead(x.at.slice(0,10)))return;
       /* one shoot = one date, time and place, even when several tasks are filmed there */
-      const key=x.at+"|"+String(x.place||"").trim().toLowerCase(),e=shoots.get(key)||{day:x.at.slice(0,10),titles:[],place:x.place||"",kind:"mrShoot"};if(!e.titles.includes(k.title))e.titles.push(k.title);shoots.set(key,e)});
-    if(k.postAt&&ahead(k.postAt.slice(0,10)))coming.push({day:k.postAt.slice(0,10),title:k.title,kind:"mrPost"})});
-  shoots.forEach(e=>coming.push({day:e.day,title:e.titles.join(", ")+(e.place?" · "+e.place:""),kind:"mrShoot"}));
+      const key=x.at+"|"+String(x.place||"").trim().toLowerCase(),e=shoots.get(key)||{day:x.at.slice(0,10),titles:[],ks:[],place:x.place||"",kind:"mrShoot"};if(!e.ks.includes(k)){e.ks.push(k);e.titles.push(k.title)}shoots.set(key,e)});
+    if(k.postAt&&ahead(k.postAt.slice(0,10)))coming.push({day:k.postAt.slice(0,10),title:k.title,kind:"mrPost",ks:[k]})});
+  shoots.forEach(e=>coming.push({day:e.day,title:e.titles.join(", ")+(e.place?" · "+e.place:""),kind:"mrShoot",ks:e.ks}));
   coming.sort((a,b)=>a.day.localeCompare(b.day));
-  return {done,pkg,hold,waiting,coming};
+  /* project progress: running projects, and any project with work finished in this month */
+  const proj=projects.filter(p=>p.client===c.id).map(p=>{const l=ks.filter(k=>k.project===p.id);
+    return {name:p.name,n:l.filter(k=>k.status==="done").length,of:l.length,show:l.length&&(p.status==="active"||done.some(k=>k.project===p.id))}}).filter(p=>p.show).sort((a,b)=>a.name.localeCompare(b.name));
+  return {done,pkg,hold,waiting,coming,proj};
 }
+/* under a work name: its project (when all the tasks of the row share it) and the published post */
+function mrInfo(ks,shoot){const ids=[...new Set(ks.map(k=>k.project||""))],p=ids.length===1&&projects.find(x=>x.id===ids[0]);
+  return [p?p.name:"",shoot?"":cleanLink(ks[0].postLink)]}
 
 /* the report as plain text in the current language: the preview, the PDF and the client link all come from this.
    It goes to the client, so nothing internal may be added here. */
 function mrDoc(c,m){
   const d=mrData(c,m),tname=id=>{const x=ttypes.find(y=>y.id===id);return x?nm(x):""};
-  const sec=(title,head,rows)=>({title:t(title),head:head.map(x=>t(x)),rows});
+  const sec=(title,head,list,row,info)=>({title:t(title),head:head.map(x=>t(x)),rows:list.map(row),info:list.map(info||(k=>mrInfo([k])))});
   return {title:t("mrTitle"),month:mrMonthName(m),client:c.name,prepared:fill(t("mrForClient"),c.name),note:mrNote(c,m).trim(),
    tiles:[[t("mrDone"),String(d.done.length)],[t("mrWait"),String(d.waiting.length)],[t("mrHold"),String(d.hold.length)],[t("mrComing"),String(d.coming.length)]],
    empty:!d.done.length&&!d.waiting.length&&!d.hold.length&&!d.coming.length?t("mrNothing"):"",
    pkgTitle:t("mrPkg"),pkg:d.pkg.map(p=>[p.label,p.qty?fill(t("pkgDone"),p.n,p.qty):String(p.n)]),
-   sections:[sec("mrWaitH",["mrDate","mrWhat","mrType"],d.waiting.map(k=>[k.due<TODAY?"–":fmt(k.due),k.title,tname(k.type)||"–"])),
-    sec("mrDoneH",["mrDate","mrWhat","mrType"],d.done.map(k=>[fmt(k.doneAt),k.title,tname(k.type)||"–"])),
-    sec("mrHold",["mrSince","mrWhat","mrReason"],d.hold.map(k=>[k.holdAt?fmt(k.holdAt):"–",k.title,k.hold])),
-    sec("mrComing",["mrDate","mrWhat","mrType"],d.coming.map(x=>[x.day?fmt(x.day):t("mrNow"),x.title,t(x.kind)]))].filter(x=>x.rows.length),
+   projTitle:t("mrProjH"),proj:d.proj.map(p=>[p.name,fill(t("mrProjN"),p.n,p.of)]),view:t("mrView"),
+   sections:[sec("mrWaitH",["mrDate","mrWhat","mrType"],d.waiting,k=>[k.due<TODAY?"–":fmt(k.due),k.title,tname(k.type)||"–"]),
+    sec("mrDoneH",["mrDate","mrWhat","mrType"],d.done,k=>[fmt(k.doneAt),k.title,tname(k.type)||"–"]),
+    sec("mrHold",["mrSince","mrWhat","mrReason"],d.hold,k=>[k.holdAt?fmt(k.holdAt):"–",k.title,k.hold]),
+    sec("mrComing",["mrDate","mrWhat","mrType"],d.coming,x=>[x.day?fmt(x.day):t("mrNow"),x.title,t(x.kind)],x=>mrInfo(x.ks,x.kind==="mrShoot"))].filter(x=>x.rows.length),
    asOf:fill(t("mrAsOf"),fmt(TODAY))};
 }
 
@@ -79,7 +86,9 @@ function mrSheet(c,m,width){
   const r=mrDoc(c,m);
   const td="padding:3px 8px;border-bottom:1px solid #e3ddcf;vertical-align:top;text-align:left",th=td+";background:#f7f4ec;font-weight:600";
   const h2=x=>`<h3 style="font-size:14px;margin:18px 0 6px;color:#14213d">${esc(x)}</h3>`;
-  const table=x=>`<div data-brk>${h2(x.title)}</div><table style="width:100%;border-collapse:collapse;font-size:11px;line-height:1.4"><thead><tr data-brk>${x.head.map(v=>`<th style="${th}">${esc(v)}</th>`).join("")}</tr></thead><tbody>${x.rows.map(row=>`<tr data-brk>${row.map((v,i)=>`<td style="${td}${i?"":";white-space:nowrap"}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const info=([p,link])=>`${p?`<div style="color:#55607a;font-size:10px">${esc(p)}</div>`:""}${link?`<div><a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8">${esc(r.view)}</a></div>`:""}`;
+  const pairs=(title,l)=>l.length?`<div data-brk>${h2(title)}${l.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-bottom:1px solid #e3ddcf"><span>${esc(k)}</span><b style="white-space:nowrap">${esc(v)}</b></div>`).join("")}</div>`:"";
+  const table=x=>`<div data-brk>${h2(x.title)}</div><table style="width:100%;border-collapse:collapse;font-size:11px;line-height:1.4"><thead><tr data-brk>${x.head.map(v=>`<th style="${th}">${esc(v)}</th>`).join("")}</tr></thead><tbody>${x.rows.map((row,n)=>`<tr data-brk>${row.map((v,i)=>`<td style="${td}${i?"":";white-space:nowrap"}">${esc(v)}${i===1?info(x.info[n]):""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   const tile=([l,v])=>`<div style="flex:1 1 110px;background:#f7f4ec;border-radius:8px;padding:10px 12px"><div style="font-size:11px;color:#55607a">${esc(l)}</div><div style="font-size:22px;font-weight:700;line-height:1.3">${esc(v)}</div></div>`;
   return `<div class="mrsheet" style="width:${width};max-width:100%;padding:${width==="100%"?"20px":"40px"};box-sizing:border-box;background:#fff;color:#14213d;font-family:'Kantumruy Pro',system-ui,sans-serif">
    <div data-brk style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid #f2b632;padding-bottom:12px"><img src="${LOGO}" alt="Preahchan Digital" style="height:34px"><div style="text-align:right"><div style="font-size:20px;font-weight:700">${esc(r.title)}</div><div style="font-size:13px">${esc(r.month)}</div></div></div>
@@ -87,7 +96,8 @@ function mrSheet(c,m,width){
    <div data-brk style="display:flex;gap:8px;flex-wrap:wrap">${r.tiles.map(tile).join("")}</div>
    <div data-brk class="mr-note" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.55;margin-top:14px;border-left:3px solid #f2b632;padding-left:10px${r.note?"":";display:none"}">${esc(r.note)}</div>
    ${r.empty?`<p data-brk style="font-size:12.5px;margin-top:16px">${esc(r.empty)}</p>`:""}
-   ${r.pkg.length?`<div data-brk>${h2(r.pkgTitle)}${r.pkg.map(([l,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-bottom:1px solid #e3ddcf"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join("")}</div>`:""}
+   ${pairs(r.pkgTitle,r.pkg)}
+   ${pairs(r.projTitle,r.proj)}
    ${r.sections.map(table).join("")}
    <div data-brk style="font-size:10.5px;color:#55607a;margin-top:14px">${esc(r.asOf)}</div>
   </div>`;
@@ -134,12 +144,14 @@ async function mrPDF(btn){
     const el=holder.firstElementChild,top=el.getBoundingClientRect().top,scale=2;
     /* page ends only between blocks or table rows, never through a line of text */
     const stops=[...el.querySelectorAll("[data-brk]")].map(x=>Math.round((x.getBoundingClientRect().top-top)*scale)).sort((a,b)=>a-b);
+    const left=el.getBoundingClientRect().left,links=[...el.querySelectorAll("a[href]")].map(x=>{const b=x.getBoundingClientRect();return {url:x.href,x:(b.left-left)*scale,y:(b.top-top)*scale,w:b.width*scale,h:b.height*scale}});
     const canvas=await window.html2canvas(el,{scale,backgroundColor:"#ffffff",logging:false});
     const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4"}),pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),pxPerPt=canvas.width/pw,pageH=Math.floor(ph*pxPerPt),margin=40*scale;
     for(let y=0,i=0;y<canvas.height-4;i++){const lead=i?margin:0,room=pageH-lead-(canvas.height-y>pageH-lead?margin:0);let end=Math.min(canvas.height,y+room);
       if(end<canvas.height){const s=stops.filter(v=>v>y+room/2&&v<=end).pop();if(s)end=s}
       const cv=document.createElement("canvas");cv.width=canvas.width;cv.height=pageH;const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,pageH);ctx.drawImage(canvas,0,y,canvas.width,end-y,0,lead,canvas.width,end-y);
-      if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",0,0,pw,ph);y=end}
+      if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",0,0,pw,ph);
+      links.filter(l=>l.y>=y&&l.y<end).forEach(l=>pdf.link(l.x/pxPerPt,(l.y-y+lead)/pxPerPt,l.w/pxPerPt,l.h/pxPerPt,{url:l.url}));y=end}
     pdf.save(`monthly-report-${c.name.replace(/[^\wក-៿-]+/g,"-")}-${m}.pdf`)}
   catch(e){fail(e)}finally{if(holder)holder.remove();btn.disabled=false}
 }

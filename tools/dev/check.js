@@ -152,6 +152,17 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   const views=await M.evaluate(async id=>(await pb.collection("monthly_links").getOne(id)).views,l.id);
   await C.goto(B+'/r.html?preview=1#'+l.token);await C.waitForSelector('.sheet');
   ok(views===2&&views===await M.evaluate(async id=>(await pb.collection("monthly_links").getOne(id)).views,l.id),'opens are counted, the team preview is not');
+  // project name, project progress and the post link reach the client; only web addresses are kept
+  const made=await M.evaluate(async cid=>{const pj=await pb.collection("projects").create({client:cid,name:"Check project",status:"active",created_by:S.me});
+    const k=await pb.collection("tasks").create({title:"Check posted reel",assignee:S.me,creator:S.me,client:cid,project:pj.id,status:"done",done_at:mrMonth()+"-10",due:TODAY,priority:"normal",post_link:"https://example.com/reel"});
+    await pb.collection("tasks").update(k.id,{status:"done"});await pb.collection("tasks").update(k.id,{done_at:mrMonth()+"-10"});
+    await loadAll();render();return {pj:pj.id,k:k.id}},cid);
+  await M.click('[data-act="mr-link"]');await M.waitForTimeout(1500);await C.reload();await C.waitForSelector('.sheet');
+  const got=await C.evaluate(()=>{const a=document.querySelector('a.post');return {href:a&&a.getAttribute('href'),proj:(document.querySelector('td .proj')||{}).textContent,all:document.querySelector('.sheet').innerText,wide:document.documentElement.scrollWidth>innerWidth}});
+  ok(got.href==='https://example.com/reel'&&got.proj==='Check project'&&got.all.includes('1 of 1 done')&&!got.wide,'the client sees the project, its progress and the post link');
+  await M.evaluate(async([cid,m])=>pb.send("/api/pc/mr",{method:"POST",body:{client:cid,month:m,data:{title:"x",sections:[{title:"a",head:["","",""],rows:[["1","2","3"]],info:[["p","javascript:alert(1)"]]}]}}}),[cid,l.month]);
+  await C.reload();await C.waitForSelector('.sheet');ok(!(await C.$('.sheet a')),'a link that is not a web address is dropped');
+  await M.evaluate(async d=>{await pb.collection("tasks").delete(d.k);await pb.collection("projects").delete(d.pj)},made);
   M.on('dialog',d=>d.accept());await M.click('[data-act="mr-stop"]');await M.waitForSelector('[data-act="mr-link"].primary');
   await C.reload();await C.waitForSelector('.center');await C.waitForTimeout(800);
   ok(!(await C.$('.sheet'))&&!cerr.length&&!M.errs.length,'a stopped link shows nothing '+[...cerr,...M.errs].slice(0,2).join(' | '));
