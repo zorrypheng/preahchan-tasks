@@ -64,11 +64,44 @@ onRecordUpdateRequest((e) => {
   if (String(e.record.get("gear")) !== String(o0.get("gear")) && e.auth && e.auth.collection().name === "users") throw new ForbiddenError("Use the Equipment buttons to change the equipment list.")
   // revision rounds change only through POST /api/pc/revise
   if (String(e.record.get("rev")) !== String(o0.get("rev")) && e.auth && e.auth.collection().name === "users") e.record.set("rev", pc.jsonOf(o0, "rev"))
+  // due dates: a later date only with a reason (POST /api/pc/due); earlier dates are written into the history
+  if (e.auth && e.auth.collection().name === "users") require(`${__hooks}/lib/due.js`).checkUpdate(e.app, e.record, e.auth)
   // asking to delete a task, or answering such a request
   const after = pc.delRequestCheck(e.app, e.record, e.auth)
   e.next()
   if (after) { try { after() } catch (err) { console.log("delete request notice: " + err) } }
 }, "tasks")
+// A new task starts without date history, whoever makes it
+onRecordCreateRequest((e) => {
+  if (e.auth && e.auth.collection().name === "users") { e.record.set("due_log", null); e.record.set("due_req", null) }
+  e.next()
+}, "tasks")
+// ---------- Due date changes ----------
+routerAdd("GET", "/api/pc/due/settings", (e) => {
+  const due = require(`${__hooks}/lib/due.js`)
+  return e.json(200, { approval: due.approvalOn(e.app) })
+}, $apis.requireAuth("users"))
+routerAdd("POST", "/api/pc/due/settings", (e) => {
+  const due = require(`${__hooks}/lib/due.js`)
+  const b = e.requestInfo().body || {}
+  return e.json(200, due.setApproval(e.app, e.app.findRecordById("users", e.auth.id), b.approval === true))
+}, $apis.requireAuth("users"))
+// body: action set | approve | reject | cancel, task, due, reason, note, req
+routerAdd("POST", "/api/pc/due", (e) => {
+  const pc = require(`${__hooks}/lib/pc.js`)
+  const due = require(`${__hooks}/lib/due.js`)
+  const b = e.requestInfo().body || {}
+  const actor = e.app.findRecordById("users", e.auth.id)
+  let task
+  try { task = e.app.findRecordById("tasks", String(b.task || "")) } catch (err) { throw new NotFoundError("Task not found.") }
+  pc.setActor(actor.id)
+  try {
+    if (b.action === "approve" || b.action === "reject") return e.json(200, due.decide(e.app, actor, task, b.req, b.action === "approve"))
+    if (b.action === "cancel") return e.json(200, due.cancel(e.app, actor, task))
+    return e.json(200, due.set(e.app, actor, task, { due: b.due, reason: b.reason, note: b.note }))
+  } finally { pc.setActor("") }
+}, $apis.requireAuth("users"))
+
 // Keep the simple done/not-done status in step with the workflow status, on every save
 onRecordCreate((e) => {
   try { require(`${__hooks}/lib/pc.js`).syncStage(e.app, e.record, true) } catch (err) { console.log("stage sync (create): " + err) }
@@ -76,6 +109,8 @@ onRecordCreate((e) => {
 }, "tasks")
 onRecordUpdate((e) => {
   try { require(`${__hooks}/lib/pc.js`).syncStage(e.app, e.record, false) } catch (err) { console.log("stage sync (update): " + err) }
+  // a finished task has nothing left to ask for
+  if (e.record.getString("status") === "done" && e.record.original().getString("status") !== "done") e.record.set("due_req", null)
   // a task that moves on or is finished is no longer on hold
   const o = e.record.original()
   if (e.record.getString("stage") !== o.getString("stage") || e.record.getString("status") === "done") { e.record.set("hold_note", ""); e.record.set("hold_at", "") }

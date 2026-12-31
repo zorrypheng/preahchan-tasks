@@ -8,6 +8,7 @@
 // 12 invoices: only admins and managers; payments add up; who hasn't paid
 // 13 save today's work: hours count on the day worked, KPI once at Finish, percent is not KPI
 // 14 a repeating task's next copy keeps its description and project; an app left open overnight reloads itself
+// 15 due date extensions: reason needed, staff ask and a boss approves, history can't be edited, switch off
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const D=process.argv[2],B='http://127.0.0.1:'+(process.argv[3]||8099);
 const PW=JSON.parse(fs.readFileSync(path.join(D,'users.json'),'utf8')).password;
@@ -268,4 +269,48 @@ async function login(br,u,vp){const p=await br.newPage({viewport:vp||{width:1280
   await A.evaluate(()=>{document.getElementById('nd-probe').remove();newDay()}).catch(()=>{});await A.waitForFunction(()=>!window.__old&&typeof S!=="undefined"&&S.me,null,{timeout:30000});
   ok(await A.evaluate(()=>TODAY===iso(new Date())),'left open overnight, the app reloads with the right day');
   ok(!A.errs.length,'no errors after the new day '+A.errs.slice(0,2).join(' | '));await A.close()}
+ // 15 due date extensions
+ {const A=await login(br,'staffa'),S1=await login(br,'sup1'),O=await login(br,'staffb',{width:390,height:844}),AD=await login(br,'adm1');
+  const day=n=>A.evaluate(n=>iso(addDays(new Date(TODAY+"T00:00:00"),n)),n);
+  const [d3,d6,d9,d1]=[await day(3),await day(6),await day(9),await day(1)];
+  const id=await A.evaluate(async d=>(await pb.collection("tasks").create({title:"Check due "+Date.now(),assignee:S.me,creator:S.me,status:"todo",due:d,priority:"normal",due_log:[{from:"2000-01-01",to:"2000-02-01"}]})).id,d3);
+  const post=(p,b)=>p.evaluate(async b=>{try{await pb.send("/api/pc/due",{method:"POST",body:b});return ""}catch(e){return e.response.message||"error"}},b);
+  const get=()=>A.evaluate(async id=>{const r=await pb.collection("tasks").getOne(id);return {due:r.due.slice(0,10),log:r.due_log||[],req:r.due_req}},id);
+  ok(!(await get()).log.length,'a new task starts without date history');
+  const direct=await A.evaluate(async([id,d])=>{const out=[];for(const b of [{due:d},{due:""},{due_log:[]},{due_req:{id:"x"}}]){try{await pb.collection("tasks").update(id,b);out.push("saved")}catch(e){out.push("refused")}}return out},[id,d6]);
+  const g0=await get();ok(g0.due===d3&&direct[0]==="refused"&&direct[1]==="refused","a later or empty date can't be saved directly "+direct);
+  ok(!!(await post(A,{action:"set",task:id,due:d6})),'a later date without a reason is refused');
+  // ask in the task window
+  await A.evaluate(async id=>{await loadAll();S.view="tasks";S.dlg={type:"task",id};render()},id);await A.click(`[data-act="du-open"][data-id="${id}"]`);
+  await A.fill('#du-date',d6);await A.selectOption('#du-reason','files');await A.fill('#du-note','waiting for logo');
+  const warn=await A.textContent('#du-hint'),go=await A.textContent('#du-go');await A.screenshot({path:D+'/due-ask.png'});
+  await A.click('#du-go');await A.waitForTimeout(2500);
+  const g1=await get();ok(/3/.test(warn)&&go.includes('approval')&&g1.due===d3&&g1.req&&g1.req.to===d6,'staff see a warning and ask; the date does not move yet '+warn);
+  ok(!!(await post(A,{action:"approve",task:id,req:g1.req.id})),'the person asking cannot approve it');
+  ok(!!(await post(O,{action:"set",task:id,due:d9,reason:"work",note:"x"}))&&!!(await post(O,{action:"approve",task:id,req:g1.req.id})),'a colleague can neither ask nor approve');
+  ok(!!(await post(S1,{action:"approve",task:id,req:"wrong"})),'an old request id is refused');
+  await S1.evaluate(async id=>{await loadAll();S.view="tasks";S.dlg={type:"task",id};render()},id);await S1.waitForTimeout(400);await S1.screenshot({path:D+'/due-approve.png'});
+  const note=await S1.evaluate(()=>notifs.some(n=>n.kind==="duereq"&&nText(n).includes("📅")));
+  await S1.click(`[data-act="du-ok"][data-id="${id}"]`);await S1.waitForTimeout(2500);
+  const g2=await get();ok(g2.due===d6&&!g2.req&&g2.log.length===1&&g2.log[0].reason==="files"&&g2.log[0].ok,'the supervisor is told and approves; the date moves and is kept in history');
+  await post(A,{action:"set",task:id,due:d9,reason:"work",note:"more scenes"});const r2=(await get()).req;await post(S1,{action:"reject",task:id,req:r2.id});
+  const g3=await get();ok(g3.due===d6&&!g3.req&&g3.log.length===2&&g3.log[1].no,'rejected: the date stays, the request is in history');
+  await A.evaluate(async([id,d])=>{await pb.collection("tasks").update(id,{due:d})},[id,d1]);const g4=await get();
+  ok(g4.due===d1&&g4.log.length===3,'an earlier date needs no reason and is recorded');
+  const lbl=await A.evaluate(async id=>{await loadAll();const k=tasks.find(x=>x.id===id);return duExts(k).length},id);ok(lbl===1,'only real later moves count as extensions');
+  // switch approval off
+  ok(await A.evaluate(async()=>{try{await pb.send("/api/pc/due/settings",{method:"POST",body:{approval:false}});return false}catch(e){return true}}),'only an admin can switch approval off');
+  await AD.evaluate(()=>{S.view="settings";S.setTab="due";render()});await AD.click('#du-appr');await AD.waitForTimeout(1500);
+  await post(A,{action:"set",task:id,due:d9,reason:"client",note:"late reply"});const g5=await get();ok(g5.due===d9&&!g5.req,'approval off: staff change the date directly, with a reason');
+  await AD.evaluate(()=>{S.view="settings";S.setTab="due";render()});await AD.click('#du-appr');await AD.waitForTimeout(1500);
+  // calendar drag to a later day opens the reason window
+  await AD.evaluate(async id=>{await loadAll();S.view="time";S.tsTab="due";render()},id);await AD.waitForTimeout(400);await AD.screenshot({path:D+'/due-report.png',fullPage:true});
+  ok((await AD.textContent('#app')).includes('Check due'),'the Date changes list shows the task');
+  const drag=await A.evaluate(([id,d])=>{const k=tasks.find(x=>x.id===id);S.view="calendar";render();const c=document.createElement("div");c.className="ev";c.dataset.drag=id;document.body.appendChild(c);const t2=document.createElement("div");t2.dataset.day=iso(addDays(new Date(d+"T00:00:00"),2));document.body.appendChild(t2);
+    const dt=new DataTransfer();c.dispatchEvent(new DragEvent("dragstart",{bubbles:true,dataTransfer:dt}));t2.dispatchEvent(new DragEvent("drop",{bubbles:true,dataTransfer:dt}));c.remove();t2.remove();return S.dlg&&S.dlg.type},[id,d9]);
+  ok(drag==="duedate",'dragging later on the Calendar asks for a reason');
+  await A.evaluate(()=>{S.dlg=null;S.lang="km";render()});
+  await O.evaluate(async()=>{await loadAll();S.view="tasks";render()});
+  await AD.evaluate(async id=>{await pb.collection("tasks").delete(id)},id);
+  const errs=[...A.errs,...S1.errs,...O.errs,...AD.errs];ok(!errs.length,'no errors with due date changes '+errs.slice(0,2).join(' | '));for(const p of [A,S1,O,AD])await p.close()}
  await br.close();console.log(bad?`${bad} check(s) failed`:'All checks passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -75,6 +75,9 @@ module.exports = {
     task.set("plan", plan)
     task.set("stage", to.id); task.set("assignee", toUser); task.set("helpers", to.getBool("team") ? pc.planPeople(plan[to.id]).filter((u) => u !== toUser) : [])
     task.set("timer", null)
+    // a later date set with the round goes into the task's date history
+    const old = task.getString("due").substring(0, 10)
+    if (due && old && due > old) { require(`${__hooks}/lib/due.js`).addLog(task, { from: old, to: due, reason: reason === "ours" ? "rework" : "rev", note: "R" + n + ": " + note.substring(0, 200), by: actor.id }); task.set("due_req", null) }
     if (due) task.set("due", due)
     if (task.getString("status") === "done") task.set("status", "todo")
     task.set("rev", { n: n, c: cn, open: true, from: cur.id, to: to.id, reason: reason, id: r.id, over: over })

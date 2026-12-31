@@ -161,4 +161,6 @@ document.addEventListener("drop",e=>{if(!calDrag)return;const d=e.target.closest
   if(k&&ss){document.querySelectorAll(".cdrop").forEach(x=>x.classList.remove("cdrop"));const sc=Object.assign({},k.sched||{}),x=Object.assign({},sc[ss]||{});x.at=day+((x.at||"").slice(10)||"T09:00");sc[ss]=x;
     run(()=>pb.collection("tasks").update(k.id,{sched:sc}),fill(t("moved"),fmt(day)));return}document.querySelectorAll(".cdrop").forEach(x=>x.classList.remove("cdrop"));
   if(!k)return;const data=isPost?{post_at:day+(k.postAt&&k.postAt.length>10?k.postAt.slice(10):"T09:00")}:{due:day};
+  /* a later due date asks for a reason first (duedate.js) */
+  if(!isPost&&k.due&&day>k.due&&k.status!=="done"){dueOpen(k,day);return}
   run(()=>pb.collection("tasks").update(k.id,data),fill(t("moved"),fmt(day)))});

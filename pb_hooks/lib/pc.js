@@ -5,6 +5,15 @@ const TZ_OFFSET_HOURS = 7 // Cambodia (UTC+7, no daylight saving)
 
 const TEXT = {
   en: {
+    duereq: "📅 {by} asks to move the due date of <b>{title}</b>\n{from} → {to} (+{n} days)\nReason: {why}",
+    duechanged: "📅 {by} moved the due date of <b>{title}</b>\n{from} → {to} (+{n} days)\nReason: {why}",
+    dueset: "📅 {by} moved the due date of <b>{title}</b>\n{from} → {to}\nReason: {why}",
+    dueok: "✅ {by} approved the new date of <b>{title}</b>: {to}",
+    dueno: "❌ {by} did not approve a new date for <b>{title}</b>. It stays {from}.",
+    dr_client: "Client delay", dr_files: "Waiting for files", dr_shoot: "Shoot moved", dr_work: "More work than planned", dr_other: "Other",
+    btnDueOk: "✅ Approve", btnDueNo: "❌ Reject", dueApproved: "Approved", dueRejected: "Rejected",
+    dueDoneTask: "This task is already finished.", duePick: "Pick a different date.", duePast: "The new date can't be in the past.", dueWhy: "Choose a reason and write a short note.",
+    dueWaiting: "Someone else's request for this task is still waiting.", dueUseButton: "To move the due date later, open the task and press Change date.",
     delreq: "{by} asks to delete the task <b>{title}</b>.{reason}",
     delok: "{by} deleted <b>{title}</b>, as you asked.",
     delno: "{by} kept <b>{title}</b>. Your delete request was declined.",
@@ -46,6 +55,15 @@ const TEXT = {
     handoff: "<b>{title}</b> is now at {s}. Open the app to hand it to someone who handles {s}."
   },
   km: {
+    duereq: "📅 {by} សុំប្តូរថ្ងៃកំណត់នៃ <b>{title}</b>\n{from} → {to} (+{n} ថ្ងៃ)\nមូលហេតុ៖ {why}",
+    duechanged: "📅 {by} បានប្តូរថ្ងៃកំណត់នៃ <b>{title}</b>\n{from} → {to} (+{n} ថ្ងៃ)\nមូលហេតុ៖ {why}",
+    dueset: "📅 {by} បានប្តូរថ្ងៃកំណត់នៃ <b>{title}</b>\n{from} → {to}\nមូលហេតុ៖ {why}",
+    dueok: "✅ {by} បានអនុម័តថ្ងៃថ្មីនៃ <b>{title}</b>៖ {to}",
+    dueno: "❌ {by} មិនបានអនុម័តថ្ងៃថ្មីសម្រាប់ <b>{title}</b> ទេ។ ថ្ងៃកំណត់នៅ {from} ដដែល។",
+    dr_client: "អតិថិជនយឺត", dr_files: "រង់ចាំឯកសារ", dr_shoot: "ប្តូរថ្ងៃថត", dr_work: "ការងារច្រើនជាងគ្រោង", dr_other: "ផ្សេងៗ",
+    btnDueOk: "✅ អនុម័ត", btnDueNo: "❌ បដិសេធ", dueApproved: "បានអនុម័ត", dueRejected: "បានបដិសេធ",
+    dueDoneTask: "ភារកិច្ចនេះបានបញ្ចប់ហើយ។", duePick: "សូមជ្រើសថ្ងៃផ្សេង។", duePast: "ថ្ងៃថ្មីមិនអាចជាថ្ងៃកន្លងមកទេ។", dueWhy: "សូមជ្រើសមូលហេតុ ហើយសរសេរកំណត់ចំណាំខ្លី។",
+    dueWaiting: "សំណើរបស់អ្នកផ្សេងសម្រាប់ភារកិច្ចនេះកំពុងរង់ចាំ។", dueUseButton: "ដើម្បីពន្យារថ្ងៃកំណត់ សូមបើកភារកិច្ច ហើយចុច ប្តូរថ្ងៃ។",
     delreq: "{by} សុំលុបភារកិច្ច <b>{title}</b>។{reason}",
     delok: "{by} បានលុប <b>{title}</b> តាមសំណើរបស់អ្នក។",
     delno: "{by} បានរក្សាទុក <b>{title}</b>។ សំណើលុបរបស់អ្នកមិនត្រូវបានយល់ព្រមទេ។",
@@ -846,6 +864,12 @@ module.exports = {
       const reason = kind === "delreq" && data.reason ? fill(this.t(lang, "reasonL"), { r: esc(data.reason) }) : ""
       text = fill(this.t(lang, kind), { by: by, title: esc(title), reason: reason })
       if (kind === "delreq" && k && k.getString("del_by")) rows.push([{ text: this.t(lang, "btnDel"), callback_data: "dx:" + k.id }, { text: this.t(lang, "btnKeep"), callback_data: "dk:" + k.id }])
+    } else if (kind === "duereq" || kind === "duechanged" || kind === "dueset" || kind === "dueok" || kind === "dueno") {
+      const k = task(); if (!k) return
+      const days = Math.round((new Date(data.to + "T00:00:00Z") - new Date(data.from + "T00:00:00Z")) / 86400000)
+      text = fill(this.t(lang, kind), { by: by, title: esc(k.getString("title")), from: this.shortDate(data.from), to: this.shortDate(data.to), n: days, why: esc(this.t(lang, "dr_" + data.reason) + (data.note ? " · " + data.note : "")) })
+      const req = jsonOf(k, "due_req")
+      if (kind === "duereq" && req && req.id === data.req) rows.push([{ text: this.t(lang, "btnDueOk"), callback_data: "dy:" + k.id + ":" + req.id }, { text: this.t(lang, "btnDueNo"), callback_data: "dn:" + k.id + ":" + req.id }])
     } else if (kind === "overdue" || kind === "dueTom") {
       const k = task(); if (!k) return
       text = fill(this.t(lang, kind), { title: esc(k.getString("title")) })
@@ -1047,7 +1071,7 @@ module.exports = {
   // Private notes are not logged (managers must not read them); files themselves cannot come back.
   AUDITED: ["tasks", "clients", "projects", "meetings", "wiki_pages", "comments", "documents", "attachments", "statuses", "task_types",
     "positions", "users", "salaries", "work_logs", "templates", "crews", "reports", "leaves", "invoices"],
-  AUDIT_SKIP: ["updated", "created", "timer", "tg_code", "tg_chat", "tg_on", "lastResetSentAt", "lastVerificationSentAt"],
+  AUDIT_SKIP: ["updated", "created", "timer", "tg_code", "tg_chat", "tg_on", "lastResetSentAt", "lastVerificationSentAt", "due_log", "due_req"],
   // the person behind the current request, set by the request hooks ("" for scheduled jobs)
   setActor(id) { try { $app.store().set("pc_actor", id || "") } catch (e) {} },
   actor() { try { return String($app.store().get("pc_actor") || "") } catch (e) { return "" } },
@@ -1336,6 +1360,23 @@ module.exports = {
       const k = ownTask(parts[1]); const h = parseFloat(parts[2])
       if (!k || !(h >= 0)) { answer(this.t(lang, "notAllowed")); return }
       tryFinish(k, h)
+      return
+    }
+    if (parts[0] === "dy" || parts[0] === "dn") {
+      const clear = () => { if (chat && mid) this.tg("editMessageReplyMarkup", { chat_id: chat, message_id: mid, reply_markup: { inline_keyboard: [] } }) }
+      let k = null
+      try { k = app.findRecordById("tasks", parts[1]) } catch (e) {}
+      if (!k) { answer(this.t(lang, "delGone")); clear(); return }
+      try {
+        const r = require(`${__hooks}/lib/due.js`).decide(app, user, k, parts[2], parts[0] === "dy")
+        const done = this.t(lang, r.approved ? "dueApproved" : "dueRejected")
+        answer(done)
+        if (chat && mid) this.tg("editMessageText", { chat_id: chat, message_id: mid, parse_mode: "HTML", text: "📅 " + esc(k.getString("title")) + "\n" + (r.approved ? "✅ " : "❌ ") + done + " · " + this.shortDate(r.to) })
+      } catch (err) {
+        answer(String((err && err.message) || err).substring(0, 190))
+        const req = jsonOf(k, "due_req")
+        if (!req || req.id !== parts[2]) clear()
+      }
       return
     }
     if (parts[0] === "dx" || parts[0] === "dk") {
